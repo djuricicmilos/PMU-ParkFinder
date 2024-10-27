@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\četvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj": {}
+    "C:\\Users\\User\\cyberoutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj": {}
   },
   "projects": {
-    "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\četvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj": {
+    "C:\\Users\\User\\cyberoutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\četvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj",
+        "projectUniqueName": "C:\\Users\\User\\cyberoutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj",
         "projectName": "ParkFinder",
-        "projectPath": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\četvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj",
-        "packagesPath": "C:\\Users\\janab\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\četvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\obj\\",
+        "projectPath": "C:\\Users\\User\\cyberoutliers\\backend\\ParkFinder\\ParkFinder\\ParkFinder.csproj",
+        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\User\\cyberoutliers\\backend\\ParkFinder\\ParkFinder\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\janab\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [

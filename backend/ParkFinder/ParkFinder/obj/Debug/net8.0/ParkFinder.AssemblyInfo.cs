@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ParkFinder")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+88b427acae27b564512ab17d044b60bcf393546b")]
 [assembly: System.Reflection.AssemblyProductAttribute("ParkFinder")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ParkFinder")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

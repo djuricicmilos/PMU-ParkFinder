@@ -1,20 +1,7 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\\u010Detvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{2D288280-1B4B-4C8F-AD52-8870A9A18867}|ParkFinder\\ParkFinder.csproj|c:\\users\\janab\\documents\\jana\\jana\\fax\\\u010Detvrta godina\\pmu\\cyberoutliers\\backend\\parkfinder\\parkfinder\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{2D288280-1B4B-4C8F-AD52-8870A9A18867}|ParkFinder\\ParkFinder.csproj|solutionrelative:parkfinder\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{2D288280-1B4B-4C8F-AD52-8870A9A18867}|ParkFinder\\ParkFinder.csproj|c:\\users\\janab\\documents\\jana\\jana\\fax\\\u010Detvrta godina\\pmu\\cyberoutliers\\backend\\parkfinder\\parkfinder\\data\\datacontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{2D288280-1B4B-4C8F-AD52-8870A9A18867}|ParkFinder\\ParkFinder.csproj|solutionrelative:parkfinder\\data\\datacontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{2D288280-1B4B-4C8F-AD52-8870A9A18867}|ParkFinder\\ParkFinder.csproj|c:\\users\\janab\\documents\\jana\\jana\\fax\\\u010Detvrta godina\\pmu\\cyberoutliers\\backend\\parkfinder\\parkfinder\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{2D288280-1B4B-4C8F-AD52-8870A9A18867}|ParkFinder\\ParkFinder.csproj|solutionrelative:parkfinder\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    }
-  ],
+  "WorkspaceRootPath": "C:\\Users\\User\\cyberoutliers\\backend\\ParkFinder\\",
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -22,48 +9,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": -1,
           "Children": [
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{0ad07096-bba9-4900-a651-0598d26f6d24}"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "DataContext.cs",
-              "DocumentMoniker": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\\u010Detvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\Data\\DataContext.cs",
-              "RelativeDocumentMoniker": "ParkFinder\\Data\\DataContext.cs",
-              "ToolTip": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\\u010Detvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\Data\\DataContext.cs",
-              "RelativeToolTip": "ParkFinder\\Data\\DataContext.cs",
-              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-26T17:38:26.698Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "User.cs",
-              "DocumentMoniker": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\\u010Detvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\Models\\User.cs",
-              "RelativeDocumentMoniker": "ParkFinder\\Models\\User.cs",
-              "ToolTip": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\\u010Detvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\Models\\User.cs",
-              "RelativeToolTip": "ParkFinder\\Models\\User.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-26T17:32:41.016Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\\u010Detvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\Program.cs",
-              "RelativeDocumentMoniker": "ParkFinder\\Program.cs",
-              "ToolTip": "C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\\u010Detvrta godina\\pmu\\CyberOutliers\\backend\\ParkFinder\\ParkFinder\\Program.cs",
-              "RelativeToolTip": "ParkFinder\\Program.cs",
-              "ViewState": "AgIAABAAAAAAAAAAAAAQwCgAAAAdAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-26T17:31:53.846Z",
-              "EditorCaption": ""
             }
           ]
         }
