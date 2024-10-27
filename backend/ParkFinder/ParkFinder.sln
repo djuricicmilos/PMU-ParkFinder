@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35327.3
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParkFinder", "ParkFinder\ParkFinder.csproj", "{2D288280-1B4B-4C8F-AD52-8870A9A18867}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2D288280-1B4B-4C8F-AD52-8870A9A18867}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2D288280-1B4B-4C8F-AD52-8870A9A18867}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2D288280-1B4B-4C8F-AD52-8870A9A18867}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2D288280-1B4B-4C8F-AD52-8870A9A18867}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {56650B8F-DF88-4113-B860-EDF724FBB96C}
+	EndGlobalSection
+EndGlobal
