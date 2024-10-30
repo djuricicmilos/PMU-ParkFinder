@@ -1,4 +1,4 @@
-﻿using ParkFinder.Services.Implementations;
+﻿using ParkFinder.Services.Interfaces;
 
 namespace ParkFinder.Controllers.Configuration
 {
@@ -11,7 +11,7 @@ namespace ParkFinder.Controllers.Configuration
             _next = next;
         }
 
-        public async Task Invoke(HttpContext context, TokenService tokenService)
+        public async Task Invoke(HttpContext context, ITokenService tokenService)
         {
             String? token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
 
@@ -64,6 +64,7 @@ namespace ParkFinder.Controllers.Configuration
         {
             List<string> enabledRoutes = new List<string>
             {
+                "/api/Auth/login"
                 //navesti neautorizovane rute
             };
 
@@ -77,5 +78,14 @@ namespace ParkFinder.Controllers.Configuration
             return isEnableUnauthorizeRoute;
         }
 
+
+
+    }
+    public static class JwtMiddlewareExtensions
+    {
+        public static IApplicationBuilder UseJwtMiddleware(this IApplicationBuilder builder)
+        {
+            return builder.UseMiddleware<JwtMiddleware>();
+        }
     }
 }

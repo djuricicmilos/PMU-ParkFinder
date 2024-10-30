@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
 using ParkFinder.Models;
 
 namespace ParkFinder.Data
@@ -6,7 +7,25 @@ namespace ParkFinder.Data
     public class DataContext : DbContext
     {
         public DataContext(DbContextOptions<DataContext> options) : base(options) {}
-
         public DbSet<User> User { get; set; }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            CreatePasswordHash("password", out byte[] passwordHash, out byte[] passwordSalt);
+
+            modelBuilder.Entity<User>().HasData(
+                new User { Id = 1, Email = "pavleopric10@gmail.com" ,Name = "pavle", LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="",    PasswordHash = passwordHash, PasswordSalt = passwordSalt, },
+                new User { Id = 2, Email = "Mirko@gmail.com"        ,Name = "pavle",       LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="",    PasswordHash = passwordHash, PasswordSalt = passwordSalt, },
+                new User { Id = 3, Email = "Sirko@gmail.com"        ,Name = "pavle",       LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="",    PasswordHash = passwordHash, PasswordSalt = passwordSalt, }
+
+                );
+        }
+        private void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt)
+        {
+            using (var hmac = new HMACSHA512())
+            {
+                passwordSalt = hmac.Key;
+                passwordHash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
+            }
+        }
     }
 }
