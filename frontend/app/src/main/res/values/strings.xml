@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">ParkFinder</string>
+    <string name="login_activity">LoginScreen</string>
 </resources>
