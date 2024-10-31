@@ -19,6 +19,7 @@ namespace ParkFinder
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
             //Autentification
             builder.Services.AddAuthentication(options =>
             {
@@ -40,15 +41,17 @@ namespace ParkFinder
                     ClockSkew = TimeSpan.Zero
                 };
             });
+
             // Add services to the container.
             builder.Services.AddControllers();
             
             //Repository
             builder.Services.AddScoped<IUserRepository, UserRepository>();
+
             //services
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<ITokenService, TokenService>();
-
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
