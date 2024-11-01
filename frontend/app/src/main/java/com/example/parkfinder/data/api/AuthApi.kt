@@ -12,4 +12,9 @@ interface AuthApi {
         @Body loginRequest: LoginRequest
     ) : Response<LoginResponse>
 
+    companion object {
+        fun getApi(): AuthApi? {
+            return ApiClient.client?.create(AuthApi::class.java)
+        }
+    }
 }

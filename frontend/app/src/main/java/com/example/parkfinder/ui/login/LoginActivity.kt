@@ -1,56 +1,94 @@
 package com.example.parkfinder.ui.login
+import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.os.Bundle
-import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.activity.viewModels
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
-import com.example.parkfinder.data.repository.AuthRepository
+import com.example.parkfinder.MainActivity
+import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
 import com.example.parkfinder.ui.theme.ParkFinderTheme
+import com.example.parkfinder.util.SessionManager
 
 class LoginActivity : ComponentActivity(){
 
-    private lateinit var loginViewModel: LoginViewModel
+    private val viewModel by viewModels<LoginViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val authRepository = AuthRepository()
-        val loginModelFactory = LoginViewModelFactory(authRepository)
-        loginViewModel = ViewModelProvider(this, loginModelFactory).get(LoginViewModel::class.java)
-        loginViewModel.login()
-        loginViewModel.myResponse.observe(this, Observer{ response ->
-            if(response.isSuccessful)
-            {
-                Log.d("Response", response.body()?.token!!)
-                Log.d("Response", response.body()?.message!!)
 
-                enableEdgeToEdge()
-                setContent {
-                    ParkFinderTheme {
-                        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                            Greeting(
-                                name = response.body()?.token!!,
-                                modifier = Modifier.padding(innerPadding)
-                            )
-                        }
-                    }
+        val token = SessionManager.getToken(this)
+
+        if (!token.isNullOrBlank()) {
+            navigateToHome()
+        }
+
+        doLogin()
+
+        viewModel.loginResult.observe(this) {
+            when (it) {
+                is BaseResponse.Loading -> {
+                    showLoading()
+                }
+
+                is BaseResponse.Success -> {
+                    stopLoading()
+                    processLogin(it.data)
+                }
+
+                is BaseResponse.Error -> {
+                    processError(it.msg)
+                }
+                else -> {
+                    stopLoading()
                 }
             }
-            else{
-                Log.d("Response", response.errorBody().toString())
-            }
-        })
+        }
     }
 
+    private fun navigateToHome() {
+        val intent = Intent(this, MainActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
+
+    fun doLogin() {
+        //pokupiti vrednosti iz input polja
+        //val email = binding.txtInputEmail.text.toString()
+        //val pwd = binding.txtPass.text.toString()
+        viewModel.login(email = "pavleopric10@gmail.com", password = "password")
+    }
+
+    fun showLoading() {
+        //vidljivost progress bar-a = View.VISIBLE
+    }
+
+    fun stopLoading() {
+        //vidljivost progress bar-a = View.GONE
+    }
+
+    fun processLogin(data: LoginResponse?) {
+        showToast("Success:" + data?.message)
+        showToast("Token:" + data?.token)
+        if (!data?.token.isNullOrEmpty()) {
+            data?.token?.let { SessionManager.saveAuthToken(this, it) }
+            navigateToHome()
+        }
+    }
+
+    fun processError(msg: String?) {
+        showToast("Error:" + msg)
+    }
+
+    fun showToast(msg: String) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    }
 }
 
 @Composable
