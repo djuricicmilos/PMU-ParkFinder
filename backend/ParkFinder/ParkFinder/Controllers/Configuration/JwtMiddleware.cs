@@ -65,7 +65,9 @@ namespace ParkFinder.Controllers.Configuration
             List<string> enabledRoutes = new List<string>
             {
                 "/api/Auth/login",
-                "/api/User/GetUser"
+                "/api/User/GetUser",
+                "/api/User/UpdateUser"
+
                 //navesti neautorizovane rute
             };
 

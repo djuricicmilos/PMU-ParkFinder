@@ -1,6 +1,6 @@
 ﻿namespace ParkFinder.DTOs.Requests.User
 {
-    public class UserRequest
+    public class GetUserRequest
     {
         public long Id { get; set; }
     }

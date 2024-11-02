@@ -1,6 +1,6 @@
 ﻿namespace ParkFinder.DTOs.Responses.User
 {
-    public class UserResponse
+    public class GetUserResponse
     {
         public long Id { get; set; }
         public string Message { get; set; }

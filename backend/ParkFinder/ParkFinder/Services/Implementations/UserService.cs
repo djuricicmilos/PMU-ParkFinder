@@ -26,5 +26,9 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
+        public Task<User> UpdateUser(User user)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
