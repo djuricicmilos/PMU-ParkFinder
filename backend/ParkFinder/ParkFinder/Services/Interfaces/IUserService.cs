@@ -4,7 +4,7 @@ namespace ParkFinder.Services.Interfaces
 {
     public interface IUserService
     {
-        Task<User> GetUser(string email);
+        Task<User> GetUser(long id);
 
     }
 }

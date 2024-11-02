@@ -18,10 +18,10 @@ namespace ParkFinder.Controllers
         }
 
 
-        [HttpPost("GetUser")]
-        public async Task<IActionResult> GetUser(UserRequest request)
+        [HttpGet("GetUser")]
+        public async Task<IActionResult> GetUser([FromQuery] UserRequest request)
         {
-            var user = await userService.GetUser(request.Email);
+            var user = await userService.GetUser(request.Id);
             if (user == null)
             {
                 return Unauthorized("Korisnik nije pronađen");
@@ -29,6 +29,7 @@ namespace ParkFinder.Controllers
             else
             {
                 UserResponse response = new UserResponse();
+                response.Id = user.Id;
                 response.Message = "Nadjen korisnik";
                 response.Email = user.Email;
                 response.Name = user.Name;

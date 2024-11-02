@@ -13,9 +13,9 @@ namespace ParkFinder.Services.Implementations
             this.userRepository = userRepository;
         }
 
-        public async Task<User> GetUser(string email)
+        public async Task<User> GetUser(long id)
         {
-            var user = await userRepository.GetUserByEmail(email);
+            var user = await userRepository.GetUserById(id);
             if (user == null)
             {
                 return null;

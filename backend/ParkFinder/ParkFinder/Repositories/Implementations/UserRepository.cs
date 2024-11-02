@@ -17,5 +17,10 @@ namespace ParkFinder.Repositories.Implementations
         {
             return await dbContext.User.FirstOrDefaultAsync(x => x.Email == email);
         }
+
+        public async Task<User> GetUserById(long id)
+        {
+            return await dbContext.User.FirstOrDefaultAsync(x => x.Id == id);
+        }
     }
 }

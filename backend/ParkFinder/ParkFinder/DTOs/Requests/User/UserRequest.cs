@@ -2,6 +2,6 @@
 {
     public class UserRequest
     {
-        public String Email { get; set; }
+        public long Id { get; set; }
     }
 }
