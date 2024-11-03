@@ -43,7 +43,7 @@ namespace ParkFinder.Controllers
         [HttpPut("UpdateUser")]
         public async Task<IActionResult> UpdateUser(long Id, [FromBody] UpdateUserRequest request)
         {
-            var user = await userService.UpdateUser(Id,request.Name,request.LastName,request.PhoneNumber);
+            var user = await userService.UpdateUser(Id,request.Name,request.Password,request.LastName,request.PhoneNumber);
             if (user == null)
             {
                 return Unauthorized("Korisnik nije pronađen");
@@ -55,6 +55,7 @@ namespace ParkFinder.Controllers
                 response.Name = user.Name;
                 response.LastName = user.LastName;
                 response.PhoneNumber = user.PhoneNumber;
+                response.Password = request.Password;
 
                 return Ok(response);
             }

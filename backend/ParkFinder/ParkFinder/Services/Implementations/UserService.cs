@@ -2,6 +2,7 @@
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace ParkFinder.Services.Implementations
 {
@@ -26,9 +27,9 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
-        public async Task<User> UpdateUser(long id,string name, string LastName, string PhoneNumber)
+        public async Task<User> UpdateUser(long id,string name, string password, string LastName, string PhoneNumber)
         {
-            var userVar = await userRepository.UpdateUser(id, name,  LastName,  PhoneNumber);
+            var userVar = await userRepository.UpdateUser(id, name, password,  LastName,  PhoneNumber);
             if (userVar == null)
             {
                 return null;
