@@ -6,7 +6,7 @@ namespace ParkFinder.Services.Interfaces
     {
         Task<User> GetUser(long id);
 
-        Task<User> UpdateUser(User user);
+        Task<User> UpdateUser(long id, string name,string LastName, string PhoneNumber);
 
     }
 }

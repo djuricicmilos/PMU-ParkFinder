@@ -26,9 +26,17 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
-        public Task<User> UpdateUser(User user)
+        public async Task<User> UpdateUser(long id,string name, string LastName, string PhoneNumber)
         {
-            throw new NotImplementedException();
+            var userVar = await userRepository.UpdateUser(id, name,  LastName,  PhoneNumber);
+            if (userVar == null)
+            {
+                return null;
+            }
+            else
+            {
+                return userVar;
+            }
         }
     }
 }

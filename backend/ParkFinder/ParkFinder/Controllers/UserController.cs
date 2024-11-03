@@ -41,9 +41,9 @@ namespace ParkFinder.Controllers
 
         }
         [HttpPut("UpdateUser")]
-        public async Task<IActionResult> UpdateUser(UpdateUserRequest request)
+        public async Task<IActionResult> UpdateUser(long Id, [FromBody] UpdateUserRequest request)
         {
-            var user = await userService.GetUser(request.Id);
+            var user = await userService.UpdateUser(Id,request.Name,request.LastName,request.PhoneNumber);
             if (user == null)
             {
                 return Unauthorized("Korisnik nije pronađen");
@@ -52,8 +52,6 @@ namespace ParkFinder.Controllers
             {
                 UpdateUserResponse response = new UpdateUserResponse();
                 response.Id = user.Id;
-                response.Message = "Update-ovan korisnik";
-                response.Email = user.Email;
                 response.Name = user.Name;
                 response.LastName = user.LastName;
                 response.PhoneNumber = user.PhoneNumber;
