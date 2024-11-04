@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -157,18 +159,47 @@ private fun Header(navigateBack: () -> Unit) {
     }
 
     Column(
-        modifier = Modifier.padding(horizontal = 30.dp, vertical = 100.dp)
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 13.dp)
+    ){
+        Row() {
+            Text(
+                "Park.",
+                color = Dark100,
+                style = TextStyle(
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 20.sp)
+            )
+            Text(
+                "finder",
+                color = Accent100,
+                style = TextStyle(
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 20.sp)
+            )
+        }
+    }
+
+    Column(
+        modifier = Modifier.padding(horizontal = 30.dp, vertical = 200.dp)
     ){
         Text(
-            "Dobrodošli nazad",
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Bold
+            "Dobrodošli nazad!",
+            style = TextStyle(
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold
+            )
         )
 
         Text(
             "Prijavite se na svoj nalog",
-            fontSize = 15.sp,
-            color = Accent100
+            color = Accent100,
+            style = TextStyle(
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
+        )
         )
     }
 }
@@ -223,8 +254,11 @@ private fun LoginForm(doLogin: (String, String) -> Unit) {
                 disabledContainerColor = Gray100
             )
         ) {
-            Text("Prijavite se",
-                fontSize = 15.sp
+            Text("PRIJAVITE SE",
+                style = TextStyle(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
             )
         }
     }

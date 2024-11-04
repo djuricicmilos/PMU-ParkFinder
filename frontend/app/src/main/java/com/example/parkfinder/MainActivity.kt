@@ -2,6 +2,7 @@ package com.example.parkfinder
 
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,12 +20,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,9 +38,14 @@ import androidx.compose.ui.unit.sp
 import com.example.parkfinder.ui.login.LoginActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
+import com.example.parkfinder.ui.theme.DarkAccent100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
+import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.ui.theme.secondaryLight
+import com.example.ui.theme.ParkFinderTypography
+import com.example.ui.theme.baseline
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,9 +54,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             ParkFinderTheme {
                 Logo()
-                MainActivityContent()
+                MainActivityContent(navigateToLogin = { navigateToLogin() })
             }
         }
+    }
+
+    private fun navigateToLogin() {
+        val intent = Intent(this, LoginActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
     }
 }
 
@@ -63,41 +81,88 @@ fun FilledButtonExample(context: Context, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun MainActivityContent() {
+fun Logo() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 70.dp)
+    ) {
+        Row() {
+            Text(
+                "Park.",
+                color = Dark100,
+                style = TextStyle(
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 25.sp)
+            )
+            Text(
+                "finder",
+                color = Accent100,
+                style = TextStyle(
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 25.sp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun MainActivityContent(navigateToLogin: () -> Unit) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 30.dp)
+            .padding(
+                horizontal = 30.dp)
     ) {
         Image(
-            painter = painterResource(id = R.drawable.parking),
+            painter = painterResource(id = R.drawable.parkingcar),
             contentDescription = "",
             modifier = Modifier
-                .height(150.dp)
-                .width(150.dp)
+                .height(300.dp)
+                .width(300.dp)
         )
 
-        Spacer(
-            modifier = Modifier.height(60.dp)
+        val gradientColors = listOf(Dark100, DarkAccent100, Success100, secondaryLight /*...*/)
+
+        Text(
+            text = "Tvoj \npartner za \nlakše parkiranje.",
+            style = TextStyle(
+                brush = Brush.linearGradient(
+                    colors = gradientColors
+                ),
+                fontSize = 45.sp
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .padding(top = 30.dp)
         )
+    }
+
+    Column(
+        verticalArrangement = Arrangement.Bottom,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                horizontal = 30.dp)
+    ) {
 
         Button(
-            onClick = { },
+            onClick = { navigateToLogin() },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
-            shape = RoundedCornerShape(5.dp),
-            colors = ButtonColors(
-                containerColor = Accent100,
-                contentColor = White100,
-                disabledContentColor = Dark100,
-                disabledContainerColor = Gray100
-            )
+            shape = RoundedCornerShape(5.dp)
         ) {
-            Text("Prijava",
-                fontSize = 15.sp
+            Text("PRIJAVA",
+                style = TextStyle(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
             )
         }
 
@@ -105,48 +170,25 @@ private fun MainActivityContent() {
             modifier = Modifier.height(10.dp)
         )
 
-        Button(
+        OutlinedButton(
             onClick = { },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
-            shape = RoundedCornerShape(5.dp),
-            colors = ButtonColors(
-                containerColor = Accent100,
-                contentColor = White100,
-                disabledContentColor = Dark100,
-                disabledContainerColor = Gray100
-            )
+            shape = RoundedCornerShape(5.dp)
         ) {
-            Text("Registracija",
-                fontSize = 15.sp
+            Text("REGISTRACIJA",
+                style = TextStyle(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
             )
         }
-    }
-}
 
-@Composable
-fun Logo() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 30.dp)
-    ) {
-        Row() {
-            Text(
-                "Park.",
-                color = Dark100,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 20.sp)
-            Text(
-                "finder",
-                color = Accent100,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 20.sp)
-        }
+        Spacer(
+            modifier = Modifier.height(70.dp)
+        )
     }
-
 }
 
 @Preview(showBackground = true)
@@ -154,7 +196,7 @@ fun Logo() {
 fun MainActivityPreview() {
     ParkFinderTheme {
         Logo()
-        MainActivityContent()
+        MainActivityContent(navigateToLogin = { })
     }
 }
 

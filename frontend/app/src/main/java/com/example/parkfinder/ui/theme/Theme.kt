@@ -11,10 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.example.ui.theme.ParkFinderTypography
 
 @Immutable
 data class ExtendedColorScheme(
     val success: ColorFamily,
+    val warning: ColorFamily,
 )
 
 private val lightScheme = lightColorScheme(
@@ -252,6 +254,12 @@ val extendedLight = ExtendedColorScheme(
         successContainerLight,
         onSuccessContainerLight,
     ),
+    warning = ColorFamily(
+        warningLight,
+        onWarningLight,
+        warningContainerLight,
+        onWarningContainerLight,
+    ),
 )
 
 val extendedDark = ExtendedColorScheme(
@@ -260,6 +268,12 @@ val extendedDark = ExtendedColorScheme(
         onSuccessDark,
         successContainerDark,
         onSuccessContainerDark,
+    ),
+    warning = ColorFamily(
+        warningDark,
+        onWarningDark,
+        warningContainerDark,
+        onWarningContainerDark,
     ),
 )
 
@@ -270,6 +284,12 @@ val extendedLightMediumContrast = ExtendedColorScheme(
         successContainerLightMediumContrast,
         onSuccessContainerLightMediumContrast,
     ),
+    warning = ColorFamily(
+        warningLightMediumContrast,
+        onWarningLightMediumContrast,
+        warningContainerLightMediumContrast,
+        onWarningContainerLightMediumContrast,
+    ),
 )
 
 val extendedLightHighContrast = ExtendedColorScheme(
@@ -278,6 +298,12 @@ val extendedLightHighContrast = ExtendedColorScheme(
         onSuccessLightHighContrast,
         successContainerLightHighContrast,
         onSuccessContainerLightHighContrast,
+    ),
+    warning = ColorFamily(
+        warningLightHighContrast,
+        onWarningLightHighContrast,
+        warningContainerLightHighContrast,
+        onWarningContainerLightHighContrast,
     ),
 )
 
@@ -288,6 +314,12 @@ val extendedDarkMediumContrast = ExtendedColorScheme(
         successContainerDarkMediumContrast,
         onSuccessContainerDarkMediumContrast,
     ),
+    warning = ColorFamily(
+        warningDarkMediumContrast,
+        onWarningDarkMediumContrast,
+        warningContainerDarkMediumContrast,
+        onWarningContainerDarkMediumContrast,
+    ),
 )
 
 val extendedDarkHighContrast = ExtendedColorScheme(
@@ -296,6 +328,12 @@ val extendedDarkHighContrast = ExtendedColorScheme(
         onSuccessDarkHighContrast,
         successContainerDarkHighContrast,
         onSuccessContainerDarkHighContrast,
+    ),
+    warning = ColorFamily(
+        warningDarkHighContrast,
+        onWarningDarkHighContrast,
+        warningContainerDarkHighContrast,
+        onWarningContainerDarkHighContrast,
     ),
 )
 
@@ -313,9 +351,8 @@ val unspecified_scheme = ColorFamily(
 
 @Composable
 fun ParkFinderTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = false, //isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {
     val colorScheme = when {
