@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ParkFinder.DTOs.Requests.Auth;
+using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Auth;
+using ParkFinder.DTOs.Responses.User;
+using ParkFinder.Models;
 using ParkFinder.Services.Interfaces;
 namespace ParkFinder.Controllers
 {
@@ -9,30 +12,22 @@ namespace ParkFinder.Controllers
     public class AuthController:ControllerBase
     {
         private readonly IAuthService authService;
-        private readonly ITokenService tokenService;
-        public AuthController(IAuthService authService,ITokenService tokenService) 
+
+        public AuthController(IAuthService authService) 
         {
             this.authService = authService;
-            this.tokenService = tokenService;
         }
 
-
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginRequest request)
+        public async Task<BaseResponse<LoginResponse>> Login(LoginRequest request)
         {
-            var user = await authService.Login(request.Email, request.Password);
-            if (user == null)
-            {
-                return Unauthorized("Korisnik nije pronađen");
-            }
-            else
-            {
-                LoginResponse response = new LoginResponse();
-                response.Message = "Uspešno prijavljen korisnik.";
-                response.Token = tokenService.generateToken(user.Email, user.Id);
-                return Ok(response);
-            }
+            return await authService.Login(request.Email, request.Password);
+        }
 
+        [HttpPost("register")]
+        public async Task<BaseResponse<UserResponse>> Register(RegisterRequest request)
+        {
+            return await authService.Register(request);
         }
     }
 }
