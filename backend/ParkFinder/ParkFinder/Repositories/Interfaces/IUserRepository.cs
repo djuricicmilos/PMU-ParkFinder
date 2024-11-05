@@ -9,7 +9,5 @@ namespace ParkFinder.Repositories.Interfaces
         Task<User> AddUser(User user);
         Task<User> GetUserById(long id);
         Task<User> UpdateUser(User user);
-
-        Task<User> UploadProfileImage(long userId, string profileImageUrl);
     }
 }

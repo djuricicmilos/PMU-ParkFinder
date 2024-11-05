@@ -8,6 +8,10 @@ namespace ParkFinder.Data
     {
         public DataContext(DbContextOptions<DataContext> options) : base(options) {}
         public DbSet<User> User { get; set; }
+        public DbSet<Car> Car { get; set; }
+
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             CreatePasswordHash("password", out byte[] passwordHash, out byte[] passwordSalt);

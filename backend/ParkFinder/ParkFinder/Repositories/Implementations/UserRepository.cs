@@ -41,20 +41,5 @@ namespace ParkFinder.Repositories.Implementations
             await dbContext.SaveChangesAsync(); 
             return user;
         }
-
-        public async Task<User> UploadProfileImage(long userId, string profileImageUrl)
-        {
-            var user = await this.dbContext.User.FindAsync(userId);
-            if (user != null)
-            {
-                user.ImageUrl = profileImageUrl;
-
-                await dbContext.SaveChangesAsync();
-
-                return user;
-            }
-
-            return null;
-        }
     }
 }

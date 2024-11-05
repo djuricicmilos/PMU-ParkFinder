@@ -7,5 +7,6 @@ namespace ParkFinder.Services.Interfaces
     public interface IImageService
     {
         Task<BaseResponse<ImgbbResponse>> UploadProfileImage(IFormFile file, long id);
+        Task<BaseResponse<ImgbbResponse>> UploadCarImage(IFormFile file, long id);
     }
 }
