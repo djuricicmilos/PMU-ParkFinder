@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Security.Cryptography;
+using System.Text;
+using Microsoft.EntityFrameworkCore;
 using ParkFinder.Data;
 using ParkFinder.DTOs.Requests.Auth;
 using ParkFinder.Models;
@@ -25,6 +27,18 @@ namespace ParkFinder.Repositories.Implementations
             dbContext.User.Add(user);
             await dbContext.SaveChangesAsync();
 
+            return user;
+        }
+
+        public async Task<User> GetUserById(long id)
+        {
+            return await dbContext.User.FirstOrDefaultAsync(x => x.Id == id);
+        }
+
+        public async Task<User> UpdateUser(User user)
+        {
+            dbContext.Update(user);
+            await dbContext.SaveChangesAsync(); 
             return user;
         }
 
