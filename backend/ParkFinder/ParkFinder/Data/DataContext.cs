@@ -13,9 +13,9 @@ namespace ParkFinder.Data
             CreatePasswordHash("password", out byte[] passwordHash, out byte[] passwordSalt);
 
             modelBuilder.Entity<User>().HasData(
-                new User { Id = 1, Email = "pavleopric10@gmail.com" ,Name = "pavle", LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="",    PasswordHash = passwordHash, PasswordSalt = passwordSalt, },
-                new User { Id = 2, Email = "Mirko@gmail.com"        ,Name = "pavle",       LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="",    PasswordHash = passwordHash, PasswordSalt = passwordSalt, },
-                new User { Id = 3, Email = "Sirko@gmail.com"        ,Name = "pavle",       LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="",    PasswordHash = passwordHash, PasswordSalt = passwordSalt, }
+                new User { Id = 1, Email = "pavleopric10@gmail.com",Name = "pavle", LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="", PasswordHash = passwordHash, PasswordSalt = passwordSalt, },
+                new User { Id = 2, Email = "Mirko@gmail.com",Name = "pavle", LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="", PasswordHash = passwordHash, PasswordSalt = passwordSalt, },
+                new User { Id = 3, Email = "Sirko@gmail.com",Name = "pavle", LastName="Prezimevski", PhoneNumber="+381 66 323931" ,ImageUrl="", PasswordHash = passwordHash, PasswordSalt = passwordSalt, }
 
                 );
         }
@@ -26,6 +26,11 @@ namespace ParkFinder.Data
                 passwordSalt = hmac.Key;
                 passwordHash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
             }
+        }
+
+        private string CreateRandomToken()
+        {
+            return Convert.ToHexString(RandomNumberGenerator.GetBytes(64));
         }
     }
 }
