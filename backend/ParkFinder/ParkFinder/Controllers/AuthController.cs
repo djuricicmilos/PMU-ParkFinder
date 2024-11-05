@@ -9,7 +9,7 @@ namespace ParkFinder.Controllers
 {
     [Route("api/[Controller]")]
     [ApiController]
-    public class AuthController:ControllerBase
+    public class AuthController : ControllerBase
     {
         private readonly IAuthService authService;
 

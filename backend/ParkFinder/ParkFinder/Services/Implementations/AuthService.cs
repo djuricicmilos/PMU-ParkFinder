@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using ParkFinder.DTOs.Requests.Auth;
+using ParkFinder.DTOs.Requests.Email;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Auth;
 using ParkFinder.DTOs.Responses.User;
@@ -13,11 +14,13 @@ namespace ParkFinder.Services.Implementations
     {
         private readonly IUserRepository userRepository;
         private readonly ITokenService tokenService;
+        private readonly IEmailService emailService;
 
-        public AuthService(IUserRepository userRepository, ITokenService tokenService) 
+        public AuthService(IUserRepository userRepository, ITokenService tokenService, IEmailService emailService)
         {
             this.userRepository = userRepository;
             this.tokenService = tokenService;
+            this.emailService = emailService;
         }
 
         public async Task<BaseResponse<LoginResponse>> Login(string email, string password)
@@ -98,6 +101,15 @@ namespace ParkFinder.Services.Implementations
 
             if (newUser != null)
             {
+                EmailRequest emailRequest = new EmailRequest
+                {
+                    To = request.Email,
+                    Subject = "Park App verifikacija naloga",
+                    Body = $"Hvala što ste se registrovali!. Vaš verifikacioni kod: {user.VerificationToken}"
+                };
+
+                emailService.SendEmail(emailRequest);
+
                 return new BaseResponse<UserResponse>
                 {
                     IsSuccess = true,
