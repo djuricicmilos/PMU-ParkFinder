@@ -3,12 +3,12 @@
     public class User
     {
         public long Id { get; set; }
-        public String Name { get; set; }
-        public String LastName { get; set; }
-        public String Email { get; set; }
+        public string Name { get; set; }
+        public string LastName { get; set; }
+        public string Email { get; set; }
         public byte[] PasswordHash { get; set; } = new byte[32];
         public byte[] PasswordSalt { get; set; } = new byte[32];
-        public String PhoneNumber { get; set; }
-        public String ImageUrl { get; set; }
+        public string PhoneNumber { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
     }
 }
