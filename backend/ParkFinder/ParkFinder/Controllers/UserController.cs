@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ParkFinder.DTOs.Requests.Auth;
 using ParkFinder.DTOs.Requests.User;
+using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Auth;
 using ParkFinder.DTOs.Responses.User;
 using ParkFinder.Services.Interfaces;
@@ -17,49 +19,18 @@ namespace ParkFinder.Controllers
 
         }
 
-
-        [HttpGet("GetUser")]
-        public async Task<IActionResult> GetUser([FromQuery] GetUserRequest request)
+        [Authorize]
+        [HttpGet("getUser")]
+        public async Task<BaseResponse<UserResponse>> GetUser([FromQuery] GetUserRequest request)
         {
-            var user = await userService.GetUser(request.Id);
-            if (user == null)
-            {
-                return Unauthorized("Korisnik nije pronađen");
-            }
-            else
-            {
-                GetUserResponse response = new GetUserResponse();
-                response.Id = user.Id;
-                response.Message = "Nadjen korisnik";
-                response.Email = user.Email;
-                response.Name = user.Name;
-                response.LastName = user.LastName;
-                response.PhoneNumber = user.PhoneNumber;
-
-                return Ok(response);
-            }
-
+            return await userService.GetUser(request.Id);
         }
-        [HttpPut("UpdateUser")]
-        public async Task<IActionResult> UpdateUser(long Id, [FromBody] UpdateUserRequest request)
+
+        [Authorize]
+        [HttpPut("updateUser")]
+        public async Task<BaseResponse<UserResponse>> UpdateUser([FromBody] UpdateUserRequest request)
         {
-            var user = await userService.UpdateUser(Id,request.Name,request.Password,request.LastName,request.PhoneNumber);
-            if (user == null)
-            {
-                return Unauthorized("Korisnik nije pronađen");
-            }
-            else
-            {
-                UpdateUserResponse response = new UpdateUserResponse();
-                response.Id = user.Id;
-                response.Name = user.Name;
-                response.LastName = user.LastName;
-                response.PhoneNumber = user.PhoneNumber;
-                response.Password = request.Password;
-
-                return Ok(response);
-            }
-
+            return await userService.UpdateUser(request.Id, request.Name, request.Password, request.LastName, request.PhoneNumber);
         }
     }
 }

@@ -1,11 +1,12 @@
-﻿using ParkFinder.Models;
+﻿using ParkFinder.DTOs.Responses.User;
+using ParkFinder.DTOs.Responses;
+using ParkFinder.Models;
 
 namespace ParkFinder.Services.Interfaces
 {
     public interface IUserService
     {
-        Task<User> GetUser(long id);
-
-        Task<User> UpdateUser(long id, string name, string password, string LastName, string PhoneNumber);
+        Task<BaseResponse<UserResponse>> GetUser(long id);
+        Task<BaseResponse<UserResponse>> UpdateUser(long id, string name, string password, string LastName, string PhoneNumber);
     }
 }

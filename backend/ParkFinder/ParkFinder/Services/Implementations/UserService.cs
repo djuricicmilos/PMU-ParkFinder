@@ -1,42 +1,111 @@
-﻿using ParkFinder.Models;
+﻿using ParkFinder.DTOs.Responses.Auth;
+using ParkFinder.DTOs.Responses;
+using ParkFinder.Models;
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
 using System.Security.Cryptography;
 using System.Text;
+using ParkFinder.DTOs.Responses.User;
+using System.Runtime.InteropServices;
+using Microsoft.AspNetCore.Hosting.Server;
 
 namespace ParkFinder.Services.Implementations
 {
     public class UserService:IUserService
     {
         private readonly IUserRepository userRepository;
-        public UserService(IUserRepository userRepository)
+        private readonly IAuthService authService;
+        public UserService(IUserRepository userRepository, IAuthService authService)
         {
             this.userRepository = userRepository;
+            this.authService = authService;
         }
 
-        public async Task<User> GetUser(long id)
+        public async Task<BaseResponse<UserResponse>> GetUser(long id)
         {
             var user = await userRepository.GetUserById(id);
+            
             if (user == null)
             {
-                return null;
+                return new BaseResponse<UserResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Korisnik ne postoji.",
+                    Data = []
+                };
             }
             else
             {
-                return user;
+                var userResponse = new UserResponse
+                {
+                    Name = user.Name,
+                    LastName = user.LastName,
+                    Email = user.Email,
+                    PhoneNumber = user.PhoneNumber,
+                    ImageUrl = user.ImageUrl
+                };
+
+                return new BaseResponse<UserResponse>
+                {
+                    IsSuccess = true,
+                    Message = "Korisnik je pronadjen.",
+                    Data = [userResponse]
+                };
             }
         }
 
-        public async Task<User> UpdateUser(long id,string name, string password, string LastName, string PhoneNumber)
+        public async Task<BaseResponse<UserResponse>> UpdateUser(long id, string name, string password, string lastName, string phoneNumber)
         {
-            var userVar = await userRepository.UpdateUser(id, name, password,  LastName,  PhoneNumber);
-            if (userVar == null)
+            var user = await userRepository.GetUserById(id);
+
+            if (user == null)
             {
-                return null;
+                return new BaseResponse<UserResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Korisnik ne postoji.",
+                    Data = []
+                };
             }
             else
             {
-                return userVar;
+                authService.CreatePasswordHash(password, out byte[] passwordHash, out byte[] passwordSalt);
+
+                user.Name = name;
+                user.LastName = lastName;
+                user.PhoneNumber = phoneNumber;
+                user.PasswordHash = passwordHash;
+                user.PasswordSalt = passwordSalt;
+
+                var updatedUser = await userRepository.UpdateUser(user);
+
+                if (updatedUser == null)
+                {
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = false,
+                        Message = "Neuspešna izmena podataka.",
+                        Data = []
+                    };
+                }
+                else
+                {
+                    var userResponse = new UserResponse
+                    {
+                        Name = updatedUser.Name,
+                        LastName = updatedUser.LastName,
+                        Email = updatedUser.Email,
+                        PhoneNumber = updatedUser.PhoneNumber,
+                        ImageUrl = updatedUser.ImageUrl
+                    };
+
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = true,
+                        Message = "Uspešna izmena podataka.",
+                        Data = [userResponse]
+                    };
+                }
             }
         }
     }

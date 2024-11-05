@@ -35,43 +35,11 @@ namespace ParkFinder.Repositories.Implementations
             return await dbContext.User.FirstOrDefaultAsync(x => x.Id == id);
         }
 
-        public async Task<User> UpdateUser(long id, string name, string password, string LastName, string PhoneNumber)
+        public async Task<User> UpdateUser(User user)
         {
-
-            var user = await dbContext.User.FirstOrDefaultAsync(x => x.Id == id);
-
-
-            if (user != null)
-            {
-                byte[] hash, salt;
-                this.CreatePasswordHashSalt(password, out hash, out salt);
-
-                user.Name = name;
-                user.PhoneNumber = PhoneNumber;
-                user.PasswordHash = hash;
-                user.PasswordSalt = salt;
-                user.LastName = LastName;
-                await dbContext.SaveChangesAsync();
-                return user;
-
-            }
-            else
-            {
-                return await dbContext.User.FirstOrDefaultAsync(x => x.Id == id);
-            }
-            
+            dbContext.Update(user);
+            await dbContext.SaveChangesAsync(); 
+            return user;
         }
-        private void CreatePasswordHashSalt(string password, out byte[] passwordHash, out byte[] passwordSalt)
-        {
-            using (var hmac = new HMACSHA512())
-            {
-                // Generate a random salt
-                passwordSalt = hmac.Key;
-
-                // Compute the hash of the password using the salt
-                passwordHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
-            }
-        }
-
     }
 }
