@@ -1,12 +1,15 @@
 ﻿using ParkFinder.DTOs.Requests.Auth;
+using ParkFinder.DTOs.Responses;
+using ParkFinder.DTOs.Responses.Auth;
+using ParkFinder.DTOs.Responses.User;
 using ParkFinder.Models;
 
 namespace ParkFinder.Services.Interfaces
 {
     public interface IAuthService
     {
-        Task<User> Login(string email, string password);
-        Task<User> Register(RegisterRequest request);
+        Task<BaseResponse<LoginResponse>> Login(string email, string password);
+        Task<BaseResponse<UserResponse>> Register(RegisterRequest request);
 
     }
 }

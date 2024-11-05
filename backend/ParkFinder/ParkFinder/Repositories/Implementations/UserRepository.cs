@@ -24,6 +24,7 @@ namespace ParkFinder.Repositories.Implementations
         {
             dbContext.User.Add(user);
             await dbContext.SaveChangesAsync();
+
             return user;
         }
     }
