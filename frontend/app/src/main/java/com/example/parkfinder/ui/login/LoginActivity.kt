@@ -80,7 +80,11 @@ class LoginActivity : ComponentActivity(){
 
                 is BaseResponse.Success -> {
                     stopLoading()
-                    processLogin(it.data)
+
+                    if(it.response != null && it.response.data != null)
+                    {
+                        processLogin(it.response.data[0])
+                    }
                 }
 
                 is BaseResponse.Error -> {
@@ -121,7 +125,6 @@ class LoginActivity : ComponentActivity(){
     }
 
     fun processLogin(data: LoginResponse?) {
-        showToast("Success:" + data?.message)
         showToast("Token:" + data?.token)
         if (!data?.token.isNullOrEmpty()) {
             data?.token?.let { SessionManager.saveAuthToken(this, it) }

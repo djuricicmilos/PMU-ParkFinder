@@ -128,7 +128,7 @@ private fun MainActivityContent(navigateToLogin: () -> Unit) {
         val gradientColors = listOf(Dark100, DarkAccent100, Success100, secondaryLight /*...*/)
 
         Text(
-            text = "Tvoj \npartner za \nlakše parkiranje.",
+            text = "Vaš \npartner za \nlakše parkiranje.",
             style = TextStyle(
                 brush = Brush.linearGradient(
                     colors = gradientColors
