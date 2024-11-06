@@ -10,6 +10,6 @@ namespace ParkFinder.Services.Interfaces
     {
         Task<BaseResponse<LoginResponse>> Login(string email, string password);
         Task<BaseResponse<UserResponse>> Register(RegisterRequest request);
-
+        void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt);
     }
 }

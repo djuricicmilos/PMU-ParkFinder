@@ -7,5 +7,7 @@ namespace ParkFinder.Repositories.Interfaces
     {
         Task<User> GetUserByEmail(string email);
         Task<User> AddUser(User user);
+        Task<User> GetUserById(long id);
+        Task<User> UpdateUser(User user);
     }
 }

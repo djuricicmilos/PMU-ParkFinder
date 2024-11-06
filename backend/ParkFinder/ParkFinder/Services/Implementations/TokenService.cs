@@ -24,8 +24,7 @@ namespace ParkFinder.Services.Implementations
             {
                 Subject = new ClaimsIdentity(new Claim[]
                 {
-                    new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-                    new Claim(ClaimTypes.Email, email)
+                    new Claim(ClaimTypes.NameIdentifier, userId.ToString())
                 }),
                 Expires = tip ? DateTime.UtcNow.AddDays(7) : DateTime.UtcNow.AddHours(3),
                 SigningCredentials = credentials,
