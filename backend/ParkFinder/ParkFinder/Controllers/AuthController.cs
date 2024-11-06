@@ -29,5 +29,11 @@ namespace ParkFinder.Controllers
         {
             return await authService.Register(request);
         }
+
+        [HttpPost("verify-user")]
+        public async Task<BaseResponse<UserResponse>> VerifyUser(VerifyUserRequest request)
+        {
+            return await authService.VerifyUser(request);
+        }
     }
 }

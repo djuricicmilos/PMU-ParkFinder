@@ -15,7 +15,7 @@ namespace ParkFinder.Services.Implementations
             AppSettings = configuration;
         }
 
-        public string generateToken(string email = "", long userId = 0, bool tip = false)
+        public string generateToken(long userId = 0)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(AppSettings["JwtSettings:Key"]));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
@@ -26,7 +26,7 @@ namespace ParkFinder.Services.Implementations
                 {
                     new Claim(ClaimTypes.NameIdentifier, userId.ToString())
                 }),
-                Expires = tip ? DateTime.UtcNow.AddDays(7) : DateTime.UtcNow.AddHours(3),
+                Expires = DateTime.UtcNow.AddHours(3),
                 SigningCredentials = credentials,
                 Issuer = AppSettings["JwtSettings:Issuer"],
                 Audience = AppSettings["JwtSettings:Audience"]
