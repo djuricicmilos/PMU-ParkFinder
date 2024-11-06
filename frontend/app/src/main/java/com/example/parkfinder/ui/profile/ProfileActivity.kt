@@ -77,7 +77,7 @@ class ProfileActivity : ComponentActivity(){
         setContent{
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
-
+                UserInfo(GetInfo = { id -> {} })
             }
         }
     }
@@ -145,8 +145,17 @@ private fun UserInfo(GetInfo: (Long) -> Unit) {
     ) {
 
 
-        Spacer(modifier = Modifier.height(176.dp))
-
+        Spacer(modifier = Modifier.height(86.dp))
+        // Account Information Header
+        Text(
+            "Informacije o nalogu",
+            style = TextStyle(
+                color = Accent100,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            modifier = Modifier.padding(bottom = 54.dp)
+        )
         // Profile Image
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -155,30 +164,21 @@ private fun UserInfo(GetInfo: (Long) -> Unit) {
             Icon(
                 Icons.Filled.Person,
                 contentDescription = "Profile Picture",
-                modifier = Modifier.size(80.dp)
+                modifier = Modifier.size(140.dp)
             )
-            Text("Profilna slika", style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium))
+            Text("Profilna slika", style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Medium))
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(54.dp))
 
-        // Account Information Header
-        Text(
-            "Informacije o nalogu",
-            style = TextStyle(
-                color = Accent100,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
+
 
         InfoField(icon = Icons.Default.Person, label = "Ime", value = "Marko Markovic")
         InfoField(icon = Icons.Default.Email, label = "Email", value = "marko1234@yahoo.com")
         InfoField(icon = Icons.Default.Lock, label = "Šifra", value = "********")
         InfoField(icon = Icons.Default.Phone, label = "Broj telefona", value = "+381 *********")
 
-        Spacer(modifier = Modifier.height(146.dp))
+        Spacer(modifier = Modifier.height(126.dp))
 
         // Edit Button
         Button(
@@ -189,7 +189,7 @@ private fun UserInfo(GetInfo: (Long) -> Unit) {
             shape = RoundedCornerShape(5.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Accent100,
-                contentColor = Color.Black
+                contentColor = Color.White
             )
         ) {
             Text("IZMENI", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold))
@@ -203,13 +203,13 @@ private fun InfoField(icon: ImageVector, label: String, value: String) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(vertical = 13.dp)
     ) {
-        Icon(icon, contentDescription = label, modifier = Modifier.size(24.dp))
-        Spacer(modifier = Modifier.width(8.dp))
+        Icon(icon, contentDescription = label, modifier = Modifier.size(44.dp))
+        Spacer(modifier = Modifier.width(18.dp))
         Column {
-            Text(text = label, style = TextStyle(fontWeight = FontWeight.Bold))
-            Text(text = value, style = TextStyle(color = Color.Gray))
+            Text(text = label, style = TextStyle(fontWeight = FontWeight.Bold), fontSize = 20.sp )
+            Text(text = value, style = TextStyle(color = Color.Gray),fontSize = 17.sp )
         }
     }
 }
@@ -219,7 +219,7 @@ private fun InfoField(icon: ImageVector, label: String, value: String) {
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun ProfilePreview() {
     ParkFinderTheme {
         Header(navigateBack = {})
         UserInfo(GetInfo = { id -> {} })
