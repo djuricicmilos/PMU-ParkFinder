@@ -10,5 +10,6 @@
         public byte[] PasswordSalt { get; set; } = new byte[32];
         public string PhoneNumber { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
+        public string VerificationCode { get; set; }
     }
 }
