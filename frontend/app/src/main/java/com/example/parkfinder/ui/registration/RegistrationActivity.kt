@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.DismissValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,12 +48,13 @@ import androidx.compose.ui.unit.sp
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
+import com.example.parkfinder.data.DTO.responses.auth.RegisterResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
-import com.example.parkfinder.util.SessionManager
+import com.example.parkfinder.ui.verification.VarificationActivity
 
 class RegistrationActivity : ComponentActivity(){
 
@@ -95,6 +94,8 @@ class RegistrationActivity : ComponentActivity(){
     fun doRegister(firstName: String = "", lastName: String = "", email: String = "", password: String = "")
     {
         viewModel.register(firstName, lastName, email, password)
+
+        ///
     }
 
     private fun navigateToHome() {
@@ -112,9 +113,12 @@ class RegistrationActivity : ComponentActivity(){
         //vidljivost progress bar-a = View.GONE
     }
 
-    fun processRegister(data: LoginResponse?) {
-        showToast("Success:" + data?.message)
+    fun processRegister(data: RegisterResponse?) {
         // navigate to verify
+
+        val intent: Intent = Intent(this, VarificationActivity::class.java)
+        intent.putExtra("userEmail", data?.email) // Prosleđuješ email kao dodatni podatak
+        startActivity(intent)
     }
 
     fun processError(msg: String?) {

@@ -72,7 +72,7 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
-        public async Task<BaseResponse<UserResponse>> Register(RegisterRequest request)
+        public async Task<BaseResponse<RegisterResponse>> Register(RegisterRequest request)
         {
             CreatePasswordHash(request.Password, out byte[] passwordHash, out byte[] passwordSalt);
             var verificationCode = new Random().Next(1000, 9999).ToString();
@@ -92,7 +92,7 @@ namespace ParkFinder.Services.Implementations
 
             if(userCheck != null)
             {
-                return new BaseResponse<UserResponse> { 
+                return new BaseResponse<RegisterResponse> { 
                     IsSuccess = false,
                     Message = "Korisnik već postoji.",
                     Data = []
@@ -112,16 +112,21 @@ namespace ParkFinder.Services.Implementations
 
                 emailService.SendEmail(emailRequest);
 
-                return new BaseResponse<UserResponse>
+                var registerResponse = new RegisterResponse
+                {
+                    Email = newUser.Email
+                };
+
+                return new BaseResponse<RegisterResponse>
                 {
                     IsSuccess = true,
                     Message = "Uspešno registrovan korisnik.",
-                    Data = []
+                    Data = [registerResponse]
                 };
             }
             else
             {
-                return new BaseResponse<UserResponse>
+                return new BaseResponse<RegisterResponse>
                 {
                     IsSuccess = false,
                     Message = "Neuspešna registracija korisnika.",

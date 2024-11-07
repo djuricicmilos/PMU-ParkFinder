@@ -25,7 +25,7 @@ namespace ParkFinder.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<BaseResponse<UserResponse>> Register(RegisterRequest request)
+        public async Task<BaseResponse<RegisterResponse>> Register(RegisterRequest request)
         {
             return await authService.Register(request);
         }

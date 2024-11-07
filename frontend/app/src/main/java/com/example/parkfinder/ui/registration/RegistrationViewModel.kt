@@ -8,12 +8,13 @@ import com.example.parkfinder.data.DTO.requests.auth.LoginRequest
 import com.example.parkfinder.data.DTO.requests.auth.RegisterRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
+import com.example.parkfinder.data.DTO.responses.auth.RegisterResponse
 import com.example.parkfinder.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
 class RegistrationViewModel (application: Application) : AndroidViewModel(application) {
     val authRepository = AuthRepository()
-    val registerResult: MutableLiveData<BaseResponse<LoginResponse>> = MutableLiveData()
+    val registerResult: MutableLiveData<BaseResponse<RegisterResponse>> = MutableLiveData()
 
     fun register(firstName: String, lastName: String, email: String, password: String) {
 
