@@ -9,7 +9,7 @@ namespace ParkFinder.Controllers
 {
     [Route("api/[Controller]")]
     [ApiController]
-    public class AuthController:ControllerBase
+    public class AuthController : ControllerBase
     {
         private readonly IAuthService authService;
 
@@ -25,9 +25,15 @@ namespace ParkFinder.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<BaseResponse<UserResponse>> Register(RegisterRequest request)
+        public async Task<BaseResponse<RegisterResponse>> Register(RegisterRequest request)
         {
             return await authService.Register(request);
+        }
+
+        [HttpPost("verify-user")]
+        public async Task<BaseResponse<UserResponse>> VerifyUser(VerifyUserRequest request)
+        {
+            return await authService.VerifyUser(request);
         }
     }
 }

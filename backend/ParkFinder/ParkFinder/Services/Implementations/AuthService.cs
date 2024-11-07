@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using ParkFinder.DTOs.Requests.Auth;
+using ParkFinder.DTOs.Requests.Email;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Auth;
 using ParkFinder.DTOs.Responses.User;
@@ -13,11 +14,13 @@ namespace ParkFinder.Services.Implementations
     {
         private readonly IUserRepository userRepository;
         private readonly ITokenService tokenService;
+        private readonly IEmailService emailService;
 
-        public AuthService(IUserRepository userRepository, ITokenService tokenService) 
+        public AuthService(IUserRepository userRepository, ITokenService tokenService, IEmailService emailService)
         {
             this.userRepository = userRepository;
             this.tokenService = tokenService;
+            this.emailService = emailService;
         }
 
         public async Task<BaseResponse<LoginResponse>> Login(string email, string password)
@@ -48,7 +51,7 @@ namespace ParkFinder.Services.Implementations
                 {
                     var loginResponse = new LoginResponse
                     {
-                        Token = tokenService.generateToken(user.Email, user.Id)
+                        Token = tokenService.generateToken(user.Id)
                     };
 
                     return new BaseResponse<LoginResponse>
@@ -69,9 +72,10 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
-        public async Task<BaseResponse<UserResponse>> Register(RegisterRequest request)
+        public async Task<BaseResponse<RegisterResponse>> Register(RegisterRequest request)
         {
             CreatePasswordHash(request.Password, out byte[] passwordHash, out byte[] passwordSalt);
+            var verificationCode = new Random().Next(1000, 9999).ToString();
 
             var user = new User
             {
@@ -80,14 +84,15 @@ namespace ParkFinder.Services.Implementations
                 Email = request.Email,
                 PhoneNumber = request.PhoneNumber,
                 PasswordHash = passwordHash,
-                PasswordSalt = passwordSalt
+                PasswordSalt = passwordSalt,
+                VerificationCode = verificationCode
             };
 
             var userCheck = await userRepository.GetUserByEmail(user.Email);
 
             if(userCheck != null)
             {
-                return new BaseResponse<UserResponse> { 
+                return new BaseResponse<RegisterResponse> { 
                     IsSuccess = false,
                     Message = "Korisnik već postoji.",
                     Data = []
@@ -98,16 +103,30 @@ namespace ParkFinder.Services.Implementations
 
             if (newUser != null)
             {
-                return new BaseResponse<UserResponse>
+                EmailRequest emailRequest = new EmailRequest
+                {
+                    To = request.Email,
+                    Subject = "Park App verifikacija naloga",
+                    Body = $"Hvala što ste se registrovali!. Vaš verifikacioni kod: {user.VerificationCode}"
+                };
+
+                emailService.SendEmail(emailRequest);
+
+                var registerResponse = new RegisterResponse
+                {
+                    Email = newUser.Email
+                };
+
+                return new BaseResponse<RegisterResponse>
                 {
                     IsSuccess = true,
                     Message = "Uspešno registrovan korisnik.",
-                    Data = []
+                    Data = [registerResponse]
                 };
             }
             else
             {
-                return new BaseResponse<UserResponse>
+                return new BaseResponse<RegisterResponse>
                 {
                     IsSuccess = false,
                     Message = "Neuspešna registracija korisnika.",
@@ -116,18 +135,50 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
-        private void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt)
+        public async Task<BaseResponse<UserResponse>> VerifyUser(VerifyUserRequest request)
+        {
+            var user = await userRepository.GetUserByEmail(request.Email);
+
+            if (user == null)
+            {
+                return new BaseResponse<UserResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Ne postoji korisnik sa datom e-mail adresom.",
+                    Data = []
+                };
+            }
+            else
+            {
+                if (!user.VerificationCode.Equals(request.VerificationCode))
+                {
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = false,
+                        Message = "Pogrešili ste kod. Pokušajte ponovo.",
+                        Data = []
+                    };
+                }
+                else
+                {
+
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = true,
+                        Message = "Uspešno ste verifikovali Vaš nalog.",
+                        Data = []
+                    };
+                }
+            }
+        }
+
+        public void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt)
         {
             using (var hmac = new HMACSHA512())
             {
                 passwordSalt = hmac.Key;
                 passwordHash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
             }
-        }
-
-        private string CreateRandomToken()
-        {
-            return Convert.ToHexString(RandomNumberGenerator.GetBytes(64));
         }
     }
 }

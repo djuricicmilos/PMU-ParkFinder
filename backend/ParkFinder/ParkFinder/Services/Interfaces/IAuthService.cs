@@ -9,7 +9,8 @@ namespace ParkFinder.Services.Interfaces
     public interface IAuthService
     {
         Task<BaseResponse<LoginResponse>> Login(string email, string password);
-        Task<BaseResponse<UserResponse>> Register(RegisterRequest request);
-
+        Task<BaseResponse<RegisterResponse>> Register(RegisterRequest request);
+        Task<BaseResponse<UserResponse>> VerifyUser(VerifyUserRequest request);
+        void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt);
     }
 }

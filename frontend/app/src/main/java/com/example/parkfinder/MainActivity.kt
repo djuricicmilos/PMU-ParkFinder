@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.ui.login.LoginActivity
+import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.DarkAccent100
@@ -54,13 +55,20 @@ class MainActivity : ComponentActivity() {
         setContent {
             ParkFinderTheme {
                 Logo()
-                MainActivityContent(navigateToLogin = { navigateToLogin() })
+                MainActivityContent(navigateToLogin = { navigateToLogin() }, navigateToRegister = { navigateToRegister() })
             }
         }
     }
 
     private fun navigateToLogin() {
         val intent = Intent(this, LoginActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
+
+    private fun navigateToRegister() {
+        val intent = Intent(this, RegistrationActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
@@ -108,7 +116,7 @@ fun Logo() {
 }
 
 @Composable
-private fun MainActivityContent(navigateToLogin: () -> Unit) {
+private fun MainActivityContent(navigateToLogin: () -> Unit, navigateToRegister: () -> Unit) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -171,7 +179,7 @@ private fun MainActivityContent(navigateToLogin: () -> Unit) {
         )
 
         OutlinedButton(
-            onClick = { },
+            onClick = { navigateToRegister() },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
@@ -196,7 +204,7 @@ private fun MainActivityContent(navigateToLogin: () -> Unit) {
 fun MainActivityPreview() {
     ParkFinderTheme {
         Logo()
-        MainActivityContent(navigateToLogin = { })
+        MainActivityContent(navigateToLogin = { }, navigateToRegister = { })
     }
 }
 
