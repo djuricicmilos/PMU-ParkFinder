@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     val authRepository = AuthRepository()
-    val loginResult: MutableLiveData<BaseResponse<BaseApiResponse<LoginResponse>>> = MutableLiveData()
+    val loginResult: MutableLiveData<BaseResponse<LoginResponse>> = MutableLiveData()
 
     fun login(email: String, password: String) {
 
@@ -30,18 +30,16 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
                 val response = authRepository.login(loginRequest = loginRequest)
 
-                if (response?.code() == 200) {
+                if (response?.body()!!.isSuccess) {
+                    loginResult.value = BaseResponse.Content<LoginResponse> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
 
-                    if(response.body()?.isSuccess == true) {
-                        loginResult.value = BaseResponse.Success(response.body())
-                    }
-                    else {
-                        loginResult.value = BaseResponse.Error(response.body()?.message)
-                    }
-
-                    Log.d("response?.code() == 200", loginResult.value.toString())
+                    Log.d("response.body()?.isSuccess", loginResult.value.toString())
                 } else {
-                    loginResult.value = BaseResponse.Error(response?.message())
+                    loginResult.value = BaseResponse.Error(response.body()?.message)
                 }
 
             } catch (ex: Exception) {

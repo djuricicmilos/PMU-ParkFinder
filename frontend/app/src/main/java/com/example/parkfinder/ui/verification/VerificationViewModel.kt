@@ -1,6 +1,7 @@
 package com.example.parkfinder.ui.verification
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -28,10 +29,16 @@ class VerificationViewModel(application: Application) : AndroidViewModel(applica
 
                 val response = authRepository.verify(verifyRequest = verifyRequest)
 
-                if (response?.code() == 200) {
-                    verifyResult.value = BaseResponse.Success(response.body())
+                if (response?.body()!!.isSuccess) {
+                    verifyResult.value = BaseResponse.Content<LoginResponse> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d("response.body()?.isSuccess", verifyResult.value.toString())
                 } else {
-                    verifyResult.value = BaseResponse.Error(response?.message())
+                    verifyResult.value = BaseResponse.Error(response.body()?.message)
                 }
 
             } catch (ex: Exception) {

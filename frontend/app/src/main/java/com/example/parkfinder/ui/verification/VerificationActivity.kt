@@ -46,7 +46,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
 import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -54,7 +53,7 @@ import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
 
-class VarificationActivity : ComponentActivity() {
+class VerificationActivity : ComponentActivity() {
     private val viewModel by viewModels<VerificationViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,13 +65,13 @@ class VarificationActivity : ComponentActivity() {
                     showLoading()
                 }
 
-                is BaseResponse.Success -> {
+                is BaseResponse.Content -> {
                     stopLoading()
-                    processVerify(it.data)
+                    processVerify(it.message)
                 }
 
                 is BaseResponse.Error -> {
-                    processError(it.msg)
+                    processError(it.message)
                 }
 
                 else -> {
@@ -110,9 +109,8 @@ class VarificationActivity : ComponentActivity() {
         //vidljivost progress bar-a = View.GONE
     }
 
-    fun processVerify(data: LoginResponse?) {
-        showToast("Success:" + data?.message)
-        // navigate to verify
+    fun processVerify(string: String?) {
+        showToast("Success:" + string)
     }
 
     fun processError(msg: String?) {

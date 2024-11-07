@@ -47,14 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
 import com.example.parkfinder.data.DTO.responses.auth.RegisterResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
-import com.example.parkfinder.ui.verification.VarificationActivity
+import com.example.parkfinder.ui.verification.VerificationActivity
 
 class RegistrationActivity : ComponentActivity(){
 
@@ -69,13 +68,14 @@ class RegistrationActivity : ComponentActivity(){
                     showLoading()
                 }
 
-                is BaseResponse.Success -> {
+                is BaseResponse.Content -> {
                     stopLoading()
-                    processRegister(it.data)
+                    Log.d("BBBBBBBBBBBBBBBBBBBBBBB", it.data.toString())
+                    processRegister(it.data?.get(0))
                 }
 
                 is BaseResponse.Error -> {
-                    processError(it.msg)
+                    processError(it.message)
                 }
                 else -> {
                     stopLoading()
@@ -115,8 +115,8 @@ class RegistrationActivity : ComponentActivity(){
 
     fun processRegister(data: RegisterResponse?) {
         // navigate to verify
-
-        val intent: Intent = Intent(this, VarificationActivity::class.java)
+        Log.d("CCCCCCCCCCCCCCCC", data?.email.toString())
+        val intent: Intent = Intent(this, VerificationActivity::class.java)
         intent.putExtra("userEmail", data?.email) // Prosleđuješ email kao dodatni podatak
         startActivity(intent)
     }

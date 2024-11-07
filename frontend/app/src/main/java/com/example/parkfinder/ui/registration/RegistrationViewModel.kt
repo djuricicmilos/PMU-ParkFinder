@@ -1,6 +1,7 @@
 package com.example.parkfinder.ui.registration
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -31,11 +32,17 @@ class RegistrationViewModel (application: Application) : AndroidViewModel(applic
                 )
 
                 val response = authRepository.register(registerRequest = registerRequest)
+                Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
+                if (response?.body()!!.isSuccess) {
+                    registerResult.value = BaseResponse.Content<RegisterResponse> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
 
-                if (response?.code() == 200) {
-                    registerResult.value = BaseResponse.Success(response.body())
+                    Log.d("response.body()?.isSuccess", registerResult.value.toString())
                 } else {
-                    registerResult.value = BaseResponse.Error(response?.message())
+                    registerResult.value = BaseResponse.Error(response.body()?.message)
                 }
 
             } catch (ex: Exception) {

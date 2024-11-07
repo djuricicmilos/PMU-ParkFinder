@@ -51,7 +51,7 @@
         </activity>
 
         <activity
-            android:name=".ui.verification.VarificationActivity"
+            android:name=".ui.verification.VerificationActivity"
             android:exported="true"
             android:label="verificaton_activity"
             android:theme="@style/Theme.ParkFinder">
