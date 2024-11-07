@@ -12,14 +12,7 @@ import kotlinx.coroutines.launch
 
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
 
-    val authRepository = AuthRepository()
-    val loginResult: MutableLiveData<BaseResponse<LoginResponse>> = MutableLiveData()
 
-    fun login(email: String, password: String) {
 
-        loginResult.value = BaseResponse.Loading()
-        viewModelScope.launch {
 
-        }
-    }
 }
