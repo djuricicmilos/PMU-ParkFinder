@@ -8,19 +8,25 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -42,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -153,42 +160,96 @@ private fun UpdateUserInfo(GetInfo: (Long) -> Unit) {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Icon(
-            imageVector = Icons.Default.Person,
-            contentDescription = "Profile Icon",
-            modifier = Modifier.size(80.dp),
-            tint = Color.Gray
-        )
+        Spacer(modifier = Modifier.height(48.dp))
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Text(text = "Promene na nalogu",
+            style = TextStyle(
+                color = Color.Black,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            modifier = Modifier.align(Alignment.Start)
+
+        )
+        Spacer(modifier = Modifier.height(28.dp))
+        Box(
+            modifier = Modifier.size(150.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = "Profile Icon",
+                modifier = Modifier
+                    .size(130.dp)
+                    .clip(CircleShape) // Clips the icon into a circle
+                    .background(Color.LightGray) // Background color of the circle
+                    .border(2.dp, Color.Gray, CircleShape)
+
+            )
+            Icon(
+                imageVector = Icons.Default.Add, // Use a plus icon here
+                contentDescription = "Add Icon",
+                tint = Color.DarkGray,
+                modifier = Modifier
+                    .size(54.dp)
+                    .padding(2.dp)
+                    .offset(y = (85).dp, x = (82).dp)
+            )
+        }
         Text(text = "Ubaci sliku profila", color = Color.Gray)
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(23.dp))
 
+        Text(text = "Ime",
+            style = TextStyle(
+                color = Color.Black,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.ExtraBold
+            ),
+            modifier = Modifier.align(Alignment.Start)
+
+        )
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text("Ime") },
+            label = { Text("Marko Markovic") },
             leadingIcon = { Icon(imageVector = Icons.Default.Person, contentDescription = "Name Icon") },
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
+        Text(text = "Email",
+            style = TextStyle(
+                color = Color.Black,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.ExtraBold
+            ),
+            modifier = Modifier.align(Alignment.Start)
+
+        )
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text("Email") },
+            label = { Text("marko1234@gmail.com") },
             leadingIcon = { Icon(imageVector = Icons.Default.Email, contentDescription = "Email Icon") },
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
+        Text(text = "Šifra",
+            style = TextStyle(
+                color = Color.Black,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.ExtraBold
+            ),
+            modifier = Modifier.align(Alignment.Start)
+
+        )
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Šifra") },
+            label = { Text("Password") },
             leadingIcon = { Icon(imageVector = Icons.Default.Lock, contentDescription = "Password Icon") },
             trailingIcon = {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -202,27 +263,44 @@ private fun UpdateUserInfo(GetInfo: (Long) -> Unit) {
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Text(text = "Broj telefona",
+            style = TextStyle(
+                color = Color.Black,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.ExtraBold
+            ),
+            modifier = Modifier.align(Alignment.Start)
+
+        )
 
         OutlinedTextField(
             value = phone,
             onValueChange = { phone = it },
-            label = { Text("Broj telefona") },
+            label = { Text("065 4358970") },
             leadingIcon = { Icon(imageVector = Icons.Default.Phone, contentDescription = "Phone Icon") },
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(46.dp))
 
         Button(
             onClick = { },
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
             shape = RoundedCornerShape(8.dp),
             modifier = Modifier
-                .fillMaxWidth()
+                .width(300.dp)
                 .height(48.dp)
         ) {
-            Text(text = "Sačuvaj izmene", color = Color.White)
+            Text(
+                text = "Sačuvaj izmene",
+                color = Color.White,
+                style = TextStyle(
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            )
         }
     }
 }
