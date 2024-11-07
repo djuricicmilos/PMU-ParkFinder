@@ -63,6 +63,7 @@ import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.ui.updateProfile.UpdateProfileActivity
 import com.example.parkfinder.util.SessionManager
 
 class ProfileActivity : ComponentActivity(){
@@ -77,7 +78,7 @@ class ProfileActivity : ComponentActivity(){
         setContent{
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
-                UserInfo(GetInfo = { id -> {} })
+                UserInfo(GetInfo = { id -> {}} ,goToUpdate = { goToUpdate() } )
             }
         }
     }
@@ -85,7 +86,14 @@ class ProfileActivity : ComponentActivity(){
 
 
     private fun navigateToHome() {
-        val intent = Intent(this, MainActivity::class.java)
+        finish()
+        /*val intent = Intent(this, MainActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)*/
+    }
+    private fun goToUpdate() {
+        val intent = Intent(this, UpdateProfileActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
@@ -137,7 +145,7 @@ private fun Header(navigateBack: () -> Unit) {
 }
 
 @Composable
-private fun UserInfo(GetInfo: (Long) -> Unit) {
+private fun UserInfo(GetInfo: (Long) -> Unit,goToUpdate: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -182,7 +190,9 @@ private fun UserInfo(GetInfo: (Long) -> Unit) {
 
         // Edit Button
         Button(
-            onClick = { },
+            onClick = {
+                goToUpdate()
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
@@ -221,8 +231,8 @@ private fun InfoField(icon: ImageVector, label: String, value: String) {
 @Composable
 fun ProfilePreview() {
     ParkFinderTheme {
-        Header(navigateBack = {})
-        UserInfo(GetInfo = { id -> {} })
+        Header(navigateBack = { })
+        UserInfo(GetInfo = { id -> {}} ,goToUpdate = {  } )
 
     }
 }

@@ -64,6 +64,7 @@ import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
 import com.example.parkfinder.ui.login.LoginViewModel
+import com.example.parkfinder.ui.profile.ProfileActivity
 import com.example.parkfinder.ui.profile.ProfileViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -94,7 +95,7 @@ class UpdateProfileActivity : ComponentActivity(){
 
 
     private fun navigateToHome() {
-        val intent = Intent(this, MainActivity::class.java)
+        val intent = Intent(this, ProfileActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
@@ -287,7 +288,7 @@ private fun UpdateUserInfo(GetInfo: (Long) -> Unit) {
 
         Button(
             onClick = { },
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+            colors = ButtonDefaults.buttonColors(containerColor = Accent100),
             shape = RoundedCornerShape(8.dp),
             modifier = Modifier
                 .width(300.dp)
