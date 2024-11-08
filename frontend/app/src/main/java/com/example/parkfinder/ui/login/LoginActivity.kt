@@ -1,5 +1,4 @@
 package com.example.parkfinder.ui.login
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.os.Bundle
@@ -37,23 +36,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat.startActivity
 import com.example.parkfinder.MainActivity
-import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
-import com.example.parkfinder.ui.theme.DarkAccent100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
-import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.SessionManager
 
@@ -78,13 +74,17 @@ class LoginActivity : ComponentActivity(){
                     showLoading()
                 }
 
-                is BaseResponse.Success -> {
+                is BaseResponse.Content -> {
                     stopLoading()
-                    processLogin(it.data)
+
+                    if(it.data != null)
+                    {
+                        processLogin(it.data[0])
+                    }
                 }
 
                 is BaseResponse.Error -> {
-                    processError(it.msg)
+                    processError(it.message)
                 }
                 else -> {
                     stopLoading()
@@ -121,7 +121,6 @@ class LoginActivity : ComponentActivity(){
     }
 
     fun processLogin(data: LoginResponse?) {
-        showToast("Success:" + data?.message)
         showToast("Token:" + data?.token)
         if (!data?.token.isNullOrEmpty()) {
             data?.token?.let { SessionManager.saveAuthToken(this, it) }
@@ -323,7 +322,8 @@ private fun PasswordInput(
         placeholder = { Text(placeholder) },
         label = { Text(label) },
         trailingIcon = trailingIcon,
-        modifier = modifier
+        modifier = modifier,
+        visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()
     )
 }
 

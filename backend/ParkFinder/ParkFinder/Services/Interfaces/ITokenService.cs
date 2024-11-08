@@ -2,8 +2,7 @@
 {
     public interface ITokenService
     {
-        String generateToken(string email = "", long userId = 0, bool tip = false);
-        public bool validateToken(string token);
-
+        String generateToken(long userId = 0);
+        bool validateToken(string token);
     }
 }
