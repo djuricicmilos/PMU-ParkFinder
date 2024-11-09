@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -45,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -69,7 +72,13 @@ import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.ui.updateProfile.UpdateProfileActivity
 import com.example.parkfinder.util.SessionManager
-import org.json.JSONObject
+import coil.compose.rememberImagePainter
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Divider
+import androidx.compose.ui.layout.ContentScale
+
 
 class ProfileActivity : ComponentActivity(){
 
@@ -162,11 +171,6 @@ private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goT
             .padding(horizontal = 30.dp)
     ) {
 
-        val ime2 = "Ime"
-        val email = "Ime@gmail.com"
-        val phone = "+381 *********"
-
-
         Spacer(modifier = Modifier.height(86.dp))
         // Account Information Header
         Text(
@@ -178,30 +182,59 @@ private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goT
             ),
             modifier = Modifier.padding(bottom = 54.dp)
         )
-        // Profile Image
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(
-                Icons.Filled.Person,
-                contentDescription = "Profile Picture",
-                modifier = Modifier.size(140.dp)
-            )
-            Text("Profilna slika", style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Medium))
-        }
 
-        Spacer(modifier = Modifier.height(54.dp))
+
+
 
         profileData?.let { response ->
             when (response) {
                 is BaseResponse.Content -> {
                     val profile = response.data?.firstOrNull()
                     profile?.let {
+                        // Profile Image
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (!it.imageUrl.isNullOrEmpty()) {
+                                // If imageUrl is not empty, load the image
+                                Image(
+                                    painter = rememberImagePainter(it.imageUrl), // Load the image from the URL
+                                    contentDescription = "Profile Picture",
+                                    modifier = Modifier
+                                        .size(140.dp)
+                                        .clip(CircleShape)
+                                        .border(2.dp, Color.Gray, CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+
+                            } else {
+                                // Fallback to default icon if imageUrl is empty
+                                Box(
+                                    contentAlignment = Alignment.Center, // Centers the icon inside the circle
+                                    modifier = Modifier
+                                        .size(130.dp) // Size of the circle
+                                        .background(Color.Gray, shape = CircleShape) // Full circle background with gray color
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Person,
+                                        contentDescription = "Profile Picture",
+                                        modifier = Modifier.size(130.dp) // Icon size (smaller than the circle to keep space)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            Text("Profilna slika", style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Medium))
+                        }
+                        Spacer(modifier = Modifier.height(44.dp))
+
                         InfoField(icon = Icons.Default.Person, label = "Ime", value = it.name+" "+it.lastName)
                         InfoField(icon = Icons.Default.Email, label = "Email", value = it.email)
                         InfoField(icon = Icons.Default.Lock, label = "Šifra", value = "********")
                         InfoField(icon = Icons.Default.Phone, label = "Broj telefona", value =  it.phoneNumber)
+
+
                     }
                 }
                 is BaseResponse.Error -> {
@@ -214,7 +247,7 @@ private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goT
         }
 
 
-        Spacer(modifier = Modifier.height(126.dp))
+        Spacer(modifier = Modifier.height(82.dp))
 
         // Edit Button
         Button(
@@ -237,18 +270,29 @@ private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goT
 
 @Composable
 private fun InfoField(icon: ImageVector, label: String, value: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 13.dp)
     ) {
-        Icon(icon, contentDescription = label, modifier = Modifier.size(44.dp))
-        Spacer(modifier = Modifier.width(18.dp))
-        Column {
-            Text(text = label, style = TextStyle(fontWeight = FontWeight.Bold), fontSize = 20.sp )
-            Text(text = value, style = TextStyle(color = Color.Gray),fontSize = 17.sp )
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = label, modifier = Modifier.size(44.dp))
+            Spacer(modifier = Modifier.width(18.dp))
+            Column {
+                Text(text = label, style = TextStyle(fontWeight = FontWeight.Bold), fontSize = 20.sp)
+                Text(text = value, style = TextStyle(color = Color.Gray), fontSize = 17.sp)
+            }
         }
+
+        // Dashed line under the field
+        Spacer(modifier = Modifier.height(12.dp)) // Adds some space between text and line
+        Divider(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color.Gray,
+            thickness = 1.dp,
+        )
     }
 }
 
