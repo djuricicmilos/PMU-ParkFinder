@@ -16,7 +16,7 @@ import retrofit2.Response
 class UserRepository {
     suspend fun GetUserInfo(profileRequest: ProfileRequest): Response<BaseApiResponse<ProfileResponse>>? {
         Log.d("Request", profileRequest.id.toString())
-        return UserApi.getApi()?.getUserInfo(profileRequest = profileRequest)
+        return UserApi.getApi()?.getUserInfo(profileRequest.id)
 
     }
 

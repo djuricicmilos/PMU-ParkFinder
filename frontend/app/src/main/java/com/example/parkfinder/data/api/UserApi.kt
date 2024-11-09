@@ -8,12 +8,14 @@ import com.example.parkfinder.data.DTO.responses.BaseApiResponse
 import com.example.parkfinder.data.DTO.responses.profile.ProfileResponse
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface UserApi {
-    @POST("User/getUser")
+    @GET("User/getUser")
     suspend fun getUserInfo(
-        @Body profileRequest: ProfileRequest
+        @Query("Id") profileRequest: Long, // Pass the ID as a query parameter
     ) : Response<BaseApiResponse<ProfileResponse>>
 
     companion object {

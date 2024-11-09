@@ -31,12 +31,14 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,10 +53,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.startActivity
+import androidx.lifecycle.LiveData
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
+import com.example.parkfinder.data.DTO.responses.profile.ProfileResponse
 import com.example.parkfinder.ui.login.LoginViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -65,6 +69,7 @@ import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.ui.updateProfile.UpdateProfileActivity
 import com.example.parkfinder.util.SessionManager
+import org.json.JSONObject
 
 class ProfileActivity : ComponentActivity(){
 
@@ -74,11 +79,14 @@ class ProfileActivity : ComponentActivity(){
         super.onCreate(savedInstanceState)
 
         val token = SessionManager.getToken(this)
-
+        viewModel.profile(1)
         setContent{
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
-                UserInfo(GetInfo = { id -> {}} ,goToUpdate = { goToUpdate() } )
+                UserInfo(
+                    profileResult = viewModel.profileResult,
+                    goToUpdate = { goToUpdate() }
+                )
             }
         }
     }
@@ -145,12 +153,18 @@ private fun Header(navigateBack: () -> Unit) {
 }
 
 @Composable
-private fun UserInfo(GetInfo: (Long) -> Unit,goToUpdate: () -> Unit) {
+private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goToUpdate: () -> Unit) {
+    val profileData by profileResult.observeAsState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 30.dp)
     ) {
+
+        val ime2 = "Ime"
+        val email = "Ime@gmail.com"
+        val phone = "+381 *********"
 
 
         Spacer(modifier = Modifier.height(86.dp))
@@ -179,12 +193,26 @@ private fun UserInfo(GetInfo: (Long) -> Unit,goToUpdate: () -> Unit) {
 
         Spacer(modifier = Modifier.height(54.dp))
 
+        profileData?.let { response ->
+            when (response) {
+                is BaseResponse.Content -> {
+                    val profile = response.data?.firstOrNull()
+                    profile?.let {
+                        InfoField(icon = Icons.Default.Person, label = "Ime", value = it.name+" "+it.lastName)
+                        InfoField(icon = Icons.Default.Email, label = "Email", value = it.email)
+                        InfoField(icon = Icons.Default.Lock, label = "Šifra", value = "********")
+                        InfoField(icon = Icons.Default.Phone, label = "Broj telefona", value =  it.phoneNumber)
+                    }
+                }
+                is BaseResponse.Error -> {
+                    Text("Error: ${response.message}", color = Color.Red)
+                }
+                is BaseResponse.Loading -> {
+                    CircularProgressIndicator()
+                }
+            }
+        }
 
-
-        InfoField(icon = Icons.Default.Person, label = "Ime", value = "Marko Markovic")
-        InfoField(icon = Icons.Default.Email, label = "Email", value = "marko1234@yahoo.com")
-        InfoField(icon = Icons.Default.Lock, label = "Šifra", value = "********")
-        InfoField(icon = Icons.Default.Phone, label = "Broj telefona", value = "+381 *********")
 
         Spacer(modifier = Modifier.height(126.dp))
 
@@ -232,7 +260,7 @@ private fun InfoField(icon: ImageVector, label: String, value: String) {
 fun ProfilePreview() {
     ParkFinderTheme {
         Header(navigateBack = { })
-        UserInfo(GetInfo = { id -> {}} ,goToUpdate = {  } )
+      //  UserInfo(GetInfo = { id -> {}} ,goToUpdate = {  } )
 
     }
 }

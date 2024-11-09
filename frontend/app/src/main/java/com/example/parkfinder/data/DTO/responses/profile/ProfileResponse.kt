@@ -1,8 +1,9 @@
 package com.example.parkfinder.data.DTO.responses.profile
 
 class ProfileResponse(
-    val Name : String,
-    val Email : String,
-    val PhoneNumber : String,
-    val ImageUrl : String
+    val name: String,
+    val lastName: String,
+    val email: String,
+    val phoneNumber: String,
+    val imageUrl: String
 )
