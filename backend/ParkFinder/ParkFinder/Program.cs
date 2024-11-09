@@ -96,7 +96,7 @@ namespace ParkFinder
             builder.Services.AddDbContext<DataContext>(options =>
             {
                 string connString = builder.Configuration.GetConnectionString("DbConnection");
-                options.UseMySql(connString, ServerVersion.AutoDetect(connString));
+                options.UseMySql(connString, ServerVersion.AutoDetect(connString), opt => opt.UseNetTopologySuite());
             });
 
             builder.Services.AddCors(cors => cors.AddPolicy("MyPolicy", builder =>
