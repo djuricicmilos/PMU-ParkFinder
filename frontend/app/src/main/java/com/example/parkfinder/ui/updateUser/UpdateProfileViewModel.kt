@@ -1,22 +1,42 @@
-package com.example.parkfinder.ui.updateProfile
+package com.example.parkfinder.ui.updateUser
 
 import android.app.Application
+import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.example.parkfinder.data.DTO.requests.profile.ProfileRequest
-import com.example.parkfinder.data.DTO.requests.profile.UpdateProfileRequest
+import com.example.parkfinder.data.DTO.requests.user.UpdateProfileRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.profile.ProfileResponse
-import com.example.parkfinder.data.DTO.responses.profile.UpdateProfileResponse
+import com.example.parkfinder.data.DTO.responses.image.ImageResponse
+import com.example.parkfinder.data.DTO.responses.user.UpdateProfileResponse
+import com.example.parkfinder.data.repository.ImageRepository
 import com.example.parkfinder.data.repository.UserRepository
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 
 class UpdateProfileViewModel (application: Application) : AndroidViewModel(application) {
 
     val userRepository = UserRepository()
     val updateResult: MutableLiveData<BaseResponse<UpdateProfileResponse>> = MutableLiveData()
+    val imageRepository = ImageRepository();
+    val imageResult: MutableLiveData<BaseResponse<ImageResponse>> = MutableLiveData()
+
+
+    fun updateImage(id: Long, fileUri: Uri?, context: Context) {
+        updateResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+                val response = imageRepository.UpdateImage(id, fileUri, context)
+
+            } catch (ex: Exception) {
+                imageResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
 
     fun updateProfile(id: Long,name: String,lastName: String,password: String, phoneNumber:String) {
 

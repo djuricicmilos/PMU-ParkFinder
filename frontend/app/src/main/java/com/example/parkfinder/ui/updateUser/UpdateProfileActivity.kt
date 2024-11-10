@@ -1,11 +1,9 @@
-package com.example.parkfinder.ui.updateProfile
+package com.example.parkfinder.ui.updateUser
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.net.Uri
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -32,17 +30,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -58,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -67,24 +59,15 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat.startActivity
 import androidx.lifecycle.LiveData
 import coil.compose.rememberImagePainter
-import com.example.parkfinder.MainActivity
-import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
-import com.example.parkfinder.data.DTO.responses.profile.ProfileResponse
-import com.example.parkfinder.ui.login.LoginViewModel
-import com.example.parkfinder.ui.profile.ProfileActivity
-import com.example.parkfinder.ui.profile.ProfileViewModel
+import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
+import com.example.parkfinder.ui.user.ProfileActivity
+import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
-import com.example.parkfinder.ui.theme.DarkAccent100
-import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
-import com.example.parkfinder.ui.theme.Success100
-import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.SessionManager
 
 class UpdateProfileActivity : ComponentActivity() {
@@ -100,7 +83,7 @@ class UpdateProfileActivity : ComponentActivity() {
 
 
         val token = SessionManager.getToken(this)
-        viewModel2.profile(2)
+        viewModel2.profile(1)
 
         setContent {
             ParkFinderTheme {
@@ -358,6 +341,7 @@ class UpdateProfileActivity : ComponentActivity() {
                             Button(
                                 onClick = {
                                     viewModel.updateProfile(1, name, lastName, "password", phone)
+                                    viewModel.updateImage(1, selectedImageUri, this@UpdateProfileActivity)
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = Accent100),
                                 shape = RoundedCornerShape(8.dp),

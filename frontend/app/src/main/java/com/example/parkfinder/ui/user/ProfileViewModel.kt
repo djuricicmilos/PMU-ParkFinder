@@ -1,16 +1,13 @@
-package com.example.parkfinder.ui.profile
+package com.example.parkfinder.ui.user
 
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.example.parkfinder.data.DTO.requests.auth.LoginRequest
-import com.example.parkfinder.data.DTO.requests.profile.ProfileRequest
+import com.example.parkfinder.data.DTO.requests.user.ProfileRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
-import com.example.parkfinder.data.DTO.responses.profile.ProfileResponse
-import com.example.parkfinder.data.repository.AuthRepository
+import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
 import com.example.parkfinder.data.repository.UserRepository
 import kotlinx.coroutines.launch
 

@@ -1,4 +1,4 @@
-package com.example.parkfinder.data.DTO.requests.profile
+package com.example.parkfinder.data.DTO.requests.user
 
 data class UpdateProfileRequest (
     val id: Long,

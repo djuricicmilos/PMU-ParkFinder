@@ -51,7 +51,7 @@
         </activity>
 
         <activity
-            android:name=".ui.profile.ProfileActivity"
+            android:name=".ui.user.ProfileActivity"
             android:exported="true"
             android:label="profile_activity"
             android:theme="@style/Theme.ParkFinder">
@@ -61,7 +61,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.updateProfile.UpdateProfileActivity"
+            android:name=".ui.updateUser.UpdateProfileActivity"
             android:exported="true"
             android:label="profile_activity"
             android:theme="@style/Theme.ParkFinder">

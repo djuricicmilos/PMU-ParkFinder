@@ -1,4 +1,4 @@
-package com.example.parkfinder.data.DTO.responses.profile
+package com.example.parkfinder.data.DTO.responses.user
 
 data class ProfileResponse(
     val name: String,
