@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -36,12 +37,15 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -59,10 +64,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.startActivity
+import androidx.lifecycle.LiveData
+import coil.compose.rememberImagePainter
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
+import com.example.parkfinder.data.DTO.responses.profile.ProfileResponse
 import com.example.parkfinder.ui.login.LoginViewModel
 import com.example.parkfinder.ui.profile.ProfileActivity
 import com.example.parkfinder.ui.profile.ProfileViewModel
@@ -77,17 +85,22 @@ import com.example.parkfinder.util.SessionManager
 
 class UpdateProfileActivity : ComponentActivity(){
 
-    private val viewModel by viewModels<UpdateProfileViewModel>()
-
+    val viewModel by viewModels<UpdateProfileViewModel>()
+    val viewModel2 by viewModels<ProfileViewModel>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+
         val token = SessionManager.getToken(this)
+        viewModel2.profile(1)
 
         setContent{
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
-                UpdateUserInfo(GetInfo = { id -> {} })
+                UpdateUserInfo(
+                    1,
+                    profileResult = viewModel2.profileResult,
+                    UpdateInfo={UpdateInfo(1,"Vuk","Vukovic","password","2222222")} )
             }
         }
     }
@@ -100,7 +113,9 @@ class UpdateProfileActivity : ComponentActivity(){
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-
+    private fun UpdateInfo(id:Long, ime: String,prezime: String, sifra:String,broj:String ) {
+        viewModel.updateProfile(id,ime,prezime,sifra,broj)
+    }
 
 }
 
@@ -147,167 +162,210 @@ private fun Header(navigateBack: () -> Unit) {
 }
 
 @Composable
-private fun UpdateUserInfo(GetInfo: (Long) -> Unit) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var phone by rememberSaveable { mutableStateOf("") }
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+private fun UpdateUserInfo(Id:Long, profileResult: LiveData<BaseResponse<ProfileResponse>>, UpdateInfo: () -> Unit) {
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Spacer(modifier = Modifier.height(48.dp))
+    val profileData by profileResult.observeAsState()
 
-        Text(text = "Promene na nalogu",
-            style = TextStyle(
-                color = Color.Black,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            modifier = Modifier.align(Alignment.Start)
+    profileData?.let { response ->
+        when (response) {
+            is BaseResponse.Content -> {
+                val profile = response.data?.firstOrNull()
+                profile?.let {
+                    var name by rememberSaveable { mutableStateOf(it.name) }
+                    var lastName by rememberSaveable { mutableStateOf(it.lastName) }
+                    var password by rememberSaveable { mutableStateOf("") }
+                    var phone by rememberSaveable { mutableStateOf(it.phoneNumber) }
+                    var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
-        )
-        Spacer(modifier = Modifier.height(28.dp))
-        Box(
-            modifier = Modifier.size(150.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = "Profile Icon",
-                modifier = Modifier
-                    .size(130.dp)
-                    .clip(CircleShape) // Clips the icon into a circle
-                    .background(Color.LightGray) // Background color of the circle
-                    .border(2.dp, Color.Gray, CircleShape)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Top,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp)
+                    ) {
+                        Spacer(modifier = Modifier.height(48.dp))
 
-            )
-            Icon(
-                imageVector = Icons.Default.Add, // Use a plus icon here
-                contentDescription = "Add Icon",
-                tint = Color.DarkGray,
-                modifier = Modifier
-                    .size(54.dp)
-                    .padding(2.dp)
-                    .offset(y = (85).dp, x = (82).dp)
-            )
-        }
-        Text(text = "Ubaci sliku profila", color = Color.Gray)
+                        Text(text = "Promene na nalogu",
+                            style = TextStyle(
+                                color = Color.Black,
+                                fontSize = 28.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            modifier = Modifier.align(Alignment.Start)
 
-        Spacer(modifier = Modifier.height(23.dp))
+                        )
+                        Spacer(modifier = Modifier.height(28.dp))
+                        if (!it.imageUrl.isNullOrEmpty()) {
+                            Box(
+                                modifier = Modifier.size(150.dp)
+                            )
+                            {
+                                Image(
+                                    painter = rememberImagePainter(it.imageUrl), // Load the image from the URL
+                                    contentDescription = "Profile Picture",
+                                    modifier = Modifier
+                                        .size(140.dp)
+                                        .clip(CircleShape)
+                                        .border(2.dp, Color.Gray, CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Add, // Use a plus icon here
+                                    contentDescription = "Add Icon",
+                                    tint = Color.DarkGray,
+                                    modifier = Modifier
+                                        .size(54.dp)
+                                        .padding(2.dp)
+                                        .offset(y = (98).dp, x = (98).dp)
+                                )
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier.size(150.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = "Profile Icon",
+                                    modifier = Modifier
+                                        .size(130.dp)
+                                        .clip(CircleShape) // Clips the icon into a circle
+                                        .background(Color.LightGray) // Background color of the circle
+                                        .border(2.dp, Color.Gray, CircleShape)
 
-        Text(text = "Ime",
-            style = TextStyle(
-                color = Color.Black,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold
-            ),
-            modifier = Modifier.align(Alignment.Start)
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Add, // Use a plus icon here
+                                    contentDescription = "Add Icon",
+                                    tint = Color.DarkGray,
+                                    modifier = Modifier
+                                        .size(54.dp)
+                                        .padding(2.dp)
+                                        .offset(y = (85).dp, x = (82).dp)
+                                )
+                            }
+                        }
 
-        )
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it },
-            label = { Text("Marko Markovic") },
-            leadingIcon = { Icon(imageVector = Icons.Default.Person, contentDescription = "Name Icon") },
-            modifier = Modifier.fillMaxWidth()
-        )
+                        Text(text = "Ubaci sliku profila", color = Color.Gray)
 
-        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(23.dp))
 
-        Text(text = "Email",
-            style = TextStyle(
-                color = Color.Black,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.ExtraBold
-            ),
-            modifier = Modifier.align(Alignment.Start)
+                        Text(text = "Ime",
+                            style = TextStyle(
+                                color = Color.Black,
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            ),
+                            modifier = Modifier.align(Alignment.Start)
 
-        )
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("marko1234@gmail.com") },
-            leadingIcon = { Icon(imageVector = Icons.Default.Email, contentDescription = "Email Icon") },
-            modifier = Modifier.fillMaxWidth()
-        )
+                        )
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            label = {Text(it.name) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
 
-        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
-        Text(text = "Šifra",
-            style = TextStyle(
-                color = Color.Black,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.ExtraBold
-            ),
-            modifier = Modifier.align(Alignment.Start)
+                        Text(text = "Prezime",
+                            style = TextStyle(
+                                color = Color.Black,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            ),
+                            modifier = Modifier.align(Alignment.Start)
 
-        )
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            leadingIcon = { Icon(imageVector = Icons.Default.Lock, contentDescription = "Password Icon") },
-            trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(
-                        imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        contentDescription = if (passwordVisible) "Hide password" else "Show password"
-                    )
+                        )
+                        OutlinedTextField(
+                            value = lastName,
+                            onValueChange = { lastName = it },
+                            label = { Text(it.lastName) },
+
+                            modifier = Modifier.fillMaxWidth()
+
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Text(text = "Šifra",
+                            style = TextStyle(
+                                color = Color.Black,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            ),
+                            modifier = Modifier.align(Alignment.Start)
+
+                        )
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            label = { Text("Password")  },
+                            trailingIcon = {
+                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    Icon(
+                                        imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                        contentDescription = if (passwordVisible) "Hide password" else "Show password"
+                                    )
+                                }
+                            },
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Text(text = "Broj telefona",
+                            style = TextStyle(
+                                color = Color.Black,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            ),
+                            modifier = Modifier.align(Alignment.Start)
+
+                        )
+
+                        OutlinedTextField(
+                            value = phone,
+                            onValueChange = { phone = it },
+                            label = { Text("065 4358970") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(46.dp))
+
+                        Button(
+                            onClick = {
+                                UpdateInfo();
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Accent100),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .width(300.dp)
+                                .height(48.dp)
+                        ) {
+                            Text(
+                                text = "Sačuvaj izmene",
+                                color = Color.White,
+                                style = TextStyle(
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+                    }
                 }
-            },
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
-        )
 
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Text(text = "Broj telefona",
-            style = TextStyle(
-                color = Color.Black,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.ExtraBold
-            ),
-            modifier = Modifier.align(Alignment.Start)
-
-        )
-
-        OutlinedTextField(
-            value = phone,
-            onValueChange = { phone = it },
-            label = { Text("065 4358970") },
-            leadingIcon = { Icon(imageVector = Icons.Default.Phone, contentDescription = "Phone Icon") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(46.dp))
-
-        Button(
-            onClick = { },
-            colors = ButtonDefaults.buttonColors(containerColor = Accent100),
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier
-                .width(300.dp)
-                .height(48.dp)
-        ) {
-            Text(
-                text = "Sačuvaj izmene",
-                color = Color.White,
-                style = TextStyle(
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
+            }
+            is BaseResponse.Error -> {}
+            is BaseResponse.Loading -> {
+                CircularProgressIndicator()
+            }
         }
     }
+
+
 }
-
-
-
 
 
 @Preview(showBackground = true)
@@ -315,6 +373,6 @@ private fun UpdateUserInfo(GetInfo: (Long) -> Unit) {
 fun UpdateUserProfilePreview() {
     ParkFinderTheme {
         Header(navigateBack = {})
-        UpdateUserInfo(GetInfo = { id -> {} })
+        //UpdateUserInfo(GetInfo = { id -> {} })
     }
 }

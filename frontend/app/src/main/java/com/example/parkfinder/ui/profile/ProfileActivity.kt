@@ -119,10 +119,6 @@ class ProfileActivity : ComponentActivity(){
 
 }
 
-data class Credentials(
-    var id: Long,
-
-)
 
 @Composable
 private fun Header(navigateBack: () -> Unit) {
