@@ -385,13 +385,16 @@ class UpdateProfileActivity : ComponentActivity() {
 
 
     }
-
-}
-@Preview(showBackground = true)
-@Composable
-fun UpdateUserProfilePreview() {
-    ParkFinderTheme {
-        //Header(navigateBack = {})
-        //UpdateUserInfo(GetInfo = { id -> {} })
+    @Preview(showBackground = true)
+    @Composable
+    fun UpdateUserProfilePreview() {
+        ParkFinderTheme {
+            Header(navigateBack = { navigateToHome() })
+            UpdateUserInfo(
+                1,
+                profileResult = viewModel2.profileResult,
+                UpdateInfo = {  })
+        }
     }
 }
+

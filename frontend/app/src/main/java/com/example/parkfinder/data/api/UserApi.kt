@@ -7,6 +7,7 @@ import com.example.parkfinder.data.DTO.responses.user.UpdateProfileResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.PUT
 import retrofit2.http.Query
 
@@ -14,11 +15,13 @@ interface UserApi {
     @GET("User/getUser")
     suspend fun getUserInfo(
         @Query("Id") profileRequest: Long, // Pass the ID as a query parameter
+        @Header("Authorization") authHeader: String // Add Authorization header
     ) : Response<BaseApiResponse<ProfileResponse>>
 
     @PUT("User/updateUser")
     suspend fun updateUserInfo(
-        @Body updateProfileRequest: UpdateProfileRequest
+        @Body updateProfileRequest: UpdateProfileRequest,
+        @Header("Authorization") authHeader: String // Add Authorization header
     ) : Response<BaseApiResponse<UpdateProfileResponse>>
 
 

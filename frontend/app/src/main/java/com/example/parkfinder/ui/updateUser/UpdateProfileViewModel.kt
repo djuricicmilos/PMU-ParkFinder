@@ -13,6 +13,7 @@ import com.example.parkfinder.data.DTO.responses.image.ImageResponse
 import com.example.parkfinder.data.DTO.responses.user.UpdateProfileResponse
 import com.example.parkfinder.data.repository.ImageRepository
 import com.example.parkfinder.data.repository.UserRepository
+import com.example.parkfinder.util.SessionManager
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -30,7 +31,8 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
         updateResult.value = BaseResponse.Loading()
         viewModelScope.launch {
             try {
-                val response = imageRepository.UpdateImage(id, fileUri, context)
+                val token = SessionManager.getToken(getApplication()) // Retrieve the token
+                val response = imageRepository.UpdateImage(id, fileUri, context,authHeader = "Bearer $token")
             } catch (e: Exception) {
                 Log.e("UpdateProfile------------", "Image update failed", e)
             }
@@ -50,8 +52,8 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
                     password = password,
                     phoneNumber = phoneNumber
                 )
-
-                val response = userRepository.UpdateUserInfo(updateProfileRequest = updateProfileRequest)
+                val token = SessionManager.getToken(getApplication()) // Retrieve the token
+                val response = userRepository.UpdateUserInfo(updateProfileRequest = updateProfileRequest,authHeader = "Bearer $token")
 
                 if (response?.body()!!.isSuccess) {
                     updateResult.value = BaseResponse.Content<UpdateProfileResponse> (

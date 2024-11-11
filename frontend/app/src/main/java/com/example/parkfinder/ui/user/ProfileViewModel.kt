@@ -9,6 +9,7 @@ import com.example.parkfinder.data.DTO.requests.user.ProfileRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
 import com.example.parkfinder.data.repository.UserRepository
+import com.example.parkfinder.util.SessionManager
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
@@ -25,8 +26,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 val profileRequest = ProfileRequest(
                     id = id,
                 )
-
-                val response = userRepository.GetUserInfo(profileRequest = profileRequest)
+                val token = SessionManager.getToken(getApplication()) // Retrieve the token
+                val response = userRepository.GetUserInfo(profileRequest = profileRequest,authHeader = "Bearer $token")
 
                 if (response?.body()!!.isSuccess) {
                     profileResult.value = BaseResponse.Content<ProfileResponse> (

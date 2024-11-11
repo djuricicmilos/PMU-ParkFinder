@@ -6,6 +6,7 @@ import com.example.parkfinder.data.DTO.responses.image.ImageResponse
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -17,7 +18,8 @@ interface ImageApi {
     @POST("upload-profile-image/{id}")
     suspend fun UploadImage(
         @Path("id") id: Long,
-        @Part file: MultipartBody.Part
+        @Part file: MultipartBody.Part,
+        @Header("Authorization") authHeader: String // Add Authorization header
     ): Response<BaseApiResponse<ImageResponse>>
 
     companion object {

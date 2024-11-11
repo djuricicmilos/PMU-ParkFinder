@@ -3,6 +3,7 @@ package com.example.parkfinder.ui.user
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -67,6 +68,7 @@ class ProfileActivity : ComponentActivity(){
         super.onCreate(savedInstanceState)
 
         val token = SessionManager.getToken(this)
+        Log.d("TOKENNN", token.toString())
         viewModel.profile(1)
         setContent{
             ParkFinderTheme {
@@ -77,8 +79,17 @@ class ProfileActivity : ComponentActivity(){
                 )
             }
         }
-    }
 
+    }
+    @Preview(showBackground = true)
+    @Composable
+    fun ProfilePreview() {
+        Header(navigateBack = { navigateToHome() })
+        UserInfo(
+            profileResult = viewModel.profileResult,
+            goToUpdate = { goToUpdate() }
+        )
+    }
 
 
     private fun navigateToHome() {
@@ -274,12 +285,3 @@ private fun InfoField(icon: ImageVector, label: String, value: String) {
 
 
 
-@Preview(showBackground = true)
-@Composable
-fun ProfilePreview() {
-    ParkFinderTheme {
-        Header(navigateBack = { })
-      //  UserInfo(GetInfo = { id -> {}} ,goToUpdate = {  } )
-
-    }
-}
