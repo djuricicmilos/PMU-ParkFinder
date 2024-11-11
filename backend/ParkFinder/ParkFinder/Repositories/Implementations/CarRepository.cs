@@ -24,5 +24,13 @@ namespace ParkFinder.Repositories.Implementations
         {
             return await dbContext.Car.FirstOrDefaultAsync(x => x.Id == id);
         }
+
+        public async Task<Car> AddCar(Car car)
+        {
+            dbContext.Car.Add(car);
+            await dbContext.SaveChangesAsync();
+
+            return car;
+        }
     }
 }
