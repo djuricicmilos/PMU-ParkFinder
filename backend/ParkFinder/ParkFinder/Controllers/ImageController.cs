@@ -7,6 +7,8 @@ using System.Text.Json;
 
 namespace ParkFinder.Controllers
 {
+    [Route("api/[Controller]")]
+    [ApiController]
     public class ImageController : ControllerBase
     {
         private readonly IImageService imageService;
@@ -28,13 +30,6 @@ namespace ParkFinder.Controllers
         public async Task<BaseResponse<ImgbbResponse>> UploadCarImage(IFormFile file, long id)
         {
             return await imageService.UploadCarImage(file, id);
-        }
-
-        [Authorize]
-        [HttpPost("api/upload-profile-image/{id}")]
-        public async Task<BaseResponse<ImgbbResponse>> UploadApiProfileImage(IFormFile file, long id)
-        {
-            return await imageService.UploadProfileImage(file, id);
         }
     }
 
