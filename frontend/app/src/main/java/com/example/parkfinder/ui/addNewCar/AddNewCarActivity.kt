@@ -152,7 +152,7 @@ data class Credentials(
     var imageUrl: String = ""
     ) {
     fun isNotEmpty(): Boolean {
-        return city.isNotEmpty() && number.isNotEmpty() && identity.isNotEmpty() && brand.isNotEmpty() && imageUrl.isNotEmpty()
+        return city.isNotEmpty() && number.isNotEmpty() && identity.isNotEmpty() && brand.isNotEmpty() //&& imageUrl.isNotEmpty()
     }
 }
 
@@ -240,7 +240,7 @@ private fun AddNewCarForm(userId: Long?, addNewCar : (Long?, Credentials) -> Uni
                 if (data.length == 2) {
                     credentials = credentials.copy(city = data)
                     focusRequester2.requestFocus()
-                } else if (data.length == 0) {
+                } else if (data.length < 2) {
                     credentials = credentials.copy(city = data)
                 }
             },
@@ -264,10 +264,10 @@ private fun AddNewCarForm(userId: Long?, addNewCar : (Long?, Credentials) -> Uni
         Input(
             value = credentials.number,
             onChange = { data ->
-                if (data.length == 2) {
+                if (data.length == 3) {
                     credentials = credentials.copy(number = data)
                     focusRequester3.requestFocus()
-                } else if (data.length == 0) {
+                } else if (data.length < 3) {
                     credentials = credentials.copy(number = data)
                 }
             },
@@ -294,7 +294,7 @@ private fun AddNewCarForm(userId: Long?, addNewCar : (Long?, Credentials) -> Uni
                 if (data.length == 2) {
                     credentials = credentials.copy(identity = data)
                     keyboardController?.hide()
-                } else if (data.length == 0) {
+                } else if (data.length < 2) {
                     credentials = credentials.copy(identity = data)
                 }
             },

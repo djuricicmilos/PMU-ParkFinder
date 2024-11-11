@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
 import com.example.parkfinder.R
+import com.example.parkfinder.data.api.ApiClient
 import org.json.JSONObject
 
 object SessionManager {
@@ -15,6 +16,7 @@ object SessionManager {
      */
     fun saveAuthToken(context: Context, token: String) {
         saveString(context, USER_TOKEN, token)
+        ApiClient.init(token)
     }
 
     /**
