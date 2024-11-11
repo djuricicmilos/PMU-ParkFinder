@@ -29,6 +29,13 @@ namespace ParkFinder.Controllers
         {
             return await imageService.UploadCarImage(file, id);
         }
+
+        [Authorize]
+        [HttpPost("api/upload-profile-image/{id}")]
+        public async Task<BaseResponse<ImgbbResponse>> UploadApiProfileImage(IFormFile file, long id)
+        {
+            return await imageService.UploadProfileImage(file, id);
+        }
     }
 
 }
