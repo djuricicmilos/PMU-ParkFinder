@@ -46,7 +46,6 @@ namespace ParkFinder
             //Repository
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<ICarRepository, CarRepository>();
-            builder.Services.AddScoped<IUserCarRepository, UserCarRepository>();
 
             //services
             builder.Services.AddHttpClient(); //mozda ce da pravi problem sa socket-ima

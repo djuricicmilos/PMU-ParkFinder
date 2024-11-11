@@ -11,13 +11,11 @@ namespace ParkFinder.Services.Implementations
     public class CarService : ICarService
     {
         private readonly ICarRepository carRepository;
-        private readonly IUserCarRepository userCarRepository;
         private readonly IUserService userService;
 
-        public CarService(ICarRepository carRepository, IUserCarRepository userCarRepository, IUserService userService)
+        public CarService(ICarRepository carRepository, IUserService userService)
         {
             this.carRepository = carRepository;
-            this.userCarRepository = userCarRepository;
             this.userService = userService;
         }
 
@@ -35,45 +33,24 @@ namespace ParkFinder.Services.Implementations
                 };
             }
 
-            //var user = userResponse.Data[0];
-
             var car = new Car
             {
                 Brand = request.Brand,
                 PlateNumber = request.PlateNumber,
-                ImageUrl = ""
+                ImageUrl = "",
+                UserId = request.UserId,
             };
 
             var newCar = await carRepository.AddCar(car);
 
             if(newCar != null)
             {
-                var userCar = new UserCar
+                return new BaseResponse<GetCarResponse>
                 {
-                    UserId = request.UserId,
-                    CarId = newCar.Id
+                    IsSuccess = true,
+                    Message = "Uspešno dodato vozilo.",
+                    Data = []
                 };
-
-                var newUserCar = await userCarRepository.AddUserCar(userCar);
-
-                if(newUserCar != null)
-                {
-                    return new BaseResponse<GetCarResponse>
-                    {
-                        IsSuccess = true,
-                        Message = "Uspešno dodato vozilo.",
-                        Data = []
-                    };
-                }
-                else
-                {
-                    return new BaseResponse<GetCarResponse>
-                    {
-                        IsSuccess = false,
-                        Message = "Neuspešno dodavanje vozila.",
-                        Data = []
-                    };
-                }
             }  
             else
             {

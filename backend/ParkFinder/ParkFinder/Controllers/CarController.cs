@@ -23,7 +23,7 @@ namespace ParkFinder.Controllers
         }
 
         [Authorize]
-        [HttpGet("addCar")]
+        [HttpPost("addCar")]
         public async Task<BaseResponse<GetCarResponse>> AddCar([FromQuery] AddCarRequest request)
         {
             return await carService.AddCar(request);
