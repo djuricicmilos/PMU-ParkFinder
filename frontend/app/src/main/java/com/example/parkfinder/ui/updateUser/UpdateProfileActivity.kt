@@ -1,9 +1,11 @@
 package com.example.parkfinder.ui.updateUser
 
+import android.app.Dialog
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -52,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -340,8 +343,18 @@ class UpdateProfileActivity : ComponentActivity() {
 
                             Button(
                                 onClick = {
-                                    viewModel.updateProfile(1, name, lastName, "password", phone)
-                                    viewModel.updateImage(1, selectedImageUri, this@UpdateProfileActivity)
+                                    val regex = "^[+0-9]*$"
+                                    //!phone.matches(regex.toRegex())
+                                    if(name.isNullOrEmpty() || phone.isNullOrEmpty() || lastName.isNullOrEmpty() )
+                                        Toast.makeText(this@UpdateProfileActivity, "Polja nisu popunjena.", Toast.LENGTH_SHORT).show()
+                                    else{
+                                        viewModel.updateProfile(1, name, lastName, "password", phone)
+                                        Toast.makeText(this@UpdateProfileActivity, "Profil je promenjen.", Toast.LENGTH_SHORT).show()
+                                        selectedImageUri?.let { uri ->
+                                            viewModel.updateImage(1, uri, context =this@UpdateProfileActivity)
+                                        }
+                                    }
+
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = Accent100),
                                 shape = RoundedCornerShape(8.dp),

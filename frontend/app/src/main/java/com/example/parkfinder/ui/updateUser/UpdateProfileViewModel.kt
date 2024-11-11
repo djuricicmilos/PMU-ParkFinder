@@ -31,9 +31,8 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
         viewModelScope.launch {
             try {
                 val response = imageRepository.UpdateImage(id, fileUri, context)
-
-            } catch (ex: Exception) {
-                imageResult.value = BaseResponse.Error(ex.message)
+            } catch (e: Exception) {
+                Log.e("UpdateProfile------------", "Image update failed", e)
             }
         }
     }
