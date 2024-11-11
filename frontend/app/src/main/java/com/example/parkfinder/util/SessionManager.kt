@@ -2,7 +2,9 @@ package com.example.parkfinder.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Base64
 import com.example.parkfinder.R
+import org.json.JSONObject
 
 object SessionManager {
 
@@ -41,5 +43,21 @@ object SessionManager {
         val editor = context.getSharedPreferences(context.getString(R.string.app_name), Context.MODE_PRIVATE).edit()
         editor.clear()
         editor.apply()
+    }
+
+    fun getUserIdFromToken(token: String?): Long? {
+        if(!token.isNullOrBlank()) {
+            try {
+                val parts = token.split(".")
+                if (parts.size == 3) {
+                    val payload = String(Base64.decode(parts[1], Base64.URL_SAFE))
+                    val jsonObject = JSONObject(payload)
+                    return jsonObject.getString("nameid").toLong()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        return null
     }
 }
