@@ -105,6 +105,7 @@ class AddNewCarActivity : ComponentActivity(){
     fun addNewCar(userId: Long?, creds: Credentials)
     {
         if(userId != null) {
+            creds.imageUrl = "string"
             viewModel.addCar(
                 userId,
                 creds.city + creds.number + creds.identity,

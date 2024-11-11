@@ -10,7 +10,7 @@ import retrofit2.Response
 class CarRepository {
 
     suspend fun addCar(addCarRequest: AddCarRequest): Response<BaseApiResponse<CarResponse>>? {
-        Log.d("Request", addCarRequest.brand)
+        Log.d("Request", addCarRequest.toString())
         return CarApi.getApi()?.addCar(addCarRequest = addCarRequest)
     }
 }
