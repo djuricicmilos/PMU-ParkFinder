@@ -2,14 +2,11 @@ package com.example.parkfinder.ui.addNewCar
 
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,13 +46,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.MainActivity
-import com.example.parkfinder.data.DTO.responses.auth.RegisterResponse
+import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.car.CarResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.util.SessionManager
 
 class AddNewCarActivity : ComponentActivity(){
 
@@ -64,42 +63,55 @@ class AddNewCarActivity : ComponentActivity(){
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-//        viewModel.registerResult.observe(this) {
-//            when (it) {
-//                is BaseResponse.Loading -> {
-//                    showLoading()
-//                }
-//
-//                is BaseResponse.Content -> {
-//                    stopLoading()
-//                    Log.d("BBBBBBBBBBBBBBBBBBBBBBB", it.data.toString())
-//                    processRegister(it.data?.get(0))
-//                }
-//
-//                is BaseResponse.Error -> {
-//                    processError(it.message)
-//                }
-//
-//                else -> {
-//                    stopLoading()
-//                }
-//            }
-//        }
+        val token = SessionManager.getToken(this)
+
+        if (token.isNullOrBlank()) {
+            navigateToHome()
+        }
+
+        val userId = SessionManager.getUserIdFromToken(token)
+
+        viewModel.addCarResult.observe(this) {
+            when (it) {
+                is BaseResponse.Loading -> {
+                    showLoading()
+                }
+
+                is BaseResponse.Content -> {
+                    stopLoading()
+                    Log.d("BBBBBBBBBBBBBBBBBBBBBBB", it.data.toString())
+                    processAddCar(it.data?.get(0))
+                }
+
+                is BaseResponse.Error -> {
+                    processError(it.message)
+                }
+
+                else -> {
+                    stopLoading()
+                }
+            }
+        }
 
         setContent {
             ParkFinderTheme {
-                //Header(navigateBack = { navigateToHome() })
-                //RegisterForm(doRegister = { firstName, lastName, email, password -> doRegister(firstName, lastName, email, password) })
+                Header(navigateBack = { navigateToHome() })
+                Body()
+                AddNewCarForm(userId = userId, addNewCar = { userId, creds -> addNewCar(userId, creds) })
             }
         }
     }
 
-    fun addNewCar()
-
+    fun addNewCar(userId: Long?, creds: Credentials)
     {
-        //viewModel.register(firstName, lastName, email, password)
-
-        ///
+        if(userId != null) {
+            viewModel.addCar(
+                userId,
+                creds.city + creds.number + creds.identity,
+                creds.brand,
+                creds.imageUrl
+            )
+        }
     }
 
     private fun navigateToHome() {
@@ -117,9 +129,8 @@ class AddNewCarActivity : ComponentActivity(){
         //vidljivost progress bar-a = View.GONE
     }
 
-    fun processRegister(data: RegisterResponse?) {
+    fun processAddCar(data: CarResponse?) {
         // navigate to verify
-
     }
 
     fun processError(msg: String?) {
@@ -137,10 +148,11 @@ data class Credentials(
     var city: String = "",
     var number: String = "",
     var identity: String = "",
-    var carModel: String = ""
-) {
+    var brand: String = "",
+    var imageUrl: String = ""
+    ) {
     fun isNotEmpty(): Boolean {
-        return city.isNotEmpty() && number.isNotEmpty() && identity.isNotEmpty() && carModel.isNotEmpty()
+        return city.isNotEmpty() && number.isNotEmpty() && identity.isNotEmpty() && brand.isNotEmpty() && imageUrl.isNotEmpty()
     }
 }
 
@@ -155,10 +167,10 @@ private fun Header(navigateBack: () -> Unit) {
     }
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 13.dp)
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(top = 13.dp)
     ){
         Row() {
             Text(
@@ -196,7 +208,7 @@ private fun Body(){
 }
 
 @Composable
-private fun AddNewCarForm(doRegister: (String, String, String, String) -> Unit) {
+private fun AddNewCarForm(userId: Long?, addNewCar : (Long?, Credentials) -> Unit) {
     val (focusRequester1, focusRequester2, focusRequester3) = remember { FocusRequester.createRefs() }
 
     // Lokalna kontrola tastature
@@ -209,131 +221,131 @@ private fun AddNewCarForm(doRegister: (String, String, String, String) -> Unit) 
             .fillMaxSize()
             .padding(horizontal = 25.dp, vertical = 250.dp)
     ) {
+    Text(
+        "Registraciona tablica",
+        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
+        modifier = Modifier.padding(bottom = 10.dp)
+    )
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .align(Alignment.CenterHorizontally)
+    ) {
+        Input(
+            value = credentials.city,
+            onChange = { data ->
+                if (data.length == 2) {
+                    credentials = credentials.copy(city = data)
+                    focusRequester2.requestFocus()
+                } else if (data.length == 0) {
+                    credentials = credentials.copy(city = data)
+                }
+            },
+            modifier = Modifier
+                .width(90.dp)
+                .focusRequester(focusRequester1),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Next
+            ),
+            placeholder = "BG"
+        )
+
+        Text("-",
+            style = TextStyle(
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
+            )
+        )
+
+        Input(
+            value = credentials.number,
+            onChange = { data ->
+                if (data.length == 2) {
+                    credentials = credentials.copy(number = data)
+                    focusRequester3.requestFocus()
+                } else if (data.length == 0) {
+                    credentials = credentials.copy(number = data)
+                }
+            },
+            modifier = Modifier
+                .width(110.dp)
+                .focusRequester(focusRequester2),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next
+            ),
+            placeholder = "175"
+        )
+
+        Text("-",
+            style = TextStyle(
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
+            )
+        )
+
+        Input(
+            value = credentials.identity,
+            onChange = { data ->
+                if (data.length == 2) {
+                    credentials = credentials.copy(identity = data)
+                    keyboardController?.hide()
+                } else if (data.length == 0) {
+                    credentials = credentials.copy(identity = data)
+                }
+            },
+            modifier = Modifier
+                .width(90.dp)
+                .focusRequester(focusRequester3),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Done
+            ),
+            placeholder = "HK"
+        )
+    }
+
+    Spacer(modifier = Modifier.height(30.dp))
+
+    Text(
+        "Marka vozila",
+        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
+        modifier = Modifier.padding(bottom = 10.dp)
+    )
+
+    BasicInput(
+        value = credentials.brand,
+        onChange = { data -> credentials = credentials.copy(brand = data) },
+        placeholder = "Fiat",
+        modifier = Modifier
+            .fillMaxWidth()
+            .align(Alignment.CenterHorizontally)
+    )
+
+    Spacer(modifier = Modifier.height(30.dp))
+
+    Button(
+        onClick = { addNewCar(userId, credentials) },
+        enabled = credentials.isNotEmpty(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .align(Alignment.CenterHorizontally),
+        shape = RoundedCornerShape(5.dp),
+        colors = ButtonColors(
+            containerColor = Accent100,
+            contentColor = White100,
+            disabledContentColor = Dark100,
+            disabledContainerColor = Gray100
+        )
+    ) {
         Text(
-            "Registraciona tablica",
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.CenterHorizontally)
-        ) {
-            Input(
-                value = credentials.city,
-                onChange = { data ->
-                    if (data.length == 2) {
-                        credentials = credentials.copy(city = data)
-                        focusRequester2.requestFocus()
-                    } else if (data.length == 0) {
-                        credentials = credentials.copy(city = data)
-                    }
-                },
-                modifier = Modifier
-                    .width(90.dp)
-                    .focusRequester(focusRequester1),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Next
-                ),
-                placeholder = "BG"
-            )
-
-            Text("-",
-                style = TextStyle(
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-
-            Input(
-                value = credentials.number,
-                onChange = { data ->
-                    if (data.length == 2) {
-                        credentials = credentials.copy(number = data)
-                        focusRequester3.requestFocus()
-                    } else if (data.length == 0) {
-                        credentials = credentials.copy(number = data)
-                    }
-                },
-                modifier = Modifier
-                    .width(110.dp)
-                    .focusRequester(focusRequester2),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Next
-                ),
-                placeholder = "175"
-            )
-
-            Text("-",
-                style = TextStyle(
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-
-            Input(
-                value = credentials.identity,
-                onChange = { data ->
-                    if (data.length == 2) {
-                        credentials = credentials.copy(identity = data)
-                        keyboardController?.hide()
-                    } else if (data.length == 0) {
-                        credentials = credentials.copy(identity = data)
-                    }
-                },
-                modifier = Modifier
-                    .width(90.dp)
-                    .focusRequester(focusRequester3),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Done
-                ),
-                placeholder = "HK"
-            )
-        }
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        Text(
-            "Marka vozila",
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-
-        BasicInput(
-            value = credentials.carModel,
-            onChange = { data -> credentials = credentials.copy(carModel = data) },
-            placeholder = "Fiat",
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.CenterHorizontally)
-        )
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        Button(
-            onClick = { /*add new car*/ },
-            enabled = credentials.isNotEmpty(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .align(Alignment.CenterHorizontally),
-            shape = RoundedCornerShape(5.dp),
-            colors = ButtonColors(
-                containerColor = Accent100,
-                contentColor = White100,
-                disabledContentColor = Dark100,
-                disabledContainerColor = Gray100
-            )
-        ) {
-            Text(
-                "DODAJTE VOZILO",
-                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            "DODAJTE VOZILO",
+            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold)
             )
         }
     }
@@ -347,47 +359,47 @@ private fun Input(
     modifier: Modifier = Modifier,
     placeholder: String,
     keyboardOptions: KeyboardOptions
-) {
+    ) {
     OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        modifier = modifier,
-        textStyle = TextStyle(
+    value = value,
+    onValueChange = onChange,
+    modifier = modifier,
+    textStyle = TextStyle(
+        fontSize = 25.sp,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center
+
+    ),
+    placeholder = { Text(
+        placeholder,
+        style = TextStyle(
             fontSize = 25.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
-
         ),
-        placeholder = { Text(
-            placeholder,
-            style = TextStyle(
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            ),
-            color = Gray30
-        ) },
-        keyboardOptions = keyboardOptions
+        color = Gray30
+    ) },
+    keyboardOptions = keyboardOptions
     )
 }
 
 @Composable
 private fun BasicInput(
-    value: String,
-    onChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier
-) {
+        value: String,
+        onChange: (String) -> Unit,
+        placeholder: String,
+        modifier: Modifier = Modifier
+    ) {
 
     OutlinedTextField(
-        value = value,
-        placeholder = { Text(
-            placeholder,
-            style = TextStyle(
-                textAlign = TextAlign.Center
-            ),
-            color = Gray30
-        ) },
+    value = value,
+    placeholder = { Text(
+        placeholder,
+        style = TextStyle(
+            textAlign = TextAlign.Center
+        ),
+        color = Gray30
+    ) },
         onValueChange = onChange,
         modifier = modifier
     )
@@ -399,6 +411,6 @@ fun GreetingPreview() {
     ParkFinderTheme {
         Header(navigateBack = {})
         Body()
-        AddNewCarForm({ firstName, lastName, email, password -> {} })
+        AddNewCarForm( userId = 1, { userId, creds -> {} })
     }
 }
