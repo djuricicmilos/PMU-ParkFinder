@@ -9,6 +9,7 @@ using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Implementations;
 using ParkFinder.Services.Interfaces;
 using Microsoft.OpenApi.Models;
+using System.Text.Json;
 
 namespace ParkFinder
 {
@@ -46,6 +47,7 @@ namespace ParkFinder
             //Repository
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<ICarRepository, CarRepository>();
+            builder.Services.AddScoped<IParkingRepository, ParkingRepository>();
 
             //services
             builder.Services.AddHttpClient(); //mozda ce da pravi problem sa socket-ima
@@ -55,6 +57,7 @@ namespace ParkFinder
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IImageService, ImageService>();
             builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.AddScoped<IParkingService, ParkingService>();
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
@@ -128,7 +131,37 @@ namespace ParkFinder
 
             app.Run();
 
+        }
 
+        public static void AddGeometryData()
+        {
+            // Set up JSON serializer options for GeoJSON
+            var opts = new JsonSerializerOptions
+            {
+                Converters = { new NetTopologySuite.IO.Converters.GeoJsonConverterFactory() }
+            };
+
+            // Read the GeoJSON file
+            var json = File.ReadAllText("C:\\Users\\janab\\Documents\\JANA\\JANA\\fax\\cetvrtagodina\\pmu\\Parking.geojson");
+            var geoJsonDoc = JsonDocument.Parse(json).RootElement;
+
+            // Get the 'features' array
+            var features = geoJsonDoc.GetProperty("features");
+
+            // Iterate through each feature
+            foreach (var feature in features.EnumerateArray())
+            {
+                // Deserialize the entire feature, not just the geometry
+                var geometry = JsonSerializer.Deserialize<NetTopologySuite.Geometries.Geometry>(
+                    feature.GetProperty("geometry").GetRawText(),
+                    opts
+                );
+
+                // Display the geometry data
+                Console.WriteLine(geometry.ToString());
+            }
+
+            Console.WriteLine("ADD GEOMETRY DATA");
         }
     }
 }
