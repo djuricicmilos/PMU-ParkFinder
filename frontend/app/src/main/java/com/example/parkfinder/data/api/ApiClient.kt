@@ -1,26 +1,41 @@
 package com.example.parkfinder.data.api
 
+import android.util.Log
 import com.example.parkfinder.util.Constants
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object ApiClient {
-    var mHttpLoggingInterceptor = HttpLoggingInterceptor()
+    private var token: String = ""
+    private var mRetrofit: Retrofit? = null
+    private var mHttpLoggingInterceptor = HttpLoggingInterceptor()
         .setLevel(HttpLoggingInterceptor.Level.BODY)
 
-    var mOkHttpClient = OkHttpClient
+    fun init(t: String) {
+        token = t
+
+        mOkHttpClient = OkHttpClient
+            .Builder()
+            .addInterceptor(mHttpLoggingInterceptor)
+            .addInterceptor(AuthInterceptor { token })
+            .build()
+
+        mRetrofit = null
+    }
+
+    private var mOkHttpClient = OkHttpClient
         .Builder()
         .addInterceptor(mHttpLoggingInterceptor)
+        .addInterceptor(AuthInterceptor { token })
         .build()
-
-    var mRetrofit: Retrofit? = null
-
 
     val client: Retrofit?
         get() {
-            if(mRetrofit == null){
+            if (mRetrofit == null) {
                 mRetrofit = Retrofit.Builder()
                     .baseUrl(Constants.BASE_URL)
                     .client(mOkHttpClient)
@@ -29,4 +44,21 @@ object ApiClient {
             }
             return mRetrofit
         }
+}
+
+class AuthInterceptor(private val getToken: () -> String) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val token = getToken()
+        val requestBuilder = chain.request().newBuilder()
+
+        if (token.isNotEmpty()) {
+            Log.d("TOKEN JE PRISUTAN", requestBuilder.toString())
+            requestBuilder.addHeader("Authorization", "Bearer $token")
+            Log.d("HEADER", requestBuilder.toString())
+        } else {
+            Log.d("TOKEN JE PRAZAN", chain.request().toString())
+        }
+
+        return chain.proceed(requestBuilder.build())
+    }
 }

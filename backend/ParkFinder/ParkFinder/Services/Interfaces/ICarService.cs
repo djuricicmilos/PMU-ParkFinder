@@ -1,0 +1,11 @@
+﻿using ParkFinder.DTOs.Responses;
+using ParkFinder.DTOs.Responses.Car;
+using ParkFinder.DTOs.Requests.Car;
+
+namespace ParkFinder.Services.Interfaces
+{
+    public interface ICarService
+    {
+        Task<BaseResponse<GetCarResponse>> AddCar(AddCarRequest request);
+    }
+}
