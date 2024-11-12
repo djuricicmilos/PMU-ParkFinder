@@ -10,10 +10,13 @@ namespace ParkFinder.Data
         public DbSet<User> User { get; set; }
         public DbSet<Car> Car { get; set; }
 
-
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Car>()
+                .HasOne(c => c.User)
+                .WithMany(u => u.Cars)
+                .HasForeignKey(c => c.UserId);
+
             CreatePasswordHash("password", out byte[] passwordHash, out byte[] passwordSalt);
 
             modelBuilder.Entity<User>().HasData(

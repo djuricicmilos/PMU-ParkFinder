@@ -51,14 +51,59 @@
         </activity>
 
         <activity
-            android:name=".ui.verification.VerificationActivity"
+            android:name=".ui.user.ProfileActivity"
             android:exported="true"
-            android:label="verificaton_activity"
+            android:label="profile_activity"
             android:theme="@style/Theme.ParkFinder">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.updateUser.UpdateProfileActivity"
+            android:exported="true"
+            android:label="update_profile_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.verification.VerificationActivity"
+            android:exported="true"
+            android:label="verification_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.addNewCar.AddNewCarActivity"
+            android:exported="true"
+            android:label="addNewCar_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.home.HomeActivity"
+            android:exported="true"
+            android:label="home_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
     </application>
 </manifest>

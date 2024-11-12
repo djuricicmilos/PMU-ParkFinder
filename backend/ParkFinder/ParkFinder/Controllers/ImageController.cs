@@ -7,6 +7,8 @@ using System.Text.Json;
 
 namespace ParkFinder.Controllers
 {
+    [Route("api/[Controller]")]
+    [ApiController]
     public class ImageController : ControllerBase
     {
         private readonly IImageService imageService;
