@@ -351,10 +351,10 @@ class UpdateProfileActivity : ComponentActivity() {
                                     if(name.isNullOrEmpty() || phone.isNullOrEmpty() || lastName.isNullOrEmpty() )
                                         Toast.makeText(this@UpdateProfileActivity, "Polja nisu popunjena.", Toast.LENGTH_SHORT).show()
                                     else{
-                                        viewModel.updateProfile(1, name, lastName, "password", phone)
+                                        viewModel.updateProfile(Id, name, lastName, "password", phone)
                                         Toast.makeText(this@UpdateProfileActivity, "Profil je promenjen.", Toast.LENGTH_SHORT).show()
                                         selectedImageUri?.let { uri ->
-                                            viewModel.updateImage(1, uri, context =this@UpdateProfileActivity)
+                                            viewModel.updateImage(Id, uri, context =this@UpdateProfileActivity)
                                         }
                                     }
 
