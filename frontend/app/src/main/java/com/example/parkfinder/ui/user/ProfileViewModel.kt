@@ -26,8 +26,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 val profileRequest = ProfileRequest(
                     id = id,
                 )
-                val token = SessionManager.getToken(getApplication()) // Retrieve the token
-                val response = userRepository.GetUserInfo(profileRequest = profileRequest,authHeader = "Bearer $token")
+
+                val response = userRepository.GetUserInfo(profileRequest = profileRequest)
 
                 if (response?.body()!!.isSuccess) {
                     profileResult.value = BaseResponse.Content<ProfileResponse> (

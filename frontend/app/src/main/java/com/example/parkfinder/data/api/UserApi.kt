@@ -14,14 +14,12 @@ import retrofit2.http.Query
 interface UserApi {
     @GET("User/getUser")
     suspend fun getUserInfo(
-        @Query("Id") profileRequest: Long, // Pass the ID as a query parameter
-        @Header("Authorization") authHeader: String // Add Authorization header
+        @Query("Id") profileRequest: Long // Pass the ID as a query parameter
     ) : Response<BaseApiResponse<ProfileResponse>>
 
     @PUT("User/updateUser")
     suspend fun updateUserInfo(
-        @Body updateProfileRequest: UpdateProfileRequest,
-        @Header("Authorization") authHeader: String // Add Authorization header
+        @Body updateProfileRequest: UpdateProfileRequest
     ) : Response<BaseApiResponse<UpdateProfileResponse>>
 
 

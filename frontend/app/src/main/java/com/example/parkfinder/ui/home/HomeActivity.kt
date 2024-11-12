@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
+import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
@@ -81,7 +82,7 @@ class HomeActivity : ComponentActivity(){
     }
 
     private fun navigateToMap() {
-        val intent = Intent(this, ProfileActivity::class.java)
+        val intent = Intent(this, ParkingSearchActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)

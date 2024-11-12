@@ -31,8 +31,7 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
         updateResult.value = BaseResponse.Loading()
         viewModelScope.launch {
             try {
-                val token = SessionManager.getToken(getApplication()) // Retrieve the token
-                val response = imageRepository.UpdateImage(id, fileUri, context,authHeader = "Bearer $token")
+                val response = imageRepository.UpdateImage(id, fileUri, context)
             } catch (e: Exception) {
                 Log.e("UpdateProfile------------", "Image update failed", e)
             }
@@ -52,8 +51,8 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
                     password = password,
                     phoneNumber = phoneNumber
                 )
-                val token = SessionManager.getToken(getApplication()) // Retrieve the token
-                val response = userRepository.UpdateUserInfo(updateProfileRequest = updateProfileRequest,authHeader = "Bearer $token")
+
+                val response = userRepository.UpdateUserInfo(updateProfileRequest = updateProfileRequest)
 
                 if (response?.body()!!.isSuccess) {
                     updateResult.value = BaseResponse.Content<UpdateProfileResponse> (

@@ -1,4 +1,6 @@
-﻿namespace ParkFinder.Models
+﻿using NetTopologySuite.Geometries;
+
+namespace ParkFinder.Models
 {
     public class Parking
     {
@@ -9,6 +11,8 @@
         public int ClosingTime { get; set; }
         public string Name { get; set; }
         public string ImageUrl { get; set; }
+
+        public Geometry? ParkingGeometry { get; set; }
 
     }
 }

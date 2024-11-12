@@ -48,7 +48,7 @@ object SessionManager {
         editor.apply()
     }
 
-    fun getUserIdFromToken(token: String?): Long? {
+    fun getUserIdFromToken(token: String?): Long {
         if(!token.isNullOrBlank()) {
             try {
                 val parts = token.split(".")
@@ -61,6 +61,6 @@ object SessionManager {
                 e.printStackTrace()
             }
         }
-        return null
+        return 0
     }
 }

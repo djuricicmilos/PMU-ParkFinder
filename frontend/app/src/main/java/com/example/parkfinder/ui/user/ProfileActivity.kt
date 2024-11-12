@@ -58,6 +58,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Divider
 import androidx.compose.ui.layout.ContentScale
+import com.example.parkfinder.ui.home.HomeActivity
 
 
 class ProfileActivity : ComponentActivity(){
@@ -68,8 +69,12 @@ class ProfileActivity : ComponentActivity(){
         super.onCreate(savedInstanceState)
 
         val token = SessionManager.getToken(this)
-        Log.d("TOKENNN", token.toString())
-        viewModel.profile(1)
+        val userId = SessionManager.getUserIdFromToken(token)
+
+        if(userId != 0L) {
+            viewModel.profile(userId)
+        }
+
         setContent{
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
@@ -81,6 +86,7 @@ class ProfileActivity : ComponentActivity(){
         }
 
     }
+    
     @Preview(showBackground = true)
     @Composable
     fun ProfilePreview() {
@@ -91,13 +97,11 @@ class ProfileActivity : ComponentActivity(){
         )
     }
 
-
     private fun navigateToHome() {
-        finish()
-        /*val intent = Intent(this, MainActivity::class.java)
+        val intent = Intent(this, HomeActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)*/
+        startActivity(intent)
     }
     private fun goToUpdate() {
         val intent = Intent(this, UpdateProfileActivity::class.java)
@@ -105,10 +109,7 @@ class ProfileActivity : ComponentActivity(){
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-
-
 }
-
 
 @Composable
 private fun Header(navigateBack: () -> Unit) {
