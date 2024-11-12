@@ -84,15 +84,18 @@ class UpdateProfileActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-
         val token = SessionManager.getToken(this)
-        viewModel2.profile(1)
+        val userId = SessionManager.getUserIdFromToken(token)
+
+        if (userId != 0L) {
+            viewModel2.profile(userId)
+        }
 
         setContent {
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
                 UpdateUserInfo(
-                    1,
+                    userId,
                     profileResult = viewModel2.profileResult,
                     UpdateInfo = {  })
             }

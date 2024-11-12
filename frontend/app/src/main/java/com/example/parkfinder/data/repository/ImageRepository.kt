@@ -14,14 +14,14 @@ import retrofit2.Response
 
 
 class ImageRepository {
-    suspend fun UpdateImage(id: Long, fileUri: Uri?, context: Context,authHeader: String): Response<BaseApiResponse<ImageResponse>>? {
+    suspend fun UpdateImage(id: Long, fileUri: Uri?, context: Context): Response<BaseApiResponse<ImageResponse>>? {
         fileUri?.let {
             val contentResolver = context.contentResolver
             val inputStream = contentResolver.openInputStream(fileUri)
             val requestBody = inputStream?.readBytes()?.toRequestBody("image/*".toMediaTypeOrNull())
             val multipartBody = MultipartBody.Part.createFormData("file", "profile_image.jpg", requestBody!!)
             try {
-                ImageApi.getApi()?.UploadImage(id, multipartBody,authHeader)
+                ImageApi.getApi()?.UploadImage(id, multipartBody)
             }
             catch(e: JsonSyntaxException){
 

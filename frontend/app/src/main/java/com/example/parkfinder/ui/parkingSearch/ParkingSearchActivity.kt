@@ -36,13 +36,6 @@ class ParkingSearchActivity : ComponentActivity(){
         var lat: Double = 1.35
         var long: Double = 103.87
 
-        val token = SessionManager.getToken(this)
-
-        /*
-        if (!token.isNullOrBlank()) {
-            navigateToHome()
-        }
-        */
         getParking();
 
         viewModel.getParkingResult.observe(this) {
@@ -83,27 +76,12 @@ class ParkingSearchActivity : ComponentActivity(){
 
     }
 
-    private fun navigateToHome() {
-        val intent = Intent(this, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-
     fun showLoading() {
         //vidljivost progress bar-a = View.VISIBLE
     }
 
     fun stopLoading() {
         //vidljivost progress bar-a = View.GONE
-    }
-
-    fun processRegister(data: RegisterResponse?) {
-        // navigate to verify
-        Log.d("CCCCCCCCCCCCCCCC", data?.email.toString())
-        val intent: Intent = Intent(this, VerificationActivity::class.java)
-        intent.putExtra("userEmail", data?.email) // Prosleđuješ email kao dodatni podatak
-        startActivity(intent)
     }
 
     fun processError(msg: String?) {

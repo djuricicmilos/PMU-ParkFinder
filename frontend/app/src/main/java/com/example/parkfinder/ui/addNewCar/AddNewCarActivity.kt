@@ -65,11 +65,6 @@ class AddNewCarActivity : ComponentActivity(){
         super.onCreate(savedInstanceState)
 
         val token = SessionManager.getToken(this)
-
-        if (token.isNullOrBlank()) {
-            navigateToHome()
-        }
-
         val userId = SessionManager.getUserIdFromToken(token)
 
         viewModel.addCarResult.observe(this) {

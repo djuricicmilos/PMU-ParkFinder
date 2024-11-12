@@ -15,11 +15,10 @@ import retrofit2.http.Query
 
 interface ImageApi {
     @Multipart
-    @POST("upload-profile-image/{id}")
+    @POST("Image/upload-profile-image/{id}")
     suspend fun UploadImage(
         @Path("id") id: Long,
-        @Part file: MultipartBody.Part,
-        @Header("Authorization") authHeader: String // Add Authorization header
+        @Part file: MultipartBody.Part
     ): Response<BaseApiResponse<ImageResponse>>
 
     companion object {
