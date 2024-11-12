@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.CarResponse
+import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
@@ -116,7 +117,7 @@ class AddNewCarActivity : ComponentActivity(){
     }
 
     private fun navigateToHome() {
-        val intent = Intent(this, MainActivity::class.java)
+        val intent = Intent(this, HomeActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)

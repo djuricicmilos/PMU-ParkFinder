@@ -43,6 +43,7 @@ object SessionManager {
 
     fun clearData(context: Context){
         val editor = context.getSharedPreferences(context.getString(R.string.app_name), Context.MODE_PRIVATE).edit()
+        ApiClient.init("")
         editor.clear()
         editor.apply()
     }

@@ -46,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.ui.login.LoginActivity
 import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -82,7 +83,7 @@ class VerificationActivity : ComponentActivity() {
 
         setContent {
             ParkFinderTheme {
-                Header(navigateBack = { navigateToHome() }, intent.getStringExtra("userEmail") ?: "")
+                Header(navigateBack = { navigateBack() }, intent.getStringExtra("userEmail") ?: "")
                 VerifyForm(doVerify = { creds -> doVerify(creds)})
             }
         }
@@ -94,8 +95,15 @@ class VerificationActivity : ComponentActivity() {
         viewModel.verify(email, creds.code1 + creds.code2 + creds.code3 + creds.code4)
     }
 
-    private fun navigateToHome() {
+    private fun navigateBack() {
         val intent = Intent(this, RegistrationActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
+
+    private fun navigateToLogin() {
+        val intent = Intent(this, LoginActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
@@ -111,6 +119,7 @@ class VerificationActivity : ComponentActivity() {
 
     fun processVerify(string: String?) {
         showToast("Success:" + string)
+        navigateToLogin()
     }
 
     fun processError(msg: String?) {
