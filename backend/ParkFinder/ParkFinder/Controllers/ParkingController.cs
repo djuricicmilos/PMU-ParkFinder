@@ -18,9 +18,8 @@ namespace ParkFinder.Controllers
             this.parkingService = parkingService;
         }
 
-        [Authorize]
         [HttpGet("getParking")]
-        public async Task<BaseResponse<ParkingResponse>> GetParking([FromQuery] ParkingRequest request)
+        public async Task<BaseResponse<ParkingResponse>> GetParking([FromQuery] long id)
         {
             return await parkingService.GetParking();
         }

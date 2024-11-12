@@ -72,5 +72,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.parkingSearch.ParkingSearchActivity"
+            android:exported="true"
+            android:label="parking_search_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

@@ -2,5 +2,6 @@
 {
     public class ParkingRequest
     {
+        public long Id { get; set; }
     }
 }
