@@ -74,8 +74,7 @@ namespace ParkFinder.Services.Implementations
                 user.Name = name;
                 user.LastName = lastName;
                 user.PhoneNumber = phoneNumber;
-                user.PasswordHash = passwordHash;
-                user.PasswordSalt = passwordSalt;
+
 
                 var updatedUser = await userRepository.UpdateUser(user);
 
@@ -103,6 +102,58 @@ namespace ParkFinder.Services.Implementations
                     {
                         IsSuccess = true,
                         Message = "Uspešna izmena podataka.",
+                        Data = [userResponse]
+                    };
+                }
+            }
+        }
+        public async Task<BaseResponse<UserResponse>> UpdateUserPassword(long id, string password)
+        {
+            var user = await userRepository.GetUserById(id);
+
+            if (user == null)
+            {
+                return new BaseResponse<UserResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Korisnik ne postoji.",
+                    Data = []
+                };
+            }
+            else
+            {
+                authService.CreatePasswordHash(password, out byte[] passwordHash, out byte[] passwordSalt);
+
+
+                user.PasswordHash = passwordHash;
+                user.PasswordSalt = passwordSalt;
+
+                var updatedUser = await userRepository.UpdateUser(user);
+
+                if (updatedUser == null)
+                {
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = false,
+                        Message = "Neuspešna izmena lozinke.",
+                        Data = []
+                    };
+                }
+                else
+                {
+                    var userResponse = new UserResponse
+                    {
+                        Name = updatedUser.Name,
+                        LastName = updatedUser.LastName,
+                        Email = updatedUser.Email,
+                        PhoneNumber = updatedUser.PhoneNumber,
+                        ImageUrl = updatedUser.ImageUrl
+                    };
+
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = true,
+                        Message = "Uspešna izmena lozinke.",
                         Data = [userResponse]
                     };
                 }

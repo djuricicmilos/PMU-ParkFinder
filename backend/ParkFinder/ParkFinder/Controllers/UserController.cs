@@ -32,5 +32,11 @@ namespace ParkFinder.Controllers
         {
             return await userService.UpdateUser(request.Id, request.Name, request.Password, request.LastName, request.PhoneNumber);
         }
+        [Authorize]
+        [HttpPut("updateUserPassword")]
+        public async Task<BaseResponse<UserResponse>> UpdateUserPassword([FromBody] UpdateUserRequest request)
+        {
+            return await userService.UpdateUserPassword(request.Id, request.Password);
+        }
     }
 }
