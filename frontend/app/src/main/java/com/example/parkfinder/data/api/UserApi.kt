@@ -22,7 +22,10 @@ interface UserApi {
         @Body updateProfileRequest: UpdateProfileRequest
     ) : Response<BaseApiResponse<UpdateProfileResponse>>
 
-
+    @PUT("User/updateUserPassword")
+    suspend fun updateUserPassword(
+        @Body updateProfileRequest: UpdateProfileRequest
+    ) : Response<BaseApiResponse<UpdateProfileResponse>>
     companion object {
         fun getApi(): UserApi? {
             return ApiClient.client?.create(UserApi::class.java)

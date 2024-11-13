@@ -72,5 +72,39 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
         }
     }
 
+    fun UpdateUserPassword(id: Long,name: String,lastName: String,password: String, phoneNumber:String) {
+
+        updateResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val updateProfileRequest = UpdateProfileRequest(
+                    id = id,
+                    name = name,
+                    lastName = lastName,
+                    password = password,
+                    phoneNumber = phoneNumber
+                )
+
+                val response = userRepository.UpdateUserPassword(updateProfileRequest = updateProfileRequest)
+
+                if (response?.body()!!.isSuccess) {
+                    updateResult.value = BaseResponse.Content<UpdateProfileResponse> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d("response.body()?.isSuccess", updateResult.value.toString())
+                } else {
+                    updateResult.value = BaseResponse.Error(response.body()?.message)
+                }
+
+            } catch (ex: Exception) {
+                updateResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
+
 
 }

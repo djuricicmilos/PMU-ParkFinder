@@ -20,5 +20,10 @@ class UserRepository {
         return UserApi.getApi()?.updateUserInfo(updateProfileRequest)
 
     }
+    suspend fun UpdateUserPassword(updateProfileRequest: UpdateProfileRequest): Response<BaseApiResponse<UpdateProfileResponse>>? {
+        Log.d("Request", updateProfileRequest.id.toString())
+        return UserApi.getApi()?.updateUserPassword(updateProfileRequest)
+
+    }
 
 }

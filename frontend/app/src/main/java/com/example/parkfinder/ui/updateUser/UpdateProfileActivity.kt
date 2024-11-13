@@ -55,9 +55,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -156,7 +158,15 @@ class UpdateProfileActivity : ComponentActivity() {
 
 
     }
-
+    class CustomPasswordVisualTransformation : VisualTransformation {
+        override fun filter(text: AnnotatedString): TransformedText {
+            return if (text.text.isBlank()) {
+                PasswordVisualTransformation().filter(AnnotatedString("•••••"))
+            } else {
+                PasswordVisualTransformation().filter(text)
+            }
+        }
+    }
     @Composable
     private fun UpdateUserInfo(
         Id: Long,
@@ -350,12 +360,18 @@ class UpdateProfileActivity : ComponentActivity() {
                                     //!phone.matches(regex.toRegex())
                                     if(name.isNullOrEmpty() || phone.isNullOrEmpty() || lastName.isNullOrEmpty() )
                                         Toast.makeText(this@UpdateProfileActivity, "Polja nisu popunjena.", Toast.LENGTH_SHORT).show()
+                                    else if(password.contains(" ")){
+                                        Toast.makeText(this@UpdateProfileActivity, "Nije validna lozinka.", Toast.LENGTH_SHORT).show()
+                                    }
                                     else{
                                         viewModel.updateProfile(Id, name, lastName, "password", phone)
                                         Toast.makeText(this@UpdateProfileActivity, "Profil je promenjen.", Toast.LENGTH_SHORT).show()
                                         selectedImageUri?.let { uri ->
                                             viewModel.updateImage(Id, uri, context =this@UpdateProfileActivity)
                                         }
+                                    }
+                                    if(password.trim().isNotEmpty()){
+                                        viewModel.UpdateUserPassword(Id, name, lastName, password, phone)
                                     }
 
                                 },
