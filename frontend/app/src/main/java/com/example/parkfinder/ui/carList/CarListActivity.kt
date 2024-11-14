@@ -1,0 +1,218 @@
+package com.example.parkfinder.ui.carList
+
+import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.startActivity
+import coil.compose.rememberAsyncImagePainter
+import com.example.parkfinder.ui.home.DrawerStateDemo
+import com.example.parkfinder.ui.home.HomeActivity
+import com.example.parkfinder.ui.theme.Accent100
+import com.example.parkfinder.ui.theme.Dark100
+import com.example.parkfinder.ui.theme.ParkFinderTheme
+import com.example.parkfinder.ui.user.ProfileActivity
+
+data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String )
+
+class CarListActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            ParkFinderTheme {
+                Header(navigateBack = { navigateToHome() })
+                VehicleScreen(
+                    vehicles = listOf(
+                        Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" ),
+                        Vehicle("Ferrari", "KG-131-SR" ,"https://i.ibb.co/n1bSsvV/profile-image.png"),
+                        Vehicle("Punto", "BG-NG-111","https://i.ibb.co/n1bSsvV/profile-image.png" ),
+                        Vehicle("Kočije i konj", "UK-999","https://i.ibb.co/n1bSsvV/profile-image.png"),
+                        Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" )
+                    ),
+                    onDelete = { /* Handle delete action */ }
+                )
+            }
+        }
+    }
+    private fun navigateToHome() {
+        val intent = Intent(this, HomeActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
+
+
+@Composable
+private fun Header(navigateBack: () -> Unit) {
+    Column() {
+        IconButton(onClick = { navigateBack() }) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = ""
+            )
+        }
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 13.dp)
+    ) {
+        Row() {
+            Text(
+                "Park.",
+                color = Dark100,
+                style = TextStyle(
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 20.sp
+                )
+            )
+            Text(
+                "finder",
+                color = Accent100,
+                style = TextStyle(
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 20.sp
+                )
+            )
+        }
+    }
+
+
+}
+@Composable
+fun VehicleScreen(vehicles: List<Vehicle>, onDelete: (Vehicle) -> Unit) {
+    var searchQuery by remember { mutableStateOf("") }
+    val filteredVehicles = vehicles.filter {
+        it.name.contains(searchQuery, ignoreCase = true) ||
+                it.licensePlate.contains(searchQuery, ignoreCase = true)
+    }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        // Back Button and Title
+        Spacer(modifier = Modifier.height(66.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = "Vaša vozila", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Search Bar
+        BasicTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+                .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(24.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .height(26.dp), // Increases height of input field
+            singleLine = true
+        ) { innerTextField ->
+            if (searchQuery.isEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                        tint = Color.Gray
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Pretraži vozilo", color = Color.Gray)
+                }
+            } else {
+                innerTextField() // Displays input when there is text
+            }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Vehicle List
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(filteredVehicles) { vehicle ->
+                VehicleItem(vehicle = vehicle, onDelete = onDelete)
+                Spacer(modifier = Modifier.height(10.dp))
+
+            }
+        }
+    }
+}
+
+@Composable
+fun VehicleItem(vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(8.dp)
+        ) {
+            Image(
+                painter = rememberAsyncImagePainter(vehicle.imageUrl),
+                contentDescription = "Profile Image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .padding(4.dp)
+                    .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(24.dp))
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = vehicle.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(text = vehicle.licensePlate, color = Color.Gray)
+            }
+            IconButton(onClick = { onDelete(vehicle) }) {
+                Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
+            }
+        }
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun CarListPreview() {
+    ParkFinderTheme {
+        Header(navigateBack = { navigateToHome() })
+        VehicleScreen(
+            vehicles = listOf(
+                Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" ),
+                Vehicle("Ferrari", "KG-131-SR" ,"https://i.ibb.co/n1bSsvV/profile-image.png"),
+                Vehicle("Punto", "BG-NG-111","https://i.ibb.co/n1bSsvV/profile-image.png" ),
+                Vehicle("Kočije i konj", "UK-999","https://i.ibb.co/n1bSsvV/profile-image.png"),
+                Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" )
+            ),
+            onDelete = { /* Handle delete action */ }
+        )
+    }
+}
+}
