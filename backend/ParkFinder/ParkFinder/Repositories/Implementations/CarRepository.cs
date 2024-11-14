@@ -37,5 +37,16 @@ namespace ParkFinder.Repositories.Implementations
         {
             return await dbContext.Car.Where(x => x.UserId == Id).ToListAsync();
         }
+
+        public async Task<Car> DeleteCar(long Id)
+        {
+            var car = await dbContext.Car.FirstOrDefaultAsync(x => x.Id == Id);
+            if (car == null)
+                return null;
+            dbContext.Car.Remove(car);
+            await dbContext.SaveChangesAsync();
+
+            return car;
+        }
     }
 }

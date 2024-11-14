@@ -1,8 +1,11 @@
-﻿using ParkFinder.DTOs.Requests.Car;
+﻿using System.Xml.Linq;
+using ParkFinder.DTOs.Requests.Car;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Auth;
 using ParkFinder.DTOs.Responses.Car;
+using ParkFinder.DTOs.Responses.User;
 using ParkFinder.Models;
+using ParkFinder.Repositories.Implementations;
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
 
@@ -68,7 +71,7 @@ namespace ParkFinder.Services.Implementations
             try
             {
                 // Fetch cars from the repository
-                var cars = await carRepository.GetCarsByUserId(request.UserId);
+                var cars = await carRepository.GetCarsByUserId(request.Id);
 
                 var carResponses = cars.Select(car => new GetCarsByUserIdResponse
                 {
@@ -80,7 +83,7 @@ namespace ParkFinder.Services.Implementations
                 }).ToList();
 
                 response.IsSuccess = true;
-                response.Message = "Cars retrieved successfully.";
+                response.Message = "Vracena su kola.";
                 response.Data = carResponses;
             }
 
@@ -92,5 +95,38 @@ namespace ParkFinder.Services.Implementations
             }
             return response;
         }
+        public async Task<BaseResponse<GetCarsByUserIdResponse>> DeleteCar(GetCarsByUserIdRequest request)
+        {
+            var car = await carRepository.GetCarById(request.Id);
+            if (car == null)
+            {
+                return new BaseResponse<GetCarsByUserIdResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Kola ne postoje.",
+                    Data = []
+                };
+            }
+            else
+            {
+                await carRepository.DeleteCar(request.Id);
+                var carResponse = new GetCarsByUserIdResponse
+                {
+                    Id = car.Id,
+                    PlateNumber = car.PlateNumber,
+                    Brand = car.Brand,
+                    ImageUrl = car.ImageUrl,
+                    UserId = car.UserId
+                };
+
+                return new BaseResponse<GetCarsByUserIdResponse>
+                {
+                    IsSuccess = true,
+                    Message = "Kola su uspesno izmenjena.",
+                    Data = [carResponse]
+                };
+            }
+        }
+        
     }
 }
