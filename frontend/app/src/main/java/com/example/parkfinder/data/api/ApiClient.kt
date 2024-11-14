@@ -44,6 +44,18 @@ object ApiClient {
             }
             return mRetrofit
         }
+
+    val mapsClient: Retrofit?
+        get() {
+            if (mRetrofit == null) {
+                mRetrofit = Retrofit.Builder()
+                    .baseUrl(Constants.MAPS_URL)
+                    .client(mOkHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+            }
+            return mRetrofit
+        }
 }
 
 class AuthInterceptor(private val getToken: () -> String) : Interceptor {
