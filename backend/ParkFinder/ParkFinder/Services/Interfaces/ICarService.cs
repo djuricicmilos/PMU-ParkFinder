@@ -7,5 +7,8 @@ namespace ParkFinder.Services.Interfaces
     public interface ICarService
     {
         Task<BaseResponse<GetCarResponse>> AddCar(AddCarRequest request);
+
+        Task<BaseResponse<GetCarsByUserIdResponse>> GetCarsByUserId(GetCarsByUserIdRequest request);
+
     }
 }

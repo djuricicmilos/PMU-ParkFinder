@@ -23,7 +23,7 @@ namespace ParkFinder.Services.Implementations
         {
             var userResponse = await userService.GetUser(request.UserId);
 
-            if(userResponse.IsSuccess == false)
+            if (userResponse.IsSuccess == false)
             {
                 return new BaseResponse<GetCarResponse>
                 {
@@ -43,7 +43,7 @@ namespace ParkFinder.Services.Implementations
 
             var newCar = await carRepository.AddCar(car);
 
-            if(newCar != null)
+            if (newCar != null)
             {
                 return new BaseResponse<GetCarResponse>
                 {
@@ -51,7 +51,7 @@ namespace ParkFinder.Services.Implementations
                     Message = "Uspešno dodato vozilo.",
                     Data = []
                 };
-            }  
+            }
             else
             {
                 return new BaseResponse<GetCarResponse>
@@ -61,6 +61,36 @@ namespace ParkFinder.Services.Implementations
                     Data = []
                 };
             }
+        }
+        public async Task<BaseResponse<GetCarsByUserIdResponse>> GetCarsByUserId(GetCarsByUserIdRequest request)
+        {
+            var response = new BaseResponse<GetCarsByUserIdResponse>();
+            try
+            {
+                // Fetch cars from the repository
+                var cars = await carRepository.GetCarsByUserId(request.UserId);
+
+                var carResponses = cars.Select(car => new GetCarsByUserIdResponse
+                {
+                    Id = car.Id,
+                    PlateNumber = car.PlateNumber,
+                    Brand = car.Brand,
+                    ImageUrl = car.ImageUrl,
+                    UserId = car.UserId
+                }).ToList();
+
+                response.IsSuccess = true;
+                response.Message = "Cars retrieved successfully.";
+                response.Data = carResponses;
+            }
+
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = $"Desila se greska";
+                response.Data = null;
+            }
+            return response;
         }
     }
 }

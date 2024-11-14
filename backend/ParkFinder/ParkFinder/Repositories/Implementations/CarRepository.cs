@@ -32,5 +32,10 @@ namespace ParkFinder.Repositories.Implementations
 
             return car;
         }
+        
+        public async Task<List<Car>> GetCarsByUserId(long Id)
+        {
+            return await dbContext.Car.Where(x => x.UserId == Id).ToListAsync();
+        }
     }
 }
