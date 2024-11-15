@@ -30,7 +30,7 @@ namespace ParkFinder.Controllers
         }
 
         [Authorize]
-        [HttpPost("GetCarsByUserId")]
+        [HttpGet("GetCarsByUserId")]
         public async Task<BaseResponse<GetCarsByUserIdResponse>> GetCarsByUserId([FromQuery] GetCarsByUserIdRequest request)
         {
             return await carService.GetCarsByUserId(request);
