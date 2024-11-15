@@ -3,8 +3,10 @@ package com.example.parkfinder.ui.carList
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -32,41 +34,78 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.startActivity
 import coil.compose.rememberAsyncImagePainter
+import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.models.Car
 import com.example.parkfinder.ui.home.DrawerStateDemo
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.user.ProfileActivity
+import com.example.parkfinder.ui.user.ProfileViewModel
+import com.example.parkfinder.util.SessionManager
+import com.google.gson.reflect.TypeToken
 
 data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String )
 
 class CarListActivity : ComponentActivity() {
+
+    private val viewModel by viewModels<CarListViewModel>()
+
+    val vehiclesList = mutableStateOf(mutableListOf<Vehicle>())
+
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        val token = SessionManager.getToken(this)
+        val userId = SessionManager.getUserIdFromToken(token)
+        viewModel.carsAll(userId)
+
+        viewModel.carResult.observe(this) { result ->
+            when (result) {
+                is BaseResponse.Content -> {
+                    // Loop through the list of cars and print id and brand
+                    result.data?.forEach { car ->
+                        vehiclesList.value = vehiclesList.value.toMutableList().apply {
+                            add(Vehicle(car.brand, car.plateNumber, car.imageUrl))
+                        }
+                        Log.d("PRVO", "2222")
+                    }
+                }
+
+                is BaseResponse.Error -> {
+                    // Handle error
+                    println("Error: ${result.message}")
+                }
+
+                is BaseResponse.Loading -> {
+                    // Handle loading state if necessary
+                    println("Loading...")
+                }
+            }
+        }
+
+
+
         super.onCreate(savedInstanceState)
         setContent {
+
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
                 VehicleScreen(
-                    vehicles = listOf(
-                        Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" ),
-                        Vehicle("Ferrari", "KG-131-SR" ,"https://i.ibb.co/n1bSsvV/profile-image.png"),
-                        Vehicle("Punto", "BG-NG-111","https://i.ibb.co/n1bSsvV/profile-image.png" ),
-                        Vehicle("Kočije i konj", "UK-999","https://i.ibb.co/n1bSsvV/profile-image.png"),
-                        Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" )
-                    ),
+                    vehicles = vehiclesList.value,
                     onDelete = { /* Handle delete action */ }
                 )
             }
         }
     }
+
     private fun navigateToHome() {
         val intent = Intent(this, HomeActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-
+}
 
 @Composable
 private fun Header(navigateBack: () -> Unit) {
@@ -109,6 +148,8 @@ private fun Header(navigateBack: () -> Unit) {
 }
 @Composable
 fun VehicleScreen(vehicles: List<Vehicle>, onDelete: (Vehicle) -> Unit) {
+    Log.d("DRUGO","2222")
+
     var searchQuery by remember { mutableStateOf("") }
     val filteredVehicles = vehicles.filter {
         it.name.contains(searchQuery, ignoreCase = true) ||
@@ -202,7 +243,7 @@ fun VehicleItem(vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
 @Composable
 fun CarListPreview() {
     ParkFinderTheme {
-        Header(navigateBack = { navigateToHome() })
+        //Header(navigateBack = { navigateToHome() })
         VehicleScreen(
             vehicles = listOf(
                 Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" ),
@@ -214,5 +255,4 @@ fun CarListPreview() {
             onDelete = { /* Handle delete action */ }
         )
     }
-}
 }
