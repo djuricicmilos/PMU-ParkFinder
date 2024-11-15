@@ -34,23 +34,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.ui.theme.ParkFinderTheme
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
+import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
+import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -58,7 +52,13 @@ import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.CancellationTokenSource
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberMarkerState
 
 
 class ParkingSearchActivity : ComponentActivity(){
@@ -104,7 +104,7 @@ class ParkingSearchActivity : ComponentActivity(){
 
                     if(it.data != null)
                     {
-                        getNearstParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
+                        getNearestParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
                     }
                 }
 
@@ -119,14 +119,18 @@ class ParkingSearchActivity : ComponentActivity(){
 
         setContent{
             ParkFinderTheme {
-                Init(onSearch = { text -> onSearch(text) }, locate = { })
+                Init(onSearch = { text -> onSearch(text) }, locate = { callback ->
+                    locateUser(
+                        callback
+                    )
+                } )
 
             }
         }
     }
 
     @Composable
-    fun locateUser() {
+    fun locateUser(setLocation: (Pair<Double, Double>) -> Unit) {
         var locationText by remember { mutableStateOf("No location obtained :(") }
         var showPermissionResultText by remember { mutableStateOf(false) }
         var permissionResultText by remember { mutableStateOf("Permission Granted...") }
@@ -138,10 +142,11 @@ class ParkingSearchActivity : ComponentActivity(){
                 permissionResultText = "Permission Granted..."
                 // Attempt to get the last known user location
                 getCurrentLocation(
-                    onGetCurrentLocationSuccess = {
+                    onGetCurrentLocationSuccess = { location ->
                         locationText =
-                            "Location using CURRENT-LOCATION: LATITUDE: ${it.first}, LONGITUDE: ${it.second}"
-                        getNearstParkings(it.first, it.second)
+                            "Location using CURRENT-LOCATION: LATITUDE: ${location.first}, LONGITUDE: ${location.second}"
+                        getNearestParkings(location.first, location.second)
+                        setLocation(location)
                     },
                     onGetCurrentLocationFailed = {
                         showPermissionResultText = true
@@ -169,10 +174,11 @@ class ParkingSearchActivity : ComponentActivity(){
         viewModel.getParking()
     }
 
-    fun getNearstParkings(lat: Double, lng: Double)
+    fun getNearestParkings(lat: Double, lng: Double)
     {
         Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lat.toString())
         Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lng.toString())
+        viewModel.getNearestParkings(lat, lng)
     }
 
     fun onSearch(address: String)
@@ -293,32 +299,41 @@ class ParkingSearchActivity : ComponentActivity(){
 }
 
 @Composable
-private fun Init(onSearch: (String) -> Unit, locate: () -> Unit)
+private fun Init(onSearch: (String) -> Unit, locate: @Composable ((Pair<Double, Double>) -> Unit) -> Unit)
 {
-    var lat: Double = 44.0127932
-    var lng: Double = 20.9114225
+    var shouldLocate by remember { mutableStateOf(false) }
+    var currentLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
 
-    LoadMap(lat, lng)
-    Header( onSearch = onSearch, locate = locate)
+    if (shouldLocate) {
+        locate { newLocation -> currentLocation = newLocation }
+        shouldLocate = false // Resetujemo stanje nakon poziva
+    }
+
+    LoadMap(currentLocation)
+    Header( onSearch = onSearch, locate = { shouldLocate = true })
 }
 
 @Composable
-private fun LoadMap(lat: Double, long: Double)
+private fun LoadMap(currentLocation: Pair<Double, Double>?)
 {
-    val singapore = LatLng(lat, long)
-    val singaporeMarkerState = rememberMarkerState(position = singapore)
+    val initialPosition = LatLng(44.0127932, 20.9114225)
     val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(singapore, 10f)
+        position = CameraPosition.fromLatLngZoom(initialPosition, 10f)
     }
     GoogleMap(
         modifier = Modifier.fillMaxSize(),
         cameraPositionState = cameraPositionState
     ) {
-        Marker(
-            state = singaporeMarkerState,
-            title = "Singapore",
-            snippet = "Marker in Singapore"
-        )
+        currentLocation?.let { location ->
+            val position = LatLng(location.first, location.second)
+            val markerState = rememberMarkerState(position = position)
+
+            Marker(
+                state = markerState,
+                title = "New Location",
+                snippet = "LAT: ${location.first}, LNG: ${location.second}"
+            )
+        }
     }
 }
 
@@ -385,7 +400,9 @@ fun Header(onSearch: (String) -> Unit, locate: () -> Unit) {
             shape = RoundedCornerShape(8.dp),
             contentPadding = PaddingValues(0.dp)
         ) {
-            Icon(Icons.Default.LocationSearching, contentDescription = "Locator", modifier = Modifier.width(35.dp).height(35.dp))
+            Icon(Icons.Default.LocationSearching, contentDescription = "Locator", modifier = Modifier
+                .width(35.dp)
+                .height(35.dp))
         }
     }
 
