@@ -54,7 +54,7 @@ namespace ParkFinder.Services.Implementations
 
         public async Task<BaseResponse<ParkingResponse>> GetNearestParkings(GetNearestParkingsRequest req)
         {
-            var parkings = await parkingRepository.GetNearestParkings(req.Latitude, req.Longitude);
+            var parkings = await parkingRepository.GetNearestParkings(req.Latitude, req.Longitude, 500);
 
             if (parkings.Any())
             {

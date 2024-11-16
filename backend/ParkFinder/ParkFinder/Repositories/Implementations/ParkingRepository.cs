@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MySqlConnector;
-using NetTopologySuite.Geometries;
 using ParkFinder.Data;
 using ParkFinder.Models;
 using ParkFinder.Repositories.Interfaces;
@@ -20,16 +18,23 @@ namespace ParkFinder.Repositories.Implementations
         {
             return await dbContext.Parking.FirstOrDefaultAsync(p => p.Name == "Јавна гаража");
         }
-
-        public async Task<List<Parking>> GetNearestParkings(double latitude, double longitude, double maxDistance = 5000)
+        public async Task<List<Parking>> GetNearestParkings(double latitude, double longitude, double maxDistance)
         {
-            var currentLocation = new Point(longitude, latitude) { SRID = 4326 }; 
+            if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180)
+            {
+                throw new ArgumentException("Invalid latitude or longitude values.");
+            }
 
+            // Kreiraj WKT format za tačku (longitude, latitude umesto latitude, longitude)
+            var pointWKT = $"POINT({latitude} {longitude})";
+
+            // Koristi raw SQL upit sa pravilnim prosleđivanjem parametara
             var parkings = await dbContext.Parking
-                .Where(parking => parking.ParkingGeometry != null &&
-                                  parking.ParkingGeometry.Distance(currentLocation) <= maxDistance)
-                .OrderBy(parking => parking.ParkingGeometry.Distance(currentLocation))
-                .ToListAsync();
+                .FromSql($@"
+                SELECT * FROM Parking
+                WHERE ST_Distance(ParkingGeometry, ST_PointFromText({pointWKT}, 4326)) <= {maxDistance}
+                ORDER BY ST_Distance(ParkingGeometry, ST_PointFromText({pointWKT}, 4326))")
+                            .ToListAsync();
 
             return parkings;
         }
