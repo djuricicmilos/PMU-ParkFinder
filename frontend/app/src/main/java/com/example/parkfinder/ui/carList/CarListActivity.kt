@@ -50,7 +50,7 @@ import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.util.SessionManager
 import com.google.gson.reflect.TypeToken
 
-data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String )
+data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String,val id:Long )
 
 class CarListActivity : ComponentActivity() {
 
@@ -70,7 +70,7 @@ class CarListActivity : ComponentActivity() {
                     // Loop through the list of cars and print id and brand
                     result.data?.forEach { car ->
                         vehiclesList.value = vehiclesList.value.toMutableList().apply {
-                            add(Vehicle(car.brand, car.plateNumber, car.imageUrl))
+                            add(Vehicle(car.brand, car.plateNumber, car.imageUrl, car.id))
                         }
                         Log.d("PRVO", "2222")
                     }
@@ -97,8 +97,10 @@ class CarListActivity : ComponentActivity() {
                 Header(navigateBack = { navigateToHome() })
                 VehicleScreen(
                     vehicles = vehiclesList.value,
-                    onDelete = { /* Handle delete action */ } ,
-                    goToAddCar = {navigateToAddCar()}
+                    onDelete = {
+
+                    },
+                    goToAddCar = { navigateToAddCar() }
                 )
             }
         }
@@ -110,185 +112,222 @@ class CarListActivity : ComponentActivity() {
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-    private fun navigateToAddCar(){
+
+    private fun navigateToAddCar() {
         val intent = Intent(this, AddNewCarActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-}
 
-@Composable
-private fun Header(navigateBack: () -> Unit) {
-    Column() {
-        IconButton(onClick = { navigateBack() }) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = ""
-            )
-        }
-    }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 13.dp)
-    ) {
-        Row() {
-            Text(
-                "Park.",
-                color = Dark100,
-                style = TextStyle(
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp
+    @Composable
+    private fun Header(navigateBack: () -> Unit) {
+        Column() {
+            IconButton(onClick = { navigateBack() }) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = ""
                 )
-            )
-            Text(
-                "finder",
-                color = Accent100,
-                style = TextStyle(
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp
-                )
-            )
-        }
-    }
-
-
-}
-@Composable
-fun VehicleScreen(vehicles: List<Vehicle>, onDelete: (Vehicle) -> Unit,goToAddCar:() -> Unit) {
-    Log.d("DRUGO","2222")
-
-    var searchQuery by remember { mutableStateOf("") }
-    val filteredVehicles = vehicles.filter {
-        it.name.contains(searchQuery, ignoreCase = true) ||
-                it.licensePlate.contains(searchQuery, ignoreCase = true)
-    }
-
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        // Back Button and Title
-        Spacer(modifier = Modifier.height(66.dp))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "Vaša vozila", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Search Bar
-        BasicTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(24.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .height(26.dp), // Increases height of input field
-            singleLine = true
-        ) { innerTextField ->
-            if (searchQuery.isEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
-                        tint = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Pretraži vozilo", color = Color.Gray)
-                }
-            } else {
-                innerTextField() // Displays input when there is text
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
 
-        // Vehicle List
-        LazyColumn(
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .weight(1f)
                 .fillMaxWidth()
+                .padding(top = 13.dp)
         ) {
-            items(filteredVehicles) { vehicle ->
-                VehicleItem(vehicle = vehicle, onDelete = onDelete)
-                Spacer(modifier = Modifier.height(10.dp))
-            }
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-
+            Row() {
                 Text(
-                    text = "+ Dodaj novo vozilo.",
-                    color = Color.Black, // Use a theme color or custom color
-                    fontWeight = FontWeight.Bold,
+                    "Park.",
+                    color = Dark100,
                     style = TextStyle(
-                        fontStyle = FontStyle.Italic,
-
-                        ),
-                    modifier = Modifier
-                        .clickable {
-                            goToAddCar()
-                        }
-                        .align(Alignment.CenterHorizontally) // Center the text below the content
-                        .padding(top = 4.dp) // Add some space above the text
-
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp
+                    )
+                )
+                Text(
+                    "finder",
+                    color = Accent100,
+                    style = TextStyle(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp
+                    )
                 )
             }
         }
 
-    }
-}
 
-@Composable
-fun VehicleItem(vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    }
+
+    @Composable
+    fun VehicleScreen(
+        vehicles: List<Vehicle>,
+        onDelete: (Vehicle) -> Unit,
+        goToAddCar: () -> Unit
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(8.dp)
-        ) {
-            Image(
-                painter = rememberAsyncImagePainter(vehicle.imageUrl),
-                contentDescription = "Profile Image",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(48.dp)
-                    .padding(4.dp)
-                    .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(24.dp))
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = vehicle.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(text = vehicle.licensePlate, color = Color.Gray)
+        var showDialog by remember { mutableStateOf(false) }
+        var selectedVehicle by remember { mutableStateOf<Vehicle?>(null) }
+
+        var searchQuery by remember { mutableStateOf("") }
+        val filteredVehicles = vehicles.filter {
+            it.name.contains(searchQuery, ignoreCase = true) ||
+                    it.licensePlate.contains(searchQuery, ignoreCase = true)
+        }
+
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            Spacer(modifier = Modifier.height(66.dp))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = "Vaša vozila", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
             }
-            IconButton(onClick = { onDelete(vehicle) }) {
-                Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
+            Spacer(modifier = Modifier.height(16.dp))
+
+            BasicTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+                    .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(24.dp))
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .height(26.dp),
+                singleLine = true
+            ) { innerTextField ->
+                if (searchQuery.isEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Search",
+                            tint = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Pretraži vozilo", color = Color.Gray)
+                    }
+                } else {
+                    innerTextField()
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                items(filteredVehicles) { vehicle ->
+                    VehicleItem(vehicle = vehicle, onDelete = {
+                        selectedVehicle = vehicle
+                        showDialog = true
+                    })
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "+ Dodaj novo vozilo.",
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold,
+                        style = TextStyle(
+                            fontStyle = FontStyle.Italic,
+                        ),
+                        modifier = Modifier
+                            .clickable {
+                                goToAddCar()
+                            }
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 4.dp)
+                    )
+                }
+            }
+
+            // Show the dialog
+            if (showDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDialog = false },
+                    title = { Text("Obriši vozilo") },
+                    text = { Text("Da li ste sigurni da želite da obrišete ovo vozilo?") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            selectedVehicle?.let { vehicle ->
+                                Log.d("TAAAAG", vehicle.toString())
+                                vehiclesList.value = vehiclesList.value.toMutableList().apply {
+                                    remove(vehicle) // Remove the selected vehicle from the list
+                                }
+                                viewModel.deleteCar(vehicle.id)
+                            }
+                            showDialog = false
+                        }) {
+                            Text("Da")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDialog = false }) {
+                            Text("Ne")
+                        }
+                    }
+                )
             }
         }
     }
-}
 
+    @Composable
+    fun VehicleItem(vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            shape = MaterialTheme.shapes.medium,
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(8.dp)
+            ) {
+                Image(
+                    painter = rememberAsyncImagePainter(vehicle.imageUrl),
+                    contentDescription = "Profile Image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .padding(4.dp)
+                        .background(
+                            Color.Gray.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = vehicle.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(text = vehicle.licensePlate, color = Color.Gray)
+                }
+                IconButton(onClick = { onDelete(vehicle) }) {
+                    Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
+                }
+            }
+        }
+    }
+
+
+
+}
 
 @Preview(showBackground = true)
 @Composable
 fun CarListPreview() {
     ParkFinderTheme {
         //Header(navigateBack = { navigateToHome() })
-       /* VehicleScreen(
-            vehicles = listOf(
-                Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" ),
-                Vehicle("Ferrari", "KG-131-SR" ,"https://i.ibb.co/n1bSsvV/profile-image.png"),
-                Vehicle("Punto", "BG-NG-111","https://i.ibb.co/n1bSsvV/profile-image.png" ),
-                Vehicle("Kočije i konj", "UK-999","https://i.ibb.co/n1bSsvV/profile-image.png"),
-                Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" )
-            ),
-            onDelete = { /* Handle delete action */ } ,
-            goToAddCar = {navigateToAddCar()}
-        )*/
+        /* VehicleScreen(
+        vehicles = listOf(
+            Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" ),
+            Vehicle("Ferrari", "KG-131-SR" ,"https://i.ibb.co/n1bSsvV/profile-image.png"),
+            Vehicle("Punto", "BG-NG-111","https://i.ibb.co/n1bSsvV/profile-image.png" ),
+            Vehicle("Kočije i konj", "UK-999","https://i.ibb.co/n1bSsvV/profile-image.png"),
+            Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" )
+        ),
+        onDelete = { /* Handle delete action */ } ,
+        goToAddCar = {navigateToAddCar()}
+    )*/
     }
 }

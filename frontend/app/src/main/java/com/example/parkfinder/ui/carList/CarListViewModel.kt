@@ -41,4 +41,27 @@ class CarListViewModel(application: Application) : AndroidViewModel(application)
             }
         }
     }
+    fun deleteCar(id: Long) {
+        carResult.value = BaseResponse.Loading() // Ensure parentheses here
+
+        viewModelScope.launch {
+            try {
+                val carRequest = GetCarByUserIdRequest(id = id)
+
+                val response = carRepository.DeleteCar(request = carRequest)
+
+                if (response?.body()?.isSuccess == true) {
+                    carResult.value = BaseResponse.Content(
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()?.data ?: emptyList()
+                    )
+                } else {
+                    carResult.value = BaseResponse.Error("poruka greska")
+                }
+            } catch (ex: Exception) {
+                carResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
 }

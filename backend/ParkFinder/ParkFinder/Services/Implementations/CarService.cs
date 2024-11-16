@@ -122,7 +122,7 @@ namespace ParkFinder.Services.Implementations
                 return new BaseResponse<GetCarsByUserIdResponse>
                 {
                     IsSuccess = true,
-                    Message = "Kola su uspesno izmenjena.",
+                    Message = "Kola su uspešno izbrisana.",
                     Data = [carResponse]
                 };
             }
