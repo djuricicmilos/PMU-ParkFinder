@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,7 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,6 +39,7 @@ import androidx.core.content.ContextCompat.startActivity
 import coil.compose.rememberAsyncImagePainter
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.models.Car
+import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
 import com.example.parkfinder.ui.home.DrawerStateDemo
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
@@ -93,7 +97,8 @@ class CarListActivity : ComponentActivity() {
                 Header(navigateBack = { navigateToHome() })
                 VehicleScreen(
                     vehicles = vehiclesList.value,
-                    onDelete = { /* Handle delete action */ }
+                    onDelete = { /* Handle delete action */ } ,
+                    goToAddCar = {navigateToAddCar()}
                 )
             }
         }
@@ -101,6 +106,12 @@ class CarListActivity : ComponentActivity() {
 
     private fun navigateToHome() {
         val intent = Intent(this, HomeActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
+    private fun navigateToAddCar(){
+        val intent = Intent(this, AddNewCarActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
@@ -147,7 +158,7 @@ private fun Header(navigateBack: () -> Unit) {
 
 }
 @Composable
-fun VehicleScreen(vehicles: List<Vehicle>, onDelete: (Vehicle) -> Unit) {
+fun VehicleScreen(vehicles: List<Vehicle>, onDelete: (Vehicle) -> Unit,goToAddCar:() -> Unit) {
     Log.d("DRUGO","2222")
 
     var searchQuery by remember { mutableStateOf("") }
@@ -194,13 +205,37 @@ fun VehicleScreen(vehicles: List<Vehicle>, onDelete: (Vehicle) -> Unit) {
         Spacer(modifier = Modifier.height(16.dp))
 
         // Vehicle List
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
             items(filteredVehicles) { vehicle ->
                 VehicleItem(vehicle = vehicle, onDelete = onDelete)
                 Spacer(modifier = Modifier.height(10.dp))
+            }
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
 
+                Text(
+                    text = "+ Dodaj novo vozilo.",
+                    color = Color.Black, // Use a theme color or custom color
+                    fontWeight = FontWeight.Bold,
+                    style = TextStyle(
+                        fontStyle = FontStyle.Italic,
+
+                        ),
+                    modifier = Modifier
+                        .clickable {
+                            goToAddCar()
+                        }
+                        .align(Alignment.CenterHorizontally) // Center the text below the content
+                        .padding(top = 4.dp) // Add some space above the text
+
+                )
             }
         }
+
     }
 }
 
@@ -244,7 +279,7 @@ fun VehicleItem(vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
 fun CarListPreview() {
     ParkFinderTheme {
         //Header(navigateBack = { navigateToHome() })
-        VehicleScreen(
+       /* VehicleScreen(
             vehicles = listOf(
                 Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" ),
                 Vehicle("Ferrari", "KG-131-SR" ,"https://i.ibb.co/n1bSsvV/profile-image.png"),
@@ -252,7 +287,8 @@ fun CarListPreview() {
                 Vehicle("Kočije i konj", "UK-999","https://i.ibb.co/n1bSsvV/profile-image.png"),
                 Vehicle("VW Tiguan", "KG-234-ER","https://i.ibb.co/n1bSsvV/profile-image.png" )
             ),
-            onDelete = { /* Handle delete action */ }
-        )
+            onDelete = { /* Handle delete action */ } ,
+            goToAddCar = {navigateToAddCar()}
+        )*/
     }
 }
