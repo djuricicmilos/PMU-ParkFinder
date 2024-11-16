@@ -2,6 +2,8 @@ package com.example.parkfinder.ui.parkingSearch
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
@@ -28,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocationSearching
@@ -72,9 +75,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
+import com.example.parkfinder.MainActivity
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
+import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
@@ -102,11 +107,12 @@ class ParkingSearchActivity : ComponentActivity(){
 
     private val viewModel by viewModels<ParkingSearchViewModel>()
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
+    private var parkingsList by mutableStateOf<List<ParkingResponse>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel.getParkingResult.observe(this) {
+        viewModel.getNearestParkingsResult.observe(this) {
             when (it) {
                 is BaseResponse.Loading -> {
                     showLoading()
@@ -117,7 +123,9 @@ class ParkingSearchActivity : ComponentActivity(){
 
                     if(it.data != null)
                     {
-
+                        parkingsList = emptyList()
+                        Log.d("LISTAAAAAAAA", it.data.toString())
+                        parkingsList = it.data
                     }
                 }
 
@@ -156,11 +164,14 @@ class ParkingSearchActivity : ComponentActivity(){
 
         setContent{
             ParkFinderTheme {
-                Init(onSearch = { text -> onSearch(text) }, locate = { callback ->
-                    locateUser(
-                        callback
-                    )
-                } )
+                Init(
+                    navigateBack = { navigateBack() },
+                    onSearch = { text -> onSearch(text) },
+                    locate = { callback ->
+                        locateUser( callback )
+                    },
+                    parkingsList = parkingsList
+                )
 
             }
         }
@@ -216,6 +227,13 @@ class ParkingSearchActivity : ComponentActivity(){
         Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lat.toString())
         Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lng.toString())
         viewModel.getNearestParkings(lat, lng)
+    }
+
+    private fun navigateBack() {
+        val intent = Intent(this, HomeActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
     }
 
     fun onSearch(address: String)
@@ -336,7 +354,7 @@ class ParkingSearchActivity : ComponentActivity(){
 }
 
 @Composable
-private fun Init(onSearch: (String) -> Unit, locate: @Composable ((Pair<Double, Double>) -> Unit) -> Unit)
+private fun Init(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: @Composable ((Pair<Double, Double>) -> Unit) -> Unit, parkingsList: List<ParkingResponse>)
 {
     var shouldLocate by remember { mutableStateOf(false) }
     var currentLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
@@ -346,99 +364,9 @@ private fun Init(onSearch: (String) -> Unit, locate: @Composable ((Pair<Double, 
         shouldLocate = false // Resetujemo stanje nakon poziva
     }
 
-    var parkingsList = listOf<ParkingResponse>(
-        ParkingResponse(
-                id = 1,
-        name = "Parking 1",
-        adress = "Adresa 1",
-        imageUrl = "",
-        latitude = 1.1,
-        longitude = 2.2,
-        closingTime = 1243,
-        openingTime = 1244,
-        numberOfFloors = 5
-        ),
-        ParkingResponse(
-            id = 1,
-            name = "Parking 1",
-            adress = "Adresa 1",
-            imageUrl = "",
-            latitude = 1.1,
-            longitude = 2.2,
-            closingTime = 1243,
-            openingTime = 1244,
-            numberOfFloors = 5
-        ),
-        ParkingResponse(
-            id = 1,
-            name = "Parking 1",
-            adress = "Adresa 1",
-            imageUrl = "",
-            latitude = 1.1,
-            longitude = 2.2,
-            closingTime = 1243,
-            openingTime = 1244,
-            numberOfFloors = 5
-        ),
-        ParkingResponse(
-            id = 1,
-            name = "Parking 1",
-            adress = "Adresa 1",
-            imageUrl = "",
-            latitude = 1.1,
-            longitude = 2.2,
-            closingTime = 1243,
-            openingTime = 1244,
-            numberOfFloors = 5
-        ),
-        ParkingResponse(
-            id = 1,
-            name = "Parking 1",
-            adress = "Adresa 1",
-            imageUrl = "",
-            latitude = 1.1,
-            longitude = 2.2,
-            closingTime = 1243,
-            openingTime = 1244,
-            numberOfFloors = 5
-        ),
-        ParkingResponse(
-            id = 1,
-            name = "Parking 1",
-            adress = "Adresa 1",
-            imageUrl = "",
-            latitude = 1.1,
-            longitude = 2.2,
-            closingTime = 1243,
-            openingTime = 1244,
-            numberOfFloors = 5
-        ),
-        ParkingResponse(
-            id = 1,
-            name = "Parking 1",
-            adress = "Adresa 1",
-            imageUrl = "",
-            latitude = 1.1,
-            longitude = 2.2,
-            closingTime = 1243,
-            openingTime = 1244,
-            numberOfFloors = 5
-        ),
-        ParkingResponse(
-            id = 1,
-            name = "Parking 1",
-            adress = "Adresa 1",
-            imageUrl = "",
-            latitude = 1.1,
-            longitude = 2.2,
-            closingTime = 1243,
-            openingTime = 1244,
-            numberOfFloors = 5
-        )
-    )
-
     NearestParkingsBottomSheet(
         currentLocation,
+        navigateBack = navigateBack,
         onSearch = onSearch,
         locate = { shouldLocate = true },
         parkingsList = parkingsList)
@@ -506,15 +434,22 @@ fun SearchBar(onSearch: (String) -> Unit) {
 }
 
 @Composable
-fun Header(onSearch: (String) -> Unit, locate: () -> Unit) {
+fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: () -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
+            .height(65.dp)
             .fillMaxWidth()
-            .padding(top = 15.dp)
+            .padding(top = 15.dp, end = 5.dp)
     )
     {
+        IconButton( onClick = { navigateBack() }) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "")
+        }
+
         SearchBar(onSearch = onSearch )
 
         Button(
@@ -543,6 +478,7 @@ fun Header(onSearch: (String) -> Unit, locate: () -> Unit) {
 @Composable
 fun NearestParkingsBottomSheet(
     currentLocation: Pair<Double, Double>?,
+    navigateBack: () -> Unit,
     onSearch: (String) -> Unit,
     locate: () -> Unit,
     parkingsList: List<ParkingResponse>) {
@@ -594,7 +530,7 @@ fun NearestParkingsBottomSheet(
                 .padding(innerPadding)
         ) {
             LoadMap(currentLocation)
-            Header( onSearch = onSearch, locate = locate)
+            Header( navigateBack = navigateBack, onSearch = onSearch, locate = locate)
         }
     }
 }
@@ -704,6 +640,6 @@ fun ParkingCard(modifier: Modifier = Modifier, parkingData: ParkingResponse) {
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        Init(onSearch = { }, locate = { })
+        Init(navigateBack = { }, onSearch = { }, locate = { }, parkingsList = listOf<ParkingResponse>())
     }
 }

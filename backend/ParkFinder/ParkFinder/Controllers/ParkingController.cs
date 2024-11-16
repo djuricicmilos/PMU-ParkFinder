@@ -24,10 +24,10 @@ namespace ParkFinder.Controllers
             return await parkingService.GetParking();
         }
 
-        [HttpGet("getNearestParking")]
-        public async Task<BaseResponse<ParkingResponse>> GetNearestParkings([FromQuery] GetNearestParkingsRequest req)
+        [HttpGet("getNearestParkings")]
+        public async Task<BaseResponse<ParkingResponse>> GetNearestParkings([FromQuery] double lat, double lng)
         {
-            return await parkingService.GetNearestParkings(req);
+            return await parkingService.GetNearestParkings(lat, lng);
         }
     }
 }
