@@ -9,42 +9,78 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocationSearching
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
+import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
+import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
+import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
+import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -59,6 +95,7 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
+import kotlinx.coroutines.launch
 
 
 class ParkingSearchActivity : ComponentActivity(){
@@ -309,8 +346,102 @@ private fun Init(onSearch: (String) -> Unit, locate: @Composable ((Pair<Double, 
         shouldLocate = false // Resetujemo stanje nakon poziva
     }
 
-    LoadMap(currentLocation)
-    Header( onSearch = onSearch, locate = { shouldLocate = true })
+    var parkingsList = listOf<ParkingResponse>(
+        ParkingResponse(
+                id = 1,
+        name = "Parking 1",
+        adress = "Adresa 1",
+        imageUrl = "",
+        latitude = 1.1,
+        longitude = 2.2,
+        closingTime = 1243,
+        openingTime = 1244,
+        numberOfFloors = 5
+        ),
+        ParkingResponse(
+            id = 1,
+            name = "Parking 1",
+            adress = "Adresa 1",
+            imageUrl = "",
+            latitude = 1.1,
+            longitude = 2.2,
+            closingTime = 1243,
+            openingTime = 1244,
+            numberOfFloors = 5
+        ),
+        ParkingResponse(
+            id = 1,
+            name = "Parking 1",
+            adress = "Adresa 1",
+            imageUrl = "",
+            latitude = 1.1,
+            longitude = 2.2,
+            closingTime = 1243,
+            openingTime = 1244,
+            numberOfFloors = 5
+        ),
+        ParkingResponse(
+            id = 1,
+            name = "Parking 1",
+            adress = "Adresa 1",
+            imageUrl = "",
+            latitude = 1.1,
+            longitude = 2.2,
+            closingTime = 1243,
+            openingTime = 1244,
+            numberOfFloors = 5
+        ),
+        ParkingResponse(
+            id = 1,
+            name = "Parking 1",
+            adress = "Adresa 1",
+            imageUrl = "",
+            latitude = 1.1,
+            longitude = 2.2,
+            closingTime = 1243,
+            openingTime = 1244,
+            numberOfFloors = 5
+        ),
+        ParkingResponse(
+            id = 1,
+            name = "Parking 1",
+            adress = "Adresa 1",
+            imageUrl = "",
+            latitude = 1.1,
+            longitude = 2.2,
+            closingTime = 1243,
+            openingTime = 1244,
+            numberOfFloors = 5
+        ),
+        ParkingResponse(
+            id = 1,
+            name = "Parking 1",
+            adress = "Adresa 1",
+            imageUrl = "",
+            latitude = 1.1,
+            longitude = 2.2,
+            closingTime = 1243,
+            openingTime = 1244,
+            numberOfFloors = 5
+        ),
+        ParkingResponse(
+            id = 1,
+            name = "Parking 1",
+            adress = "Adresa 1",
+            imageUrl = "",
+            latitude = 1.1,
+            longitude = 2.2,
+            closingTime = 1243,
+            openingTime = 1244,
+            numberOfFloors = 5
+        )
+    )
+
+    NearestParkingsBottomSheet(
+        currentLocation,
+        onSearch = onSearch,
+        locate = { shouldLocate = true },
+        parkingsList = parkingsList)
 }
 
 @Composable
@@ -408,13 +539,168 @@ fun Header(onSearch: (String) -> Unit, locate: () -> Unit) {
 
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Footer() {
+fun NearestParkingsBottomSheet(
+    currentLocation: Pair<Double, Double>?,
+    onSearch: (String) -> Unit,
+    locate: () -> Unit,
+    parkingsList: List<ParkingResponse>) {
+    val coroutineScope = rememberCoroutineScope()
+    val scaffoldState = rememberBottomSheetScaffoldState()
 
+    BottomSheetScaffold(
+        scaffoldState = scaffoldState,
+        sheetPeekHeight = 200.dp,
+        sheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        sheetContent = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(30.dp)
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Text(
+                        "Najbliža parkirališta",
+                        style = TextStyle(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            color = Accent100
+                        )
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                ) {
+                    LazyColumn {
+                        items(parkingsList) { parking ->
+                            ParkingCard(parkingData = parking)
+                        }
+                    }
+                }
+            }
+        },
+        snackbarHost = { SnackbarHost(it) }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            LoadMap(currentLocation)
+            Header( onSearch = onSearch, locate = locate)
+        }
+    }
 }
 
+@Composable
+fun ParkingCard(modifier: Modifier = Modifier, parkingData: ParkingResponse) {
+    ElevatedCard (
+        modifier = modifier
+            .padding(vertical = 8.dp)
+            .fillMaxWidth()
+            .height(100.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        ),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(
+                    horizontal = 15.dp,
+                    vertical = 15.dp)
+                .fillMaxSize()
+        ){
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(8.dp))
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.parking),
+                    contentDescription = "Parking image",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.matchParentSize()
+                )
+            }
 
-@Preview(showBackground = true)
+            Column(
+                verticalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(
+                        vertical = 3.dp,
+                        horizontal = 5.dp)
+                    .width(160.dp)
+            ) {
+                Text(
+                    parkingData.name,
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+
+                Text(
+                    parkingData.adress,
+                    style = TextStyle(
+                        color = Gray30
+                    )
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.DirectionsCar, contentDescription = "Available parking spaces",
+                        modifier = Modifier
+                            .width(20.dp)
+                            .height(20.dp),
+                        tint = Success100
+                    )
+
+                    Spacer(
+                        modifier = Modifier.width(5.dp)
+                    )
+
+                    Text(
+                        "5 slobodnih mesta",
+                        style = TextStyle(
+                            color = Success100
+                        )
+                    )
+                }
+            }
+
+            Button(
+                onClick = { },
+                shape = RoundedCornerShape(5.dp),
+                colors = ButtonColors(
+                    containerColor = Accent100,
+                    contentColor = White100,
+                    disabledContentColor = Dark100,
+                    disabledContainerColor = Gray100
+                ),
+                modifier = Modifier
+                    .width(90.dp),
+                contentPadding = PaddingValues(10.dp)
+            ) {
+                Text(
+                    "Rezerviši"
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = false)
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
