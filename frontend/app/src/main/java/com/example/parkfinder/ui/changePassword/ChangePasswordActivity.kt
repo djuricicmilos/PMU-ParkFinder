@@ -166,60 +166,75 @@ class ChangePasswordActivity : ComponentActivity() {
         Id: Long,
     ) {
         var passwordVisible by rememberSaveable { mutableStateOf(false) }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Text(
-            text = "Šifra",
-            style = TextStyle(
-                color = Color.Black,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.ExtraBold
-            ),
-            //modifier = Modifier.align(Alignment.Start)
-
-        )
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(
-                        imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        contentDescription = if (passwordVisible) "Hide password" else "Show password"
-                    )
-                }
-            },
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Button(
-            onClick = {
-                if(password.contains(" ")){
-                    Toast.makeText(this@ChangePasswordActivity, "Nije validna lozinka.", Toast.LENGTH_SHORT).show()
-                }
-                else if(password.trim().isNotEmpty()){
-                    viewModel.UpdateUserPassword(Id, "", "", password, "")
-                }
-
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = Accent100),
-            shape = RoundedCornerShape(8.dp),
+        var headerText by rememberSaveable { mutableStateOf("Ukucaj trenutnu lozinku: ") } // State for the header text
+        var pocetno = 0;
+        Column(
             modifier = Modifier
-                .width(300.dp)
-                .height(48.dp)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Sačuvaj izmene",
-                color = Color.White,
+                text = headerText, // Display dynamic header text
                 style = TextStyle(
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                    color = Color.Black,
+                    fontSize = 24.sp, // Increased font size for better visibility
+                    fontWeight = FontWeight.ExtraBold
+                ),
+                modifier = Modifier.align(Alignment.Start) // Align text to the left
+
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = if (passwordVisible) "Hide password" else "Show password"
+                        )
+                    }
+                },
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp), // Make input field bigger
+                textStyle = TextStyle(fontSize = 18.sp) // Adjust font size for text inside the field
+            )
+
+            Spacer(modifier = Modifier.height(74.dp))
+
+            Button(
+                onClick = {
+                    if (password.contains(" ")) {
+                        Toast.makeText(this@ChangePasswordActivity, "Nije validna lozinka.", Toast.LENGTH_SHORT).show()
+                    } else if (password.trim().isNotEmpty()) {
+                        //viewModel.UpdateUserPassword(Id, "", "", password, "")
+                        headerText = "Ukucaj novu lozinku: "
+                        password = ""
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = Accent100),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .width(300.dp)
+                    .height(48.dp)
+            ) {
+                Text(
+                    text = "Sačuvaj izmene",
+                    color = Color.White,
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+            }
         }
-
-
     }
     @Preview(showBackground = true)
     @Composable

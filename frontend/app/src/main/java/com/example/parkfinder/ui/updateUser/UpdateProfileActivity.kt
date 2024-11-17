@@ -358,7 +358,7 @@ class UpdateProfileActivity : ComponentActivity() {
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(66.dp))
+                            Spacer(modifier = Modifier.height(86.dp))
 
                             Button(
                                 onClick = {
