@@ -13,6 +13,12 @@ interface ParkingApi {
         @Query("id") parkingRequest: Long
     ) : Response<BaseApiResponse<ParkingResponse>>
 
+    @GET("Parking/getNearestParkings")
+    suspend fun getNearestParkings(
+        @Query("lat") lat: Double,
+        @Query("lng") lng: Double
+    ) : Response<BaseApiResponse<ParkingResponse>>
+
     companion object {
         fun getApi(): ParkingApi? {
             return ApiClient.client?.create(ParkingApi::class.java)

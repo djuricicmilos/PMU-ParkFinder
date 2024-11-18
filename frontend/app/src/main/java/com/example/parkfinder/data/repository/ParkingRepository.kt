@@ -1,6 +1,7 @@
 package com.example.parkfinder.data.repository
 
 import android.util.Log
+import com.example.parkfinder.data.DTO.requests.parking.NearestParkingsRequest
 import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
 import com.example.parkfinder.data.DTO.responses.BaseApiResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
@@ -11,5 +12,10 @@ class ParkingRepository {
     suspend fun getParking(parkingRequest: ParkingRequest): Response<BaseApiResponse<ParkingResponse>>? {
         Log.d("Request", parkingRequest.id.toString())
         return ParkingApi.getApi()?.getParking(parkingRequest = parkingRequest.id)
+    }
+
+    suspend fun getNearestParkings(nearestParkingRequest: NearestParkingsRequest): Response<BaseApiResponse<ParkingResponse>>? {
+        Log.d("Request", nearestParkingRequest.lat.toString())
+        return ParkingApi.getApi()?.getNearestParkings(lat = nearestParkingRequest.lat, lng = nearestParkingRequest.lng)
     }
 }
