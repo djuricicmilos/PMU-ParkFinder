@@ -6,7 +6,7 @@ namespace ParkFinder.Services.Interfaces
 {
     public interface IParkingService
     {
-        Task<BaseResponse<ParkingResponse>> GetParking();
+        Task<BaseResponse<ParkingFullResponse>> GetDataAboutParking(long id);
         Task<BaseResponse<ParkingResponse>> GetNearestParkings(double lat, double lng);
     }
 }

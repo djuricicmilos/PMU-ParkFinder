@@ -14,9 +14,9 @@ namespace ParkFinder.Repositories.Implementations
             this.dbContext = dbContext;
         }
 
-        public async Task<Parking> GetParking()
+        public async Task<Parking> GetParkingById(long id)
         {
-            return await dbContext.Parking.FirstOrDefaultAsync(p => p.Name == "Јавна гаража");
+            return await dbContext.Parking.FirstOrDefaultAsync(p => p.Id == id);
         }
         public async Task<List<Parking>> GetNearestParkings(double latitude, double longitude, double maxDistance)
         {

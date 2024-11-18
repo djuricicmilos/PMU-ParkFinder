@@ -48,6 +48,8 @@ namespace ParkFinder
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<ICarRepository, CarRepository>();
             builder.Services.AddScoped<IParkingRepository, ParkingRepository>();
+            builder.Services.AddScoped<IParkingPlaceRepository, ParkingPlaceRepository>();
+            builder.Services.AddScoped<IParkingPlaceStatusRepository, ParkingPlaceStatusRepository>();
 
             //services
             builder.Services.AddHttpClient(); //mozda ce da pravi problem sa socket-ima
@@ -59,6 +61,7 @@ namespace ParkFinder
             builder.Services.AddScoped<IEmailService, EmailService>();
             builder.Services.AddScoped<ICarService, CarService>();
             builder.Services.AddScoped<IParkingService, ParkingService>();
+            builder.Services.AddScoped<IParkingPlaceService, ParkingPlaceService>();
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();

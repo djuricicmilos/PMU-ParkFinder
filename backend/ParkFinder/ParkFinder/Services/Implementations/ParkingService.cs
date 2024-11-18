@@ -1,6 +1,7 @@
 ﻿using ParkFinder.DTOs.Requests.Parking;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Parking;
+using ParkFinder.DTOs.Responses.ParkingPlace;
 using ParkFinder.Models;
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
@@ -10,31 +11,38 @@ namespace ParkFinder.Services.Implementations
     public class ParkingService : IParkingService
     {
         private readonly IParkingRepository parkingRepository;
-        public ParkingService(IParkingRepository parkingRepository)
+        private readonly IParkingPlaceService parkingPlaceService;
+        public ParkingService(IParkingRepository parkingRepository, IParkingPlaceService parkingPlaceService)
         {
             this.parkingRepository = parkingRepository;
+            this.parkingPlaceService = parkingPlaceService;
         }
 
-        public async Task<BaseResponse<ParkingResponse>> GetParking()
+        public async Task<BaseResponse<ParkingFullResponse>> GetDataAboutParking(long id)
         {
-            var parking = await parkingRepository.GetParking(); 
+            var parking = await parkingRepository.GetParkingById(id); 
 
             if(parking != null)
             {
-                var response = new ParkingResponse
+                var parkingPlaces = await parkingPlaceService.GetDataAboutPlacesOnParking(id);
+
+                var numberOfFreePlaces = parkingPlaces.Count(place => place.Status.Id == 1);
+
+                var response = new ParkingFullResponse
                 {
-                    Id = parking.Id,
                     Name = parking.Name,
-                    Adress = parking.Adress,
+                    Address = parking.Adress,
                     ClosingTime = parking.ClosingTime,
                     ImageUrl = parking.ImageUrl,
                     NumberOfFloors = parking.NumberOfFloors,
                     OpeningTime = parking.OpeningTime,
                     Latitude = parking.ParkingGeometry.Coordinate.Y,
-                    Longitude = parking.ParkingGeometry.Coordinate.X
+                    Longitude = parking.ParkingGeometry.Coordinate.X,
+                    NumberOfFreePlaces = numberOfFreePlaces,
+                    ParkingPlaces = parkingPlaces
                 };
 
-                return new BaseResponse<ParkingResponse>
+                return new BaseResponse<ParkingFullResponse>
                 {
                     IsSuccess = true,
                     Message = "Uspesno nadjen parking.",
@@ -43,7 +51,7 @@ namespace ParkFinder.Services.Implementations
             }
             else
             {
-                return new BaseResponse<ParkingResponse>
+                return new BaseResponse<ParkingFullResponse>
                 {
                     IsSuccess = false,
                     Message = "Parking nije pronadjen.",
