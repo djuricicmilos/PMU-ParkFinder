@@ -38,5 +38,12 @@ namespace ParkFinder.Controllers
         {
             return await userService.UpdateUserPassword(request.Id, request.Password);
         }
+
+        [Authorize]
+        [HttpPost("verifyPassword")]
+        public async Task<BaseResponse<VerifyPasswordResponse>> VerifyPassword([FromBody] VerifyPasswordRequest request)
+        {
+            return await userService.VerifyPassword(request.Id, request.Password);
+        }
     }
 }

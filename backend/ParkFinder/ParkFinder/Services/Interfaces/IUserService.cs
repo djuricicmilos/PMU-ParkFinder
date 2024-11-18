@@ -10,6 +10,7 @@ namespace ParkFinder.Services.Interfaces
         Task<BaseResponse<UserResponse>> GetUser(long id);
         Task<BaseResponse<UserResponse>> UpdateUser(long id, string name, string password, string LastName, string PhoneNumber);
         Task<BaseResponse<UserResponse>> UpdateUserPassword(long id, string password);
+        Task<BaseResponse<VerifyPasswordResponse>> VerifyPassword(long id, string password);
 
     }
 }
