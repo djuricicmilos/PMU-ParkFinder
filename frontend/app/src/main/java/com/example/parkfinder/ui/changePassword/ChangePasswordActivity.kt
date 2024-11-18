@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,7 +32,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -77,7 +81,7 @@ import com.example.parkfinder.util.SessionManager
 
 class ChangePasswordActivity : ComponentActivity() {
 
-    private var password by mutableStateOf("")
+    //private var password by mutableStateOf("")
 
 
     val viewModel by viewModels<UpdateProfileViewModel>()
@@ -92,7 +96,8 @@ class ChangePasswordActivity : ComponentActivity() {
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
                 UpdateUserInfo(
-                    userId
+                    userId,
+                    goBack = {navigateToHome()}
                 )
             }
         }
@@ -164,10 +169,42 @@ class ChangePasswordActivity : ComponentActivity() {
     @Composable
     private fun UpdateUserInfo(
         Id: Long,
+        goBack: () -> Unit
     ) {
         var passwordVisible by rememberSaveable { mutableStateOf(false) }
         var headerText by rememberSaveable { mutableStateOf("Ukucaj trenutnu lozinku: ") } // State for the header text
-        var pocetno = 0;
+        var pocetno by rememberSaveable { mutableStateOf(0) }
+        val passwordData by viewModel.verifyResult.observeAsState()
+        var password by rememberSaveable { mutableStateOf("") } // Define as state
+        var password2 by rememberSaveable { mutableStateOf("") } // Define as state
+
+        passwordData?.let { response ->
+            when (response) {
+                is BaseResponse.Content -> {
+                    val passwordCorrect = response.data?.firstOrNull()
+                    passwordCorrect?.let {
+                        if(it.correctPassword){
+                            headerText = "Ukucaj novu lozinku: "
+                            password=""
+                            pocetno=1;
+                        }
+                        else{
+                            if(pocetno==0)
+                                Toast.makeText(this@ChangePasswordActivity, "Nepravilna lozinka.", Toast.LENGTH_SHORT).show()
+                        }
+
+                    }
+
+                }
+                is BaseResponse.Error -> {
+                }
+                is BaseResponse.Loading -> {
+                    CircularProgressIndicator()
+                }
+            }
+        }
+
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -189,8 +226,14 @@ class ChangePasswordActivity : ComponentActivity() {
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
+                value = if (pocetno == 0) password else password2,
+                onValueChange = {
+                    if ( pocetno == 0)
+                        password = it
+                    else{
+                        password2=it
+                    }
+                                },
                 trailingIcon = {
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
@@ -208,15 +251,21 @@ class ChangePasswordActivity : ComponentActivity() {
 
             Spacer(modifier = Modifier.height(74.dp))
 
-            Button(
+             Button(
                 onClick = {
-                    if (password.contains(" ")) {
-                        Toast.makeText(this@ChangePasswordActivity, "Nije validna lozinka.", Toast.LENGTH_SHORT).show()
-                    } else if (password.trim().isNotEmpty()) {
-                        //viewModel.UpdateUserPassword(Id, "", "", password, "")
-                        headerText = "Ukucaj novu lozinku: "
-                        password = ""
+                    if(pocetno==0){
+                        viewModel.verifyPassword(Id,password)
                     }
+                    else{
+                        Log.d("REZULTAT22",viewModel.verifyResult.toString())
+                        if (password2.contains(" ") && password2.trim().isEmpty()) {
+                            Toast.makeText(this@ChangePasswordActivity, "Nije validna lozinka.", Toast.LENGTH_SHORT).show()
+                        } else{
+                            viewModel.UpdateUserPassword(Id, "", "", password2, "")
+                            goBack();
+                        }
+                    }
+
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Accent100),
                 shape = RoundedCornerShape(8.dp),
@@ -242,7 +291,8 @@ class ChangePasswordActivity : ComponentActivity() {
         ParkFinderTheme {
             Header(navigateBack = { navigateToHome() })
             UpdateUserInfo(
-                1
+                1,
+                goBack = {}
             )
 
         }
