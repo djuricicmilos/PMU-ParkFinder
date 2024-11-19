@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -17,14 +16,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,29 +40,27 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
+import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
+import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
+import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -86,6 +81,8 @@ import com.example.parkfinder.util.Availability
 
 class ParkingDetailsActivity : ComponentActivity(){
     private val viewModel by viewModels<ParkingSearchViewModel>()
+    private var parkingDetails by mutableStateOf<ParkingFullResponse?>(null)
+    private var selectedParkingPlace by mutableStateOf<ParkingPlaceResponse?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,18 +108,10 @@ class ParkingDetailsActivity : ComponentActivity(){
 
         setContent{
             ParkFinderTheme {
-                var parkingDetails = ParkingResponse(
-                    id = 1,
-                    name = "Javna garaža",
-                    adress = "Kneza Miloša 3, Kragujevac",
-                    imageUrl = "",
-                    latitude = 2.2,
-                    longitude = 2.2,
-                    closingTime = 1234,
-                    openingTime = 1223,
-                    numberOfFloors = 3
-                )
-                ParkingDetailsView(parkingDetails)
+                parkingDetails?.let { ParkingDetailsView(
+                    parkingDetails = it,
+                    onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
+                    parkingPlaceSelected = selectedParkingPlace) }
             }
         }
     }
@@ -152,14 +141,33 @@ class ParkingDetailsActivity : ComponentActivity(){
 }
 
 @Composable
-fun ParkingDetailsView(parkingDetails: ParkingResponse) {
+fun ParkingDetailsView(
+    parkingDetails: ParkingFullResponse,
+    onSelect: (ParkingPlaceResponse) -> Unit,
+    parkingPlaceSelected: ParkingPlaceResponse?
+) {
+
+    val floorPosition = remember {
+        mutableStateOf(0)
+    }
+
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
     ) {
         Header(navigateBack = {})
-        Details(parkingDetails)
-        ParkingSpaces()
+
+        Details(
+            parkingDetails = parkingDetails,
+            onFloorChange = { selectedFloor -> floorPosition.value = selectedFloor },
+            currentFloor = floorPosition.value,
+            numOfFloors = parkingDetails.numberOfFloors.toInt() )
+
+        ParkingSpaces(
+            parkingPlaces = parkingDetails.parkingPlaces,
+            currentFloor = floorPosition.value,
+            onSelect = onSelect,
+            parkingPlaceSelected = parkingPlaceSelected)
     }
 }
 
@@ -204,12 +212,17 @@ private fun Header(navigateBack: () -> Unit) {
 }
 
 @Composable
-fun Details(parkingDetails: ParkingResponse) {
+fun Details(
+    parkingDetails: ParkingFullResponse,
+    onFloorChange: (Int) -> Unit,
+    currentFloor: Int,
+    numOfFloors: Int) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                horizontal = 15.dp)
+                horizontal = 15.dp
+            )
     ) {
         Text(
             parkingDetails.name,
@@ -253,7 +266,7 @@ fun Details(parkingDetails: ParkingResponse) {
             )
 
             Text(
-                parkingDetails.adress,
+                parkingDetails.address,
                 style = TextStyle(
                     fontSize = 16.sp
                 )
@@ -305,7 +318,11 @@ fun Details(parkingDetails: ParkingResponse) {
         Spacer(
             modifier = Modifier.height(20.dp)
         )
-        FloorDropDown()
+
+        FloorDropDown(
+            onFloorChange = onFloorChange,
+            currentFloor = currentFloor,
+            numOfFloors = numOfFloors)
 
         Spacer(
             modifier = Modifier.height(20.dp)
@@ -314,17 +331,16 @@ fun Details(parkingDetails: ParkingResponse) {
 }
 
 @Composable
-fun FloorDropDown() {
+fun FloorDropDown(
+    onFloorChange: (Int) -> Unit,
+    currentFloor: Int,
+    numOfFloors: Int) {
 
     val isDropDownExpanded = remember {
         mutableStateOf(false)
     }
 
-    val itemPosition = remember {
-        mutableStateOf(0)
-    }
-
-    val floors = listOf(0, 1, 2, 3, 4, 5)
+    val floors = List(numOfFloors + 1) { it }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -332,25 +348,24 @@ fun FloorDropDown() {
         verticalArrangement = Arrangement.Center
     ) {
 
-        Box(
-            modifier = Modifier
-                .background(
-                    color = Gray30,
-                    shape = RoundedCornerShape(8.dp)
-                )
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 5.dp
-                )
-        ) {
+        Box {
             Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable {
-                    isDropDownExpanded.value = true
-                }
+                modifier = Modifier
+                    .clickable {
+                        isDropDownExpanded.value = true
+                    }
+                    .background(
+                        color = Gray30,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .padding(
+                        horizontal = 10.dp,
+                        vertical = 5.dp
+                    )
             ) {
-                Text(text = "Nivo " + floors[itemPosition.value])
+                Text(text = "Nivo " + currentFloor) //floors[itemPosition.value]
                 Icon(
                     Icons.Default.ArrowDropDown,
                     contentDescription = "")
@@ -367,7 +382,7 @@ fun FloorDropDown() {
                     },
                         onClick = {
                             isDropDownExpanded.value = false
-                            itemPosition.value = index
+                            onFloorChange(index)
                         })
                 }
             }
@@ -376,7 +391,14 @@ fun FloorDropDown() {
 }
 
 @Composable
-fun ParkingSpaces() {
+fun ParkingSpaces(
+    parkingPlaces: List<ParkingPlaceResponse>,
+    currentFloor: Int,
+    onSelect: (ParkingPlaceResponse) -> Unit,
+    parkingPlaceSelected: ParkingPlaceResponse?) {
+
+    val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
+
     Column(
         modifier = Modifier
     ){
@@ -404,35 +426,46 @@ fun ParkingSpaces() {
                         top = 20.dp
                     )
             ){
-                ParkingSpace(
-                    name = "A1",
-                    availability = Availability.FREE,
-                    numOfStars = 5
-                )
-
-                ParkingSpace(
-                    name = "A2",
-                    availability = Availability.FREE,
-                    numOfStars = 3
-                )
-
-                ParkingSpace(
-                    name = "A3",
-                    availability = Availability.RESERVED,
-                    numOfStars = 5
-                )
-
-                ParkingSpace(
-                    name = "A4",
-                    availability = Availability.TAKEN,
-                    numOfStars = 2
-                )
-
-                ParkingSpace(
-                    name = "A5",
-                    availability = Availability.FREE,
-                    numOfStars = 5
-                )
+                sortedParkingPlaces
+                    .drop(currentFloor * 10)
+                    .take(5)
+                    .forEach { parkingPlace ->
+                    ParkingSpace(
+                        name = parkingPlace.name,
+                        status = parkingPlace.status,
+                        numOfStars = parkingPlace.rate,
+                        onSelect = { onSelect(parkingPlace) }
+                    )
+                }
+//                ParkingSpace(
+//                    name = "A1",
+//                    availability = Availability.FREE,
+//                    numOfStars = 5
+//                )
+//
+//                ParkingSpace(
+//                    name = "A2",
+//                    availability = Availability.FREE,
+//                    numOfStars = 3
+//                )
+//
+//                ParkingSpace(
+//                    name = "A3",
+//                    availability = Availability.RESERVED,
+//                    numOfStars = 5
+//                )
+//
+//                ParkingSpace(
+//                    name = "A4",
+//                    availability = Availability.TAKEN,
+//                    numOfStars = 2
+//                )
+//
+//                ParkingSpace(
+//                    name = "A5",
+//                    availability = Availability.FREE,
+//                    numOfStars = 5
+//                )
 
             }
 
@@ -466,36 +499,46 @@ fun ParkingSpaces() {
                         top = 20.dp
                     )
             ) {
-
-                ParkingSpace(
-                    name = "A1",
-                    availability = Availability.TAKEN,
-                    numOfStars = 4
-                )
-
-                ParkingSpace(
-                    name = "A2",
-                    availability = Availability.REPAIR,
-                    numOfStars = 2
-                )
-
-                ParkingSpace(
-                    name = "A3",
-                    availability = Availability.RESERVED,
-                    numOfStars = 5
-                )
-
-                ParkingSpace(
-                    name = "A4",
-                    availability = Availability.FREE,
-                    numOfStars = 4
-                )
-
-                ParkingSpace(
-                    name = "A5",
-                    availability = Availability.FREE,
-                    numOfStars = 5
-                )
+                sortedParkingPlaces
+                    .drop(currentFloor * 10 + 5)
+                    .take(5)
+                    .forEach { parkingPlace ->
+                        ParkingSpace(
+                            name = parkingPlace.name,
+                            status = parkingPlace.status,
+                            numOfStars = parkingPlace.rate,
+                            onSelect = { onSelect(parkingPlace) }
+                        )
+                    }
+//                ParkingSpace(
+//                    name = "A1",
+//                    availability = Availability.TAKEN,
+//                    numOfStars = 4
+//                )
+//
+//                ParkingSpace(
+//                    name = "A2",
+//                    availability = Availability.REPAIR,
+//                    numOfStars = 2
+//                )
+//
+//                ParkingSpace(
+//                    name = "A3",
+//                    availability = Availability.RESERVED,
+//                    numOfStars = 5
+//                )
+//
+//                ParkingSpace(
+//                    name = "A4",
+//                    availability = Availability.FREE,
+//                    numOfStars = 4
+//                )
+//
+//                ParkingSpace(
+//                    name = "A5",
+//                    availability = Availability.FREE,
+//                    numOfStars = 5
+//                )
             }
         }
 
@@ -523,7 +566,7 @@ fun ParkingSpaces() {
         ) {
             Button(
                 onClick = { },
-                enabled = true,
+                enabled = parkingPlaceSelected != null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -535,7 +578,10 @@ fun ParkingSpaces() {
                     disabledContainerColor = Gray100
                 )
             ) {
-                Text("REZERVACIJA",
+                Text(
+                    text = if (parkingPlaceSelected != null)
+                            "REZERVŠI " + parkingPlaceSelected.name
+                        else "ODABERI PARKING",
                     style = TextStyle(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
@@ -551,20 +597,24 @@ fun ParkingSpaces() {
 }
 
 @Composable
-fun ParkingSpace(name: String, availability: Availability, numOfStars: Number) {
+fun ParkingSpace(
+    name: String,
+    status: ParkingPlaceStatusResponse,
+    numOfStars: Number,
+    onSelect: () -> Unit) {
 
     var borderColor = Free100
     var backgroundColor = Free50
 
-    if(availability == Availability.TAKEN) {
+    if(status.id.toInt() == Availability.TAKEN.ordinal) {
         borderColor = Taken100
         backgroundColor = Taken50
     }
-    else if(availability == Availability.REPAIR) {
+    else if(status.id.toInt() == Availability.REPAIR.ordinal) {
         borderColor = Repair100
         backgroundColor = Repair50
     }
-    else if(availability == Availability.RESERVED) {
+    else if(status.id.toInt() == Availability.RESERVED.ordinal) {
         borderColor = Reserved100
         backgroundColor = Reserved50
     }
@@ -572,7 +622,7 @@ fun ParkingSpace(name: String, availability: Availability, numOfStars: Number) {
     var rating = numOfStars.toFloat();
 
     Button(
-        onClick = {},
+        onClick = onSelect,
         modifier = Modifier
             .width(140.dp)
             .height(90.dp)
@@ -646,37 +696,3 @@ fun StarRatingBar(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun ParkingDetailsPreview() {
-    ParkFinderTheme {
-        var parkingDetails = ParkingResponse(
-            id = 1,
-            name = "Javna garaža",
-            adress = "Kneza Miloša 3, Kragujevac",
-            imageUrl = "",
-            latitude = 2.2,
-            longitude = 2.2,
-            closingTime = 1234,
-            openingTime = 1223,
-            numberOfFloors = 3
-        )
-        ParkingDetailsView(parkingDetails)
-    }
-}
-
-@Preview(showBackground = false)
-@Composable
-fun FloorDropDownPreview() {
-    ParkFinderTheme {
-        FloorDropDown()
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ParkingSpacePreview() {
-    ParkFinderTheme {
-        ParkingSpace(name = "A1", availability = Availability.FREE, numOfStars = 5)
-    }
-}
