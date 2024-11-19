@@ -13,5 +13,6 @@
         public string VerificationCode { get; set; }
 
         public ICollection<Car> Cars { get; set; }
+        public ICollection<Reservation> Reservations { get; set; }
     }
 }

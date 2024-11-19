@@ -14,6 +14,7 @@ namespace ParkFinder.Data
         public DbSet<Parking> Parking { get; set; }
         public DbSet<ParkingPlace> ParkingPlace { get; set; }
         public DbSet<ParkingPlaceStatus> ParkingPlaceStatus { get; set; }
+        public DbSet<Reservation> Reservation { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -22,6 +23,26 @@ namespace ParkFinder.Data
                 .WithMany(u => u.Cars)
                 .HasForeignKey(c => c.UserId);
 
+            modelBuilder.Entity<ParkingPlace>()
+                .HasOne(p => p.Status)
+                .WithMany()
+                .HasForeignKey(p => p.StatusId);
+
+            modelBuilder.Entity<ParkingPlace>()
+                .HasOne(p => p.Parking)
+                .WithMany(u => u.ParkingPlaces)
+                .HasForeignKey(p => p.ParkingId);
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.User)
+                .WithMany(u => u.Reservations)
+                .HasForeignKey(r => r.UserId);
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.ParkingPlace)
+                .WithMany(p => p.Reservations)
+                .HasForeignKey(r => r.ParkingPlaceId);
+
             CreatePasswordHash("password", out byte[] passwordHash, out byte[] passwordSalt);
 
             modelBuilder.Entity<User>().HasData(
@@ -29,7 +50,40 @@ namespace ParkFinder.Data
                 new User { Id = 2, Email = "djuricicmilos6@gmail.com",Name = "Milos", LastName="Djuricic", PhoneNumber="+381 66 323931" ,ImageUrl="", PasswordHash = passwordHash, PasswordSalt = passwordSalt, VerificationCode = "0000" },
                 new User { Id = 3, Email = "vuk@gmail.com",Name = "Vuk", LastName="Trajanovic", PhoneNumber="+381 66 323931" ,ImageUrl="", PasswordHash = passwordHash, PasswordSalt = passwordSalt, VerificationCode = "0000" }
 
-                );
+            );
+
+            modelBuilder.Entity<Car>().HasData(
+                new Car { Id = 1, PlateNumber = "KG123HK", Brand = "Fiat", ImageUrl = "https://i.ibb.co/GtR0c3G/14.jpg", UserId = 1 },
+                new Car { Id = 2, PlateNumber = "KG456JK", Brand = "BMW", ImageUrl = "https://i.ibb.co/GtR0c3G/14.jpg",  UserId = 2 },
+                new Car { Id = 3, PlateNumber = "KG345FS", Brand = "Audi", ImageUrl = "https://i.ibb.co/GtR0c3G/14.jpg", UserId = 3 }
+            );
+
+            modelBuilder.Entity<ParkingPlace>().HasData(
+                new ParkingPlace { Id = 1, Name = "A1", FloorNumber = 1, Rate = 2, ParkingId = 1, StatusId = 1 },
+                new ParkingPlace { Id = 2, Name = "A2", FloorNumber = 1, Rate = 3, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 3, Name = "A3", FloorNumber = 1, Rate = 4, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 4, Name = "A4", FloorNumber = 1, Rate = 5, ParkingId = 1, StatusId = 1 },
+                new ParkingPlace { Id = 5, Name = "A5", FloorNumber = 1, Rate = 1, ParkingId = 1, StatusId = 3 },
+                new ParkingPlace { Id = 6, Name = "A6", FloorNumber = 1, Rate = 2, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 7, Name = "A7", FloorNumber = 1, Rate = 3, ParkingId = 1, StatusId = 4 },
+                new ParkingPlace { Id = 8, Name = "A8", FloorNumber = 1, Rate = 4, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 9, Name = "A9", FloorNumber = 1, Rate = 5, ParkingId = 1, StatusId = 3 },
+                new ParkingPlace { Id = 10, Name = "A10", FloorNumber = 1, Rate = 5, ParkingId = 1, StatusId = 4 }
+            );
+
+            modelBuilder.Entity<ParkingPlaceStatus>().HasData(
+                new ParkingPlace { Id = 1, Name = "FREE" },
+                new ParkingPlace { Id = 2, Name = "RESERVED" },
+                new ParkingPlace { Id = 3, Name = "TAKEN" },
+                new ParkingPlace { Id = 4, Name = "REPAIR" }
+            );
+
+            modelBuilder.Entity<Reservation>().HasData(
+                new Reservation { Id = 1, ParkingPlaceId = 2, UserId = 1 },
+                new Reservation { Id = 2, ParkingPlaceId = 3, UserId = 2 },
+                new Reservation { Id = 3, ParkingPlaceId = 8, UserId = 1 },
+                new Reservation { Id = 4, ParkingPlaceId = 6, UserId = 3 }
+            );
 
             //Parking data
 
@@ -71,11 +125,9 @@ namespace ParkFinder.Data
                 {
                     Id = index,
                     Name = name != null ? name : "Parking " + index,
-                    Adress = "Ulica",
+                    Adress = "Kralja Petra I",
                     NumberOfFloors = 1,
-                    OpeningTime = 800,
-                    ClosingTime = 1900,
-                    ImageUrl = "",
+                    ImageUrl = "https://i.ibb.co/m8WjwQn/parking.png",
                     ParkingGeometry = geometry
                 };
 

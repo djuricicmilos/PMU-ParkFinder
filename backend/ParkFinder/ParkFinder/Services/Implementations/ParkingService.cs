@@ -1,8 +1,5 @@
-﻿using ParkFinder.DTOs.Requests.Parking;
-using ParkFinder.DTOs.Responses;
+﻿using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Parking;
-using ParkFinder.DTOs.Responses.ParkingPlace;
-using ParkFinder.Models;
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
 
@@ -18,13 +15,13 @@ namespace ParkFinder.Services.Implementations
             this.parkingPlaceService = parkingPlaceService;
         }
 
-        public async Task<BaseResponse<ParkingFullResponse>> GetDataAboutParking(long id)
+        public async Task<BaseResponse<ParkingFullResponse>> GetDataAboutParking(long parkingId)
         {
-            var parking = await parkingRepository.GetParkingById(id); 
+            var parking = await parkingRepository.GetParkingById(parkingId); 
 
             if(parking != null)
             {
-                var parkingPlaces = await parkingPlaceService.GetDataAboutPlacesOnParking(id);
+                var parkingPlaces = await parkingPlaceService.GetDataAboutPlacesOnParking(parkingId);
 
                 var numberOfFreePlaces = parkingPlaces.Count(place => place.Status.Id == 1);
 

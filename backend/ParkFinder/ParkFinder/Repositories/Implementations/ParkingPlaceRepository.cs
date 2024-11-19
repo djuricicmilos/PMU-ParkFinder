@@ -17,8 +17,9 @@ namespace ParkFinder.Repositories.Implementations
         public async Task<List<ParkingPlace>> GetParkingPlacesById(long parkingId)
         {
             return await dbContext.ParkingPlace
-                          .Where(p => p.ParkingId == parkingId)
-                          .ToListAsync();
+                    .Include(p => p.Status)
+                    .Where(p => p.ParkingId == parkingId)
+                    .ToListAsync();
         }
     }
 }
