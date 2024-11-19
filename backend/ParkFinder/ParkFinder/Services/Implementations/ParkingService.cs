@@ -28,7 +28,7 @@ namespace ParkFinder.Services.Implementations
                 var response = new ParkingFullResponse
                 {
                     Name = parking.Name,
-                    Address = parking.Adress,
+                    Address = parking.Address,
                     ClosingTime = parking.ClosingTime,
                     ImageUrl = parking.ImageUrl,
                     NumberOfFloors = parking.NumberOfFloors,
@@ -67,7 +67,7 @@ namespace ParkFinder.Services.Implementations
                 {
                     Id = parking.Id,
                     Name = parking.Name,
-                    Adress = parking.Adress,
+                    Address = parking.Address,
                     ClosingTime = parking.ClosingTime,
                     ImageUrl = parking.ImageUrl,
                     NumberOfFloors = parking.NumberOfFloors,

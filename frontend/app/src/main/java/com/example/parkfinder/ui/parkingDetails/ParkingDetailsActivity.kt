@@ -64,6 +64,7 @@ import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlace
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
+import com.example.parkfinder.ui.theme.Error100
 import com.example.parkfinder.ui.theme.Free100
 import com.example.parkfinder.ui.theme.Free50
 import com.example.parkfinder.ui.theme.Gray100
@@ -80,20 +81,23 @@ import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.Availability
 
 class ParkingDetailsActivity : ComponentActivity(){
-    private val viewModel by viewModels<ParkingSearchViewModel>()
+    private val viewModel by viewModels<ParkingDetailsViewModel>()
     private var parkingDetails by mutableStateOf<ParkingFullResponse?>(null)
     private var selectedParkingPlace by mutableStateOf<ParkingPlaceResponse?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel.getParkingResult.observe(this) {
+        this.viewModel.getFullDataAboutParking(intent.getStringExtra("parkingId")?.toLong() ?: "1".toLong())
+
+        viewModel.getFullDataAboutParkingResult.observe(this) {
             when (it) {
                 is BaseResponse.Loading -> {
                     showLoading()
                 }
 
                 is BaseResponse.Content -> {
+                    parkingDetails = it.data?.get(0)
                     stopLoading()
                 }
 
@@ -114,12 +118,6 @@ class ParkingDetailsActivity : ComponentActivity(){
                     parkingPlaceSelected = selectedParkingPlace) }
             }
         }
-    }
-
-    fun getParking()
-    {
-        viewModel.getParking()
-
     }
 
     fun showLoading() {
@@ -307,10 +305,10 @@ fun Details(
             )
 
             Text(
-                "5 slobodnih mesta",
+                "Broj slobodnih mesta: " + parkingDetails.numberOfFreePlaces.toString(),
                 style = TextStyle(
                     fontSize = 16.sp,
-                    color = Success100
+                    color = if(parkingDetails.numberOfFreePlaces == 0) Error100 else Success100
                 )
             )
         }

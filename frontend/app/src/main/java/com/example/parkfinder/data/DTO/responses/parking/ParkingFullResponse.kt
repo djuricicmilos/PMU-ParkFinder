@@ -1,12 +1,13 @@
 package com.example.parkfinder.data.DTO.responses.parking
 
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
+import java.util.Date
 
 data class ParkingFullResponse(
     val numberOfFloors: Number,
     val address: String,
-    val openingTime: Number,
-    val closingTime: Number,
+    val openingTime: Date,
+    val closingTime: Date,
     val name: String,
     val imageUrl: String,
     val latitude: Double,

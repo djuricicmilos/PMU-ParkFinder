@@ -125,7 +125,7 @@ namespace ParkFinder.Data
                 {
                     Id = index,
                     Name = name != null ? name : "Parking " + index,
-                    Adress = "Kralja Petra I",
+                    Address = "Kralja Petra I",
                     NumberOfFloors = 0,
                     ImageUrl = "https://i.ibb.co/m8WjwQn/parking.png",
                     ParkingGeometry = geometry

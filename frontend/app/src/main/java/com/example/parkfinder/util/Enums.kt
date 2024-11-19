@@ -10,9 +10,9 @@ import com.example.parkfinder.ui.theme.Reserved50
 import com.example.parkfinder.ui.theme.Taken100
 import com.example.parkfinder.ui.theme.Taken50
 
-enum class Availability {
-    FREE,
-    RESERVED,
-    TAKEN,
-    REPAIR
+enum class Availability(val value: Int) {
+    FREE(1),
+    RESERVED(2),
+    TAKEN(3),
+    REPAIR(4)
 }
