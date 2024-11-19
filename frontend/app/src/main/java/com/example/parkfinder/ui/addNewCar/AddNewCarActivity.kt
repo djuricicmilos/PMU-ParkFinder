@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.CarResponse
+import com.example.parkfinder.ui.carList.CarListActivity
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -108,6 +109,10 @@ class AddNewCarActivity : ComponentActivity(){
                 creds.brand,
                 creds.imageUrl
             )
+            val intent = Intent(this, CarListActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+            intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+            startActivity(intent)
         }
     }
 

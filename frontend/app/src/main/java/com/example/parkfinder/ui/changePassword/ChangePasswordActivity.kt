@@ -177,7 +177,7 @@ class ChangePasswordActivity : ComponentActivity() {
         val passwordData by viewModel.verifyResult.observeAsState()
         var password by rememberSaveable { mutableStateOf("") } // Define as state
         var password2 by rememberSaveable { mutableStateOf("") } // Define as state
-
+        var kliknuto by rememberSaveable { mutableStateOf(0) }
         passwordData?.let { response ->
             when (response) {
                 is BaseResponse.Content -> {
@@ -189,8 +189,11 @@ class ChangePasswordActivity : ComponentActivity() {
                             pocetno=1;
                         }
                         else{
-                            if(pocetno==0)
+                            if(pocetno==0 && kliknuto==1)
+                            {
                                 Toast.makeText(this@ChangePasswordActivity, "Nepravilna lozinka.", Toast.LENGTH_SHORT).show()
+                                kliknuto = 0;
+                            }
                         }
 
                     }
@@ -255,6 +258,7 @@ class ChangePasswordActivity : ComponentActivity() {
                 onClick = {
                     if(pocetno==0){
                         viewModel.verifyPassword(Id,password)
+                        kliknuto=1
                     }
                     else{
                         Log.d("REZULTAT22",viewModel.verifyResult.toString())

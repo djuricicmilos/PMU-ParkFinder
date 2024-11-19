@@ -252,10 +252,10 @@ class CarListActivity : ComponentActivity() {
                         TextButton(onClick = {
                             selectedVehicle?.let { vehicle ->
                                 Log.d("TAAAAG", vehicle.toString())
-                                vehiclesList.value = vehiclesList.value.toMutableList().apply {
-                                    remove(vehicle) // Remove the selected vehicle from the list
-                                }
+                                vehiclesList.value = vehiclesList.value.filter { it.id != vehicle.id }.toMutableList()
+
                                 viewModel.deleteCar(vehicle.id)
+                                reloadActivity()
                             }
                             showDialog = false
                         }) {
@@ -308,7 +308,11 @@ class CarListActivity : ComponentActivity() {
             }
         }
     }
-
+    private fun reloadActivity() {
+        val intent = intent // Get the current intent
+        finish()            // Finish the current activity
+        startActivity(intent) // Restart the activity
+    }
 
 
 }
