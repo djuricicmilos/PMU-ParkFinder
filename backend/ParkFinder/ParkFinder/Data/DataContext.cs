@@ -59,16 +59,16 @@ namespace ParkFinder.Data
             );
 
             modelBuilder.Entity<ParkingPlace>().HasData(
-                new ParkingPlace { Id = 1, Name = "A1", FloorNumber = 1, Rate = 2, ParkingId = 1, StatusId = 1 },
-                new ParkingPlace { Id = 2, Name = "A2", FloorNumber = 1, Rate = 3, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 3, Name = "A3", FloorNumber = 1, Rate = 4, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 4, Name = "A4", FloorNumber = 1, Rate = 5, ParkingId = 1, StatusId = 1 },
-                new ParkingPlace { Id = 5, Name = "A5", FloorNumber = 1, Rate = 1, ParkingId = 1, StatusId = 3 },
-                new ParkingPlace { Id = 6, Name = "A6", FloorNumber = 1, Rate = 2, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 7, Name = "A7", FloorNumber = 1, Rate = 3, ParkingId = 1, StatusId = 4 },
-                new ParkingPlace { Id = 8, Name = "A8", FloorNumber = 1, Rate = 4, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 9, Name = "A9", FloorNumber = 1, Rate = 5, ParkingId = 1, StatusId = 3 },
-                new ParkingPlace { Id = 10, Name = "A10", FloorNumber = 1, Rate = 5, ParkingId = 1, StatusId = 4 }
+                new ParkingPlace { Id = 1, Name = "A1", FloorNumber = 0, Rate = 2, ParkingId = 1, StatusId = 1 },
+                new ParkingPlace { Id = 2, Name = "A2", FloorNumber = 0, Rate = 3, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 3, Name = "A3", FloorNumber = 0, Rate = 4, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 4, Name = "A4", FloorNumber = 0, Rate = 5, ParkingId = 1, StatusId = 1 },
+                new ParkingPlace { Id = 5, Name = "A5", FloorNumber = 0, Rate = 1, ParkingId = 1, StatusId = 3 },
+                new ParkingPlace { Id = 6, Name = "A6", FloorNumber = 0, Rate = 2, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 7, Name = "A7", FloorNumber = 0, Rate = 3, ParkingId = 1, StatusId = 4 },
+                new ParkingPlace { Id = 8, Name = "A8", FloorNumber = 0, Rate = 4, ParkingId = 1, StatusId = 2 },
+                new ParkingPlace { Id = 9, Name = "A9", FloorNumber = 0, Rate = 5, ParkingId = 1, StatusId = 3 },
+                new ParkingPlace { Id = 10, Name = "A10", FloorNumber = 0, Rate = 5, ParkingId = 1, StatusId = 4 }
             );
 
             modelBuilder.Entity<ParkingPlaceStatus>().HasData(
@@ -126,7 +126,7 @@ namespace ParkFinder.Data
                     Id = index,
                     Name = name != null ? name : "Parking " + index,
                     Adress = "Kralja Petra I",
-                    NumberOfFloors = 1,
+                    NumberOfFloors = 0,
                     ImageUrl = "https://i.ibb.co/m8WjwQn/parking.png",
                     ParkingGeometry = geometry
                 };
