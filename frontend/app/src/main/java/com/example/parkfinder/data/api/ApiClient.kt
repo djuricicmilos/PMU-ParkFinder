@@ -12,6 +12,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 object ApiClient {
     private var token: String = ""
     private var mRetrofit: Retrofit? = null
+    private var mMapsRetrofit: Retrofit? = null
     private var mHttpLoggingInterceptor = HttpLoggingInterceptor()
         .setLevel(HttpLoggingInterceptor.Level.BODY)
 
@@ -25,6 +26,7 @@ object ApiClient {
             .build()
 
         mRetrofit = null
+        mMapsRetrofit = null
     }
 
     private var mOkHttpClient = OkHttpClient
@@ -43,6 +45,18 @@ object ApiClient {
                     .build()
             }
             return mRetrofit
+        }
+
+    val mapsClient: Retrofit?
+        get() {
+            if (mMapsRetrofit == null) {
+                mMapsRetrofit = Retrofit.Builder()
+                    .baseUrl(Constants.MAPS_URL)
+                    .client(mOkHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+            }
+            return mMapsRetrofit
         }
 }
 
