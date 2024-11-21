@@ -7,5 +7,7 @@ namespace ParkFinder.Repositories.Interfaces
     {
         Task<Parking> GetParking();
         Task<List<Parking>> GetNearestParkings(double latitude, double longitude, double maxDistance = 5000);
+        Task<ParkingPlace> GetParkingPlaceById(long id);
+        Task<Parking> GetParkingById(long id);
     }
 }

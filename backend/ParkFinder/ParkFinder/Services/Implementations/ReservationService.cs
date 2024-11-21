@@ -11,11 +11,12 @@ namespace ParkFinder.Services.Implementations
     public class ReservationService: IReservationService
     {
         private readonly IReservationRepository reservationRepository;
+        private readonly IParkingRepository parkingRepository;
 
-
-        public ReservationService(IReservationRepository reservationRepository)
+        public ReservationService(IReservationRepository reservationRepository, IParkingRepository parkingRepository)
         {
             this.reservationRepository = reservationRepository;
+            this.parkingRepository = parkingRepository;
         }
 
         public async Task<BaseResponse<GetReservationsByUserIdResponse>> GetReservations(GetReservationsByUserIdRequest request)
@@ -23,23 +24,34 @@ namespace ParkFinder.Services.Implementations
             var response = new BaseResponse<GetReservationsByUserIdResponse>();
             try
             {
-                // Fetch cars from the repository
                 var reservations = await reservationRepository.GetReservationsByUserId(request.Id);
 
-                var resResponses = reservations.Select(reservations => new GetReservationsByUserIdResponse
-                {
-                    ReservationId = reservations.Id,
-                    ParkingId=reservations.ParkingPlaceId,
-                    NumberOfFloors = 1,
-                    Adress = "reservations.",
-                    OpeningTime = 1,
-                    ClosingTime = 1,
-                    Name = "reservations.",
-                    ImageUrl = "reservations.",
-                    Latitude = 8,
-                    Longitude = 0,
-                }).ToList();
+                // Initialize the list to hold the responses
+                var resResponses = new List<GetReservationsByUserIdResponse>();
 
+                foreach (var reservation in reservations)
+                {
+                    // Fetch parking details for each reservation's ParkingPlaceId
+                    var parkingPlace = await parkingRepository.GetParkingPlaceById(reservation.ParkingPlaceId);
+                    var parking = await parkingRepository.GetParkingById(parkingPlace.ParkingId);
+
+                    // Add the response to the list
+                    resResponses.Add(new GetReservationsByUserIdResponse
+                    {
+                        ReservationId = reservation.Id,
+
+                        ParkingPlaceId = parkingPlace.Id,
+                        ParkingPlaceName = parkingPlace.Name,
+                        FloorNumber = parkingPlace.FloorNumber,
+                        Rate = parkingPlace.Rate,
+                        UserCarId = parkingPlace.UserCarId,
+
+                        ParkingId = parking.Id,
+                        ParkingAdress = parking.Adress,
+                        ParkingName = parking.Name,
+                        ImageUrl = parking.ImageUrl,
+                    });
+                }
                 response.IsSuccess = true;
                 response.Message = "Vracene su rezervacije.";
                 response.Data = resResponses;

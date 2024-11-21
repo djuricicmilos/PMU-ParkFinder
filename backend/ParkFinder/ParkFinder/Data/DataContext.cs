@@ -13,6 +13,8 @@ namespace ParkFinder.Data
         public DbSet<Car> Car { get; set; }
         public DbSet<Parking> Parking { get; set; }
         public DbSet<Reservation> Reservation { get; set; }
+        public DbSet<ParkingPlace> ParkingPlace { get; set; }
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Car>()

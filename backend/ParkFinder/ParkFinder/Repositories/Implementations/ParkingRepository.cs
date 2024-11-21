@@ -38,5 +38,13 @@ namespace ParkFinder.Repositories.Implementations
 
             return parkings;
         }
+        public async Task<ParkingPlace> GetParkingPlaceById(long id)
+        {
+            return await dbContext.ParkingPlace.FirstOrDefaultAsync(x => x.Id == id);
+        }
+        public async Task<Parking> GetParkingById(long id)
+        {
+            return await dbContext.Parking.FirstOrDefaultAsync(x => x.Id == id);
+        }
     }
 }
