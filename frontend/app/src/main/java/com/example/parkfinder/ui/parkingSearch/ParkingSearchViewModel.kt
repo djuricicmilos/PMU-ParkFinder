@@ -27,7 +27,6 @@ class ParkingSearchViewModel(application: Application) : AndroidViewModel(applic
     val parkingRepository = ParkingRepository()
     val googleMapsRepository = GoogleMapsRepository()
 
-    val getParkingResult: MutableLiveData<BaseResponse<ParkingResponse>> = MutableLiveData()
     val geocodingResult: MutableLiveData<BaseResponse<GeocodingResult>> = MutableLiveData()
     val getNearestParkingsResult: MutableLiveData<BaseResponse<ParkingResponse>> = MutableLiveData()
 
@@ -51,43 +50,13 @@ class ParkingSearchViewModel(application: Application) : AndroidViewModel(applic
                         data = response.body()!!.results
                     )
 
-                    Log.d("response.body()?.isSuccess", getParkingResult.value.toString())
+                    Log.d("response.body()?.isSuccess", geocodingResult.value.toString())
                 } else {
-                    getParkingResult.value = BaseResponse.Error("Lokacija nije nadjena")
+                    geocodingResult.value = BaseResponse.Error("Lokacija nije nadjena")
                 }
 
             } catch (ex: Exception) {
-                getParkingResult.value = BaseResponse.Error(ex.message)
-            }
-        }
-    }
-
-    fun getParking() {
-
-        getParkingResult.value = BaseResponse.Loading()
-        viewModelScope.launch {
-            try {
-
-                val parkingRequest = ParkingRequest(
-                    id = 1
-                )
-
-                val response = parkingRepository.getParking(parkingRequest = parkingRequest)
-                Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
-                if (response?.body()!!.isSuccess) {
-                    getParkingResult.value = BaseResponse.Content<ParkingResponse> (
-                        isSuccess = response.body()!!.isSuccess,
-                        message = response.body()!!.message,
-                        data = response.body()!!.data
-                    )
-
-                    Log.d("response.body()?.isSuccess", getParkingResult.value.toString())
-                } else {
-                    getParkingResult.value = BaseResponse.Error(response.body()?.message)
-                }
-
-            } catch (ex: Exception) {
-                getParkingResult.value = BaseResponse.Error(ex.message)
+                geocodingResult.value = BaseResponse.Error(ex.message)
             }
         }
     }
