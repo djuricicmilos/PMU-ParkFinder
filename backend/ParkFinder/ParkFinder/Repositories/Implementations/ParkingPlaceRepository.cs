@@ -26,5 +26,12 @@ namespace ParkFinder.Repositories.Implementations
                     .Where(p => p.ParkingId == parkingId)
                     .ToListAsync();
         }
+
+        public async Task<ParkingPlace> UpdateParkingPlace(ParkingPlace parkingPlace)
+        {
+            dbContext.Update(parkingPlace);
+            await dbContext.SaveChangesAsync();
+            return parkingPlace;
+        }
     }
 }

@@ -2,6 +2,7 @@
 using ParkFinder.DTOs.Responses.ParkingPlace;
 using ParkFinder.DTOs.Responses.Reservation;
 using ParkFinder.DTOs.Responses.User;
+using ParkFinder.Models;
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
 
@@ -62,6 +63,32 @@ namespace ParkFinder.Services.Implementations
                 IsSuccess = true,
                 Message = "Uspešno pronađeno parking mesto.",
                 Data = [parkingPlaceResponse]
+            };
+        }
+
+        public async Task<BaseResponse<ParkingPlaceResponse>> UpdateParkingPlace(long id, ParkingPlaceStatus status)
+        {
+            var parkingPlace = await parkingPlaceRepository.GetParkingPlace(id);
+
+            if (parkingPlace == null)
+            {
+                return new BaseResponse<ParkingPlaceResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Parking mesto ne postoji.",
+                    Data = []
+                };
+            }
+
+            parkingPlace.Status = status;
+
+            await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
+
+            return new BaseResponse<ParkingPlaceResponse>
+            {
+                IsSuccess = true,
+                Message = "Uspešno izmenjeno parking mesto.",
+                Data = []
             };
         }
     }

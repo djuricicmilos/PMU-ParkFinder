@@ -7,5 +7,6 @@ namespace ParkFinder.Repositories.Interfaces
     {
         Task<List<ParkingPlace>> GetParkingPlacesById(long parkingId);
         Task<ParkingPlace> GetParkingPlace(long id);
+        Task<ParkingPlace> UpdateParkingPlace(ParkingPlace parkingPlace);
     }
 }
