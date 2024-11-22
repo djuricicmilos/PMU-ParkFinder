@@ -27,5 +27,15 @@ namespace ParkFinder.Controllers
         {
             return await reservationService.AddReservation(request);
         }
+
+
+        [Authorize]
+        [HttpGet("GetReservationsByUserId")]
+        public async Task<BaseResponse<GetReservationsByUserIdResponse>> GetReservationsByUserId([FromQuery] GetReservationsByUserIdRequest request)
+        {
+           return await reservationService.GetReservations(request);
+        }
+
+        
     }
 }

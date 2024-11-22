@@ -8,5 +8,8 @@ namespace ParkFinder.Repositories.Interfaces
     public interface IReservationRepository
     {
         Task<Reservation> AddReservation(Reservation reservation);
+
+        Task<List<Reservation>> GetReservationsByUserId(long Id);
+
     }
 }

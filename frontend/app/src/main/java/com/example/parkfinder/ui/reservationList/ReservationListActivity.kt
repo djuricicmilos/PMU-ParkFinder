@@ -61,8 +61,12 @@ import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.util.SessionManager
 
-data class Reservation(val name: String, val licensePlate: String,val imageUrl:String,val id:Long )
-
+data class Reservation(
+    val reservationId: Long,
+    val parkingAdress: String,
+    val parkingName: String,
+    val imageUrl: String
+)
 class ReservationListActivity: ComponentActivity() {
 
     private val viewModel by viewModels<ReservationListViewModel>()
@@ -78,10 +82,18 @@ class ReservationListActivity: ComponentActivity() {
         viewModel.reservationResult.observe(this) { result ->
             when (result) {
                 is BaseResponse.Content -> {
-                    // Loop through the list of cars and print id and brand
-                    result.data?.forEach { car ->
+                    Log.d("TAGDA",result.data.toString())
+                    result.data?.forEach { reservation ->
+                        Log.d("222",reservation.parkingName)
                         reservationList.value = reservationList.value.toMutableList().apply {
-                            add(Reservation(car.brand, car.plateNumber, car.imageUrl, car.id))
+                            add(
+                                Reservation(
+                                    reservationId = reservation.reservationId,
+                                    parkingAdress = reservation.parkingAdress,
+                                    parkingName = reservation.parkingName,
+                                    imageUrl = reservation.imageUrl
+                                )
+                            )
                         }
                         Log.d("PRVO", "2222")
                     }
@@ -183,8 +195,8 @@ class ReservationListActivity: ComponentActivity() {
 
         var searchQuery by remember { mutableStateOf("") }
         val filteredVehicles = vehicles.filter {
-            it.name.contains(searchQuery, ignoreCase = true) ||
-                    it.licensePlate.contains(searchQuery, ignoreCase = true)
+            it.parkingName.contains(searchQuery, ignoreCase = true) ||
+                    it.parkingAdress.contains(searchQuery, ignoreCase = true)
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -228,7 +240,7 @@ class ReservationListActivity: ComponentActivity() {
                     .fillMaxWidth()
             ) {
                 items(filteredVehicles) { vehicle ->
-                    ReservationItem (vehicle = vehicle, onDelete = {
+                    ReservationItem (reservation = vehicle, onDelete = {
                         selectedVehicle = vehicle
                         showDialog = true
                     })
@@ -263,9 +275,9 @@ class ReservationListActivity: ComponentActivity() {
                         TextButton(onClick = {
                             selectedVehicle?.let { vehicle ->
                                 Log.d("TAAAAG", vehicle.toString())
-                                reservationList.value = reservationList.value.filter { it.id != vehicle.id }.toMutableList()
+                                reservationList.value = reservationList.value.filter { it.reservationId != vehicle.reservationId }.toMutableList()
 
-                                viewModel.deleteReservation(vehicle.id)
+                                viewModel.deleteReservation(vehicle.reservationId)
                                 reloadActivity()
                             }
                             showDialog = false
@@ -284,7 +296,7 @@ class ReservationListActivity: ComponentActivity() {
     }
 
     @Composable
-    fun ReservationItem(vehicle: Reservation, onDelete: (Reservation) -> Unit) {
+    fun ReservationItem(reservation: Reservation, onDelete: (Reservation) -> Unit) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -297,7 +309,7 @@ class ReservationListActivity: ComponentActivity() {
                 modifier = Modifier.padding(8.dp)
             ) {
                 Image(
-                    painter = rememberAsyncImagePainter(vehicle.imageUrl),
+                    painter = rememberAsyncImagePainter(reservation.imageUrl),
                     contentDescription = "Profile Image",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
@@ -310,10 +322,10 @@ class ReservationListActivity: ComponentActivity() {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = vehicle.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(text = vehicle.licensePlate, color = Color.Gray)
+                    Text(text = reservation.parkingName, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(text = reservation.parkingAdress, color = Color.Gray)
                 }
-                IconButton(onClick = { onDelete(vehicle) }) {
+                IconButton(onClick = { onDelete(reservation) }) {
                     Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
                 }
             }

@@ -42,9 +42,9 @@ namespace ParkFinder.Repositories.Implementations
         {
             return await dbContext.ParkingPlace.FirstOrDefaultAsync(x => x.Id == id);
         }
-        public async Task<Parking> GetParkingById(long id)
+        public async Task<List<Reservation>> GetReservationsByUserId(long Id)
         {
-            return await dbContext.Parking.FirstOrDefaultAsync(x => x.Id == id);
+            return await dbContext.Reservation.Where(x => x.UserId == Id).ToListAsync();
         }
     }
 }

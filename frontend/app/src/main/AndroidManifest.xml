@@ -138,5 +138,35 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.carList.CarListActivity"
+            android:exported="true"
+            android:label="Car_List_Activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.changePassword.ChangePasswordActivity"
+            android:exported="true"
+            android:label="Change_password_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.reservationList.ReservationListActivity"
+            android:exported="true"
+            android:label="Reservation_list_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
