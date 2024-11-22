@@ -27,6 +27,7 @@ namespace ParkFinder.Services.Implementations
 
             var response = parkingPlaces.Select(place => new ParkingPlaceResponse
             {
+                Id = place.Id,
                 Name = place.Name,
                 FloorNumber = place.FloorNumber,
                 Rate = place.Rate,
@@ -52,6 +53,7 @@ namespace ParkFinder.Services.Implementations
 
             var parkingPlaceResponse = new ParkingPlaceResponse
             {
+                Id = parkingPlace.Id,
                 Name = parkingPlace.Name,
                 FloorNumber = parkingPlace.FloorNumber,
                 Rate = parkingPlace.Rate,

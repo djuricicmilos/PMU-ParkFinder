@@ -71,6 +71,7 @@ import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.util.SessionManager
 
 class BookingActivity : ComponentActivity() {
     val getFullDataAboutParkingResult: MutableLiveData<BaseResponse<ParkingFullResponse>> = MutableLiveData()
@@ -82,36 +83,37 @@ class BookingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-//        viewModel.loginResult.observe(this) {
-//            when (it) {
-//                is BaseResponse.Loading -> {
-//                    showLoading()
-//                }
-//
-//                is BaseResponse.Content -> {
-//                    stopLoading()
-//
-//                    if(it.data != null)
-//                    {
-//
-//                    }
-//                }
-//
-//                is BaseResponse.Error -> {
-//                    processError(it.message)
-//                }
-//                else -> {
-//                    stopLoading()
-//                }
-//            }
-//        }
+        viewModel.reservationResult.observe(this) {
+            when (it) {
+                is BaseResponse.Loading -> {
+                    showLoading()
+                }
+
+                is BaseResponse.Content -> {
+                    stopLoading()
+
+                    if(it.data != null)
+                    {
+                        showToast("Uspesno napravljena rezervacija!")
+                    }
+                }
+
+                is BaseResponse.Error -> {
+                    processError(it.message)
+                }
+                else -> {
+                    stopLoading()
+                }
+            }
+        }
 
         setContent{
             ParkFinderTheme {
                 BookingView(
                     navigateBack = { navigateBack() },
                     carsList = carsList,
-                    selectedCarItem = selectedCarItem
+                    selectedCarItem = selectedCarItem,
+                    doReservation = { doReservation() }
                 )
             }
         }
@@ -122,6 +124,14 @@ class BookingActivity : ComponentActivity() {
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
+    }
+
+    fun doReservation() {
+        val parkingPlaceId = intent.getStringExtra("parkingPlaceId")?.toLong() ?: "1".toLong()
+        val token = SessionManager.getToken(this)
+        val userId = SessionManager.getUserIdFromToken(token)
+
+        viewModel.doReservation(userId, parkingPlaceId)
     }
 
     fun showLoading() {
@@ -146,14 +156,16 @@ class BookingActivity : ComponentActivity() {
 fun BookingView(
     navigateBack: () -> Unit,
     carsList: List<ParkingResponse>,
-    selectedCarItem: ParkingPlaceResponse?
+    selectedCarItem: ParkingPlaceResponse?,
+    doReservation: () -> Unit
 ) {
     Column {
         Header(navigateBack = navigateBack)
 
         ReservationDetails(
             carsList,
-            selectedCarItem
+            selectedCarItem,
+            doReservation
         )
     }
 }
@@ -196,7 +208,8 @@ fun Header(navigateBack: () -> Unit) {
 @Composable
 fun ReservationDetails(
     carsList: List<ParkingResponse>,
-    carItemSelected: ParkingPlaceResponse?
+    carItemSelected: ParkingPlaceResponse?,
+    doReservation: () -> Unit
 )
 {
     Column(
@@ -336,7 +349,7 @@ fun ReservationDetails(
                 )
         ) {
             Button(
-                onClick = { },
+                onClick = doReservation,
                 enabled = carItemSelected != null,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -483,6 +496,10 @@ fun CarItem(carData: ParkingResponse) //ispraviti na Car
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        BookingView(navigateBack = {}, carsList = emptyList(), selectedCarItem = ParkingPlaceResponse(name= "", floorNumber = 1, rate = 2.0, status = ParkingPlaceStatusResponse(id=1, name="")))
+        BookingView(
+            navigateBack = {},
+            carsList = emptyList(),
+            selectedCarItem = ParkingPlaceResponse(id = 1, name= "", floorNumber = 1, rate = 2.0, status = ParkingPlaceStatusResponse(id=1, name="")),
+            doReservation = {})
     }
 }
