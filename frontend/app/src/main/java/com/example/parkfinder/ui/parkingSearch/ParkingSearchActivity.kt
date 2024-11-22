@@ -75,11 +75,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
-import com.example.parkfinder.MainActivity
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.ui.home.HomeActivity
+import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
@@ -87,6 +87,7 @@ import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.ui.verification.VerificationActivity
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -170,11 +171,19 @@ class ParkingSearchActivity : ComponentActivity(){
                     locate = { callback ->
                         locateUser( callback )
                     },
-                    parkingsList = parkingsList
+                    parkingsList = parkingsList,
+                    navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) }
                 )
 
             }
         }
+    }
+
+    fun navigateToParkingDetails(parkingId: Long)
+    {
+        val intent: Intent = Intent(this, ParkingDetailsActivity::class.java)
+        intent.putExtra("parkingId", parkingId)
+        startActivity(intent)
     }
 
     @Composable
@@ -215,11 +224,6 @@ class ParkingSearchActivity : ComponentActivity(){
                 permissionResultText = "Permission Revoked :("
             }
         )
-    }
-
-    fun getParking()
-    {
-        viewModel.getParking()
     }
 
     fun getNearestParkings(lat: Double, lng: Double)
@@ -354,8 +358,13 @@ class ParkingSearchActivity : ComponentActivity(){
 }
 
 @Composable
-private fun Init(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: @Composable ((Pair<Double, Double>) -> Unit) -> Unit, parkingsList: List<ParkingResponse>)
-{
+private fun Init(
+    navigateBack: () -> Unit,
+    onSearch: (String) -> Unit,
+    locate: @Composable ((Pair<Double, Double>) -> Unit) -> Unit,
+    parkingsList: List<ParkingResponse>,
+    navigateToParkingDetails: (Long) -> Unit
+) {
     var shouldLocate by remember { mutableStateOf(false) }
     var currentLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
 
@@ -369,7 +378,9 @@ private fun Init(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: @
         navigateBack = navigateBack,
         onSearch = onSearch,
         locate = { shouldLocate = true },
-        parkingsList = parkingsList)
+        parkingsList = parkingsList,
+        navigateToParkingDetails = navigateToParkingDetails
+    )
 }
 
 @Composable
@@ -481,7 +492,9 @@ fun NearestParkingsBottomSheet(
     navigateBack: () -> Unit,
     onSearch: (String) -> Unit,
     locate: () -> Unit,
-    parkingsList: List<ParkingResponse>) {
+    parkingsList: List<ParkingResponse>,
+    navigateToParkingDetails: (Long) -> Unit
+) {
     val coroutineScope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
 
@@ -516,7 +529,7 @@ fun NearestParkingsBottomSheet(
                 ) {
                     LazyColumn {
                         items(parkingsList) { parking ->
-                            ParkingCard(parkingData = parking)
+                            ParkingCard(parkingData = parking, navigateToParkingDetails = navigateToParkingDetails)
                         }
                     }
                 }
@@ -536,7 +549,11 @@ fun NearestParkingsBottomSheet(
 }
 
 @Composable
-fun ParkingCard(modifier: Modifier = Modifier, parkingData: ParkingResponse) {
+fun ParkingCard(
+    modifier: Modifier = Modifier,
+    parkingData: ParkingResponse,
+    navigateToParkingDetails: (Long) -> Unit
+) {
     ElevatedCard (
         modifier = modifier
             .padding(vertical = 8.dp)
@@ -586,7 +603,7 @@ fun ParkingCard(modifier: Modifier = Modifier, parkingData: ParkingResponse) {
                 )
 
                 Text(
-                    parkingData.adress,
+                    parkingData.address,
                     style = TextStyle(
                         color = Gray30
                     )
@@ -616,7 +633,7 @@ fun ParkingCard(modifier: Modifier = Modifier, parkingData: ParkingResponse) {
             }
 
             Button(
-                onClick = { },
+                onClick = { navigateToParkingDetails(parkingData.id) },
                 shape = RoundedCornerShape(5.dp),
                 colors = ButtonColors(
                     containerColor = Accent100,
@@ -640,6 +657,6 @@ fun ParkingCard(modifier: Modifier = Modifier, parkingData: ParkingResponse) {
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        Init(navigateBack = { }, onSearch = { }, locate = { }, parkingsList = listOf<ParkingResponse>())
+        Init(navigateBack = { }, onSearch = { }, locate = { }, parkingsList = listOf<ParkingResponse>(), navigateToParkingDetails = {})
     }
 }

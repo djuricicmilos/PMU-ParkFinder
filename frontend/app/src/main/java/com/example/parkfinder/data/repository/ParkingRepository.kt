@@ -4,14 +4,15 @@ import android.util.Log
 import com.example.parkfinder.data.DTO.requests.parking.NearestParkingsRequest
 import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
 import com.example.parkfinder.data.DTO.responses.BaseApiResponse
+import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.api.ParkingApi
 import retrofit2.Response
 
 class ParkingRepository {
-    suspend fun getParking(parkingRequest: ParkingRequest): Response<BaseApiResponse<ParkingResponse>>? {
+    suspend fun getFullDataAboutParking(parkingRequest: ParkingRequest): Response<BaseApiResponse<ParkingFullResponse>>? {
         Log.d("Request", parkingRequest.id.toString())
-        return ParkingApi.getApi()?.getParking(parkingRequest = parkingRequest.id)
+        return ParkingApi.getApi()?.getFullDataAboutParking(parkingRequest = parkingRequest.id)
     }
 
     suspend fun getNearestParkings(nearestParkingRequest: NearestParkingsRequest): Response<BaseApiResponse<ParkingResponse>>? {

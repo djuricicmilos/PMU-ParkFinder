@@ -4,9 +4,9 @@
     {
         public long Id { get; set; }
         public int NumberOfFloors { get; set; }
-        public string Adress { get; set; }
-        public int OpeningTime { get; set; }
-        public int ClosingTime { get; set; }
+        public string Address { get; set; }
+        public DateOnly OpeningTime { get; set; }
+        public DateOnly ClosingTime { get; set; }
         public string Name { get; set; }
         public string ImageUrl { get; set; }
         public double Latitude { get; set; }

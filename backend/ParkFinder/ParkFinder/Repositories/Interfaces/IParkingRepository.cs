@@ -5,7 +5,7 @@ namespace ParkFinder.Repositories.Interfaces
 {
     public interface IParkingRepository
     {
-        Task<Parking> GetParking();
+        Task<Parking> GetParkingById(long id);
         Task<List<Parking>> GetNearestParkings(double latitude, double longitude, double maxDistance = 5000);
         Task<ParkingPlace> GetParkingPlaceById(long id);
         Task<Parking> GetParkingById(long id);
