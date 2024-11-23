@@ -1,4 +1,5 @@
 ﻿using Org.BouncyCastle.Asn1.Ocsp;
+using ParkFinder.DTOs.Requests.Car;
 using ParkFinder.DTOs.Requests.Reservation;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Car;
@@ -124,6 +125,38 @@ namespace ParkFinder.Services.Implementations
                 response.Data = null;
             }
             return response;
+
+        }
+        public async Task<BaseResponse<ReservationResponse>> DeleteReservation(GetReservationsByUserIdRequest request)
+        {
+
+            var reservation = await reservationRepository.GetReservationById(request.Id);
+            if (reservation == null)
+            {
+                return new BaseResponse<ReservationResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Reservacija ne postoji.",
+                    Data = []
+                };
+            }
+            else
+            {
+                await reservationRepository.DeleteCar(request.Id);
+                var carResponse = new ReservationResponse
+                {
+
+                };
+
+                return new BaseResponse<ReservationResponse>
+                {
+                    IsSuccess = true,
+                    Message = "Reservacija je uspešno izbrisana.",
+                    Data = []
+                };
+            }
+
+
 
         }
     }
