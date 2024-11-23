@@ -130,7 +130,7 @@ class ParkingDetailsActivity : ComponentActivity(){
         val intent = Intent(this, BookingActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        selectedParkingPlace?.let { intent.putExtra("parkingPlaceId", it.id) }
+        selectedParkingPlace?.let { intent.putExtra("parkingPlaceId", it.id as Long) }
         startActivity(intent)
     }
 
@@ -562,15 +562,17 @@ fun ParkingSpace(
     var borderColor = Free100
     var backgroundColor = Free50
 
-    if(status.id.toInt() == Availability.TAKEN.ordinal) {
+    if(status.id == Availability.TAKEN.value) {
+        Log.d("STATTUUUUUUUUUUUUUUUUUUUUUUUS", status.id.toInt().toString())
+        Log.d("ENUUUUUUUUUUUUUUUUUUUUUUUUUUUUM", Availability.TAKEN.ordinal.toString())
         borderColor = Taken100
         backgroundColor = Taken50
     }
-    else if(status.id.toInt() == Availability.REPAIR.ordinal) {
+    else if(status.id == Availability.REPAIR.value) {
         borderColor = Repair100
         backgroundColor = Repair50
     }
-    else if(status.id.toInt() == Availability.RESERVED.ordinal) {
+    else if(status.id == Availability.RESERVED.value) {
         borderColor = Reserved100
         backgroundColor = Reserved50
     }

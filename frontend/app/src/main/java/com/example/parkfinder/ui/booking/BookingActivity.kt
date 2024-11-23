@@ -79,11 +79,17 @@ class BookingActivity : ComponentActivity() {
 
     private var selectedCarItem by mutableStateOf<ParkingPlaceResponse?>(null)
     private var carsList by mutableStateOf<List<ParkingResponse>>(emptyList())
+    private var choosenParkingPlace by mutableStateOf<ParkingPlaceResponse?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel.reservationResult.observe(this) {
+        val parkingPlaceId = intent.getLongExtra("parkingPlaceId", -1L)
+        this.viewModel.getParkingPlace(parkingPlaceId)
+
+        this.viewModel.getDistanceBetweenPlaces("Nikole Pasica 20", "Srete Mladenovica")
+
+        viewModel.googleMapsResult.observe(this) {
             when (it) {
                 is BaseResponse.Loading -> {
                     showLoading()
@@ -94,7 +100,56 @@ class BookingActivity : ComponentActivity() {
 
                     if(it.data != null)
                     {
+                        showToast("Uspesno izracunata razdaljina!")
+                    }
+                }
+
+                is BaseResponse.Error -> {
+                    processError(it.message)
+                }
+                else -> {
+                    stopLoading()
+                }
+            }
+        }
+
+        viewModel.parkingPlaceResult.observe(this) {
+            when (it) {
+                is BaseResponse.Loading -> {
+                    showLoading()
+                }
+
+                is BaseResponse.Content -> {
+                    stopLoading()
+
+                    if(it.data != null)
+                    {
+                        choosenParkingPlace = it.data.get(0)
                         showToast("Uspesno napravljena rezervacija!")
+                    }
+                }
+
+                is BaseResponse.Error -> {
+                    processError(it.message)
+                }
+                else -> {
+                    stopLoading()
+                }
+            }
+        }
+
+        viewModel.parkingPlaceResult.observe(this) {
+            when (it) {
+                is BaseResponse.Loading -> {
+                    showLoading()
+                }
+
+                is BaseResponse.Content -> {
+                    stopLoading()
+
+                    if(it.data != null)
+                    {
+                        showToast("Uspesno dobijeni podaci o parking mestu!")
                     }
                 }
 
@@ -113,7 +168,8 @@ class BookingActivity : ComponentActivity() {
                     navigateBack = { navigateBack() },
                     carsList = carsList,
                     selectedCarItem = selectedCarItem,
-                    doReservation = { doReservation() }
+                    doReservation = { doReservation() },
+                    choosenParkingPlace = choosenParkingPlace
                 )
             }
         }
@@ -127,11 +183,14 @@ class BookingActivity : ComponentActivity() {
     }
 
     fun doReservation() {
-        val parkingPlaceId = intent.getStringExtra("parkingPlaceId")?.toLong() ?: "1".toLong()
-        val token = SessionManager.getToken(this)
-        val userId = SessionManager.getUserIdFromToken(token)
+        val parkingPlaceId = intent.getLongExtra("parkingPlaceId", -1L)
 
-        viewModel.doReservation(userId, parkingPlaceId)
+        if (parkingPlaceId != -1L) {
+            val token = SessionManager.getToken(this)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            viewModel.doReservation(userId, parkingPlaceId)
+        }
     }
 
     fun showLoading() {
@@ -157,7 +216,8 @@ fun BookingView(
     navigateBack: () -> Unit,
     carsList: List<ParkingResponse>,
     selectedCarItem: ParkingPlaceResponse?,
-    doReservation: () -> Unit
+    doReservation: () -> Unit,
+    choosenParkingPlace: ParkingPlaceResponse?
 ) {
     Column {
         Header(navigateBack = navigateBack)
@@ -165,7 +225,8 @@ fun BookingView(
         ReservationDetails(
             carsList,
             selectedCarItem,
-            doReservation
+            doReservation,
+            choosenParkingPlace
         )
     }
 }
@@ -177,7 +238,7 @@ fun Header(navigateBack: () -> Unit) {
         modifier = Modifier
             .height(65.dp)
             .fillMaxWidth()
-            .padding(top = 15.dp, bottom = 30.dp)
+            .padding(top = 15.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -203,13 +264,18 @@ fun Header(navigateBack: () -> Unit) {
             modifier = Modifier.align(Alignment.Center)
         )
     }
+
+    Spacer(
+        modifier = Modifier.height(20.dp)
+    )
 }
 
 @Composable
 fun ReservationDetails(
     carsList: List<ParkingResponse>,
     carItemSelected: ParkingPlaceResponse?,
-    doReservation: () -> Unit
+    doReservation: () -> Unit,
+    choosenParkingPlace: ParkingPlaceResponse?
 )
 {
     Column(
@@ -270,12 +336,14 @@ fun ReservationDetails(
 
             // Desni deo
             Box {
-                ParkingSpace(
-                    name = "A1" + " - " + "Nivo 1",
-                    status = ParkingPlaceStatusResponse(id = 1, name = ""),
-                    numOfStars = 5,
-                    onSelect = { }
-                )
+                choosenParkingPlace?.status?.let {
+                        ParkingSpace(
+                            name = choosenParkingPlace.name + " - " + "Nivo " + choosenParkingPlace.floorNumber,
+                            status = it,
+                            numOfStars = choosenParkingPlace.rate,
+                            onSelect = { }
+                        )
+                }
             }
         }
 
@@ -350,7 +418,8 @@ fun ReservationDetails(
         ) {
             Button(
                 onClick = doReservation,
-                enabled = carItemSelected != null,
+//                enabled = carItemSelected != null,
+                enabled = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -500,6 +569,8 @@ fun GreetingPreview() {
             navigateBack = {},
             carsList = emptyList(),
             selectedCarItem = ParkingPlaceResponse(id = 1, name= "", floorNumber = 1, rate = 2.0, status = ParkingPlaceStatusResponse(id=1, name="")),
-            doReservation = {})
+            doReservation = {},
+            choosenParkingPlace = ParkingPlaceResponse(id = 1, name = "A1", floorNumber =  0, rate = 3.0, status = ParkingPlaceStatusResponse(id = 1, name = "FREE"))
+        )
     }
 }

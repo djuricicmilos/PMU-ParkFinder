@@ -1,5 +1,6 @@
 package com.example.parkfinder.data.api
 
+import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingResponse
 import retrofit2.Response
 import retrofit2.http.GET
@@ -12,6 +13,14 @@ interface GoogleMapsApi {
         @Query("address") address: String,
         @Query("key") apiKey: String
     ): Response<GeocodingResponse>
+
+    @GET("distancematrix/json")
+    suspend fun getDistanceByAddress(
+        @Query("destinations") destination: String,
+        @Query("origins") origin: String,
+        @Query("units") unit: String,
+        @Query("key") apiKey: String
+    ): Response<DistanceMatrixResponse>
 
     companion object {
         fun getApi(): GoogleMapsApi? {

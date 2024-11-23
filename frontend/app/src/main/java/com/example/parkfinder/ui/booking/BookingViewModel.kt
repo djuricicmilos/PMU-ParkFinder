@@ -1,30 +1,96 @@
 package com.example.parkfinder.ui.booking
 
 import android.app.Application
-import android.location.Location
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
+import com.example.parkfinder.BuildConfig
+import com.example.parkfinder.data.DTO.requests.googleMaps.DistanceMatrixRequest
 import com.example.parkfinder.data.DTO.requests.reservation.AddReservationRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
+import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResult
+import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.models.Reservation
+import com.example.parkfinder.data.repository.GoogleMapsRepository
+import com.example.parkfinder.data.repository.ParkingPlaceRepository
 import com.example.parkfinder.data.repository.ReservationRepository
 import kotlinx.coroutines.launch
 
 class BookingViewModel (application: Application) : AndroidViewModel(application)
 {
-    //val googleMapsRepositoryRepository = GoogleMapsRepository()
-    //val parkingPlaceRepository = ParkingPlaceRepository()
+    val googleMapsRepository = GoogleMapsRepository()
+    val parkingPlaceRepository = ParkingPlaceRepository()
     val reservationRepository = ReservationRepository()
     //val carRepository = CarRepository()
 
-    //val googleMapsResult: MutableLiveData<BaseResponse<>> = MutableLiveData()
-    //val parkingPlaceResult: MutableLiveData<BaseResponse<>> = MutableLiveData()
+    val googleMapsResult: MutableLiveData<BaseResponse<DistanceMatrixResult>> = MutableLiveData()
+    val parkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>> = MutableLiveData()
     val reservationResult: MutableLiveData<BaseResponse<Reservation>> = MutableLiveData()
-    //val carResult: MutableLiveData<BaseResponse<>> = MutableLiveData()
+    //val carResult: MutableLiveData<CarResponse<>> = MutableLiveData()
+
+    fun getDistanceBetweenPlaces(destination: String, origin: String)
+    {
+        googleMapsResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val distanceMatrixRequest = DistanceMatrixRequest(
+                    destination = destination,
+                    origin = origin,
+                    unit = "metric",
+                    apiKey = BuildConfig.MAPS_API_KEY
+                )
+
+                val response = googleMapsRepository.getDistanceByAddress(distanceMatrixRequest = distanceMatrixRequest)
+                Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
+                if (response?.code() == 200) {
+                    googleMapsResult.value = BaseResponse.Content<DistanceMatrixResult>(
+                        isSuccess = true,
+                        message = "Uspešno izracunata distanca",
+                        data = response.body()!!.rows
+                    )
+
+                    Log.d("response.body()?.isSuccess", googleMapsResult.value.toString())
+                } else {
+                    googleMapsResult.value = BaseResponse.Error("Nije moguce izracunati distanca")
+                }
+
+            } catch (ex: Exception) {
+                googleMapsResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
+
+    fun getParkingPlace(parkingPlaceId: Long)
+    {
+        parkingPlaceResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val response = parkingPlaceRepository.getParkingPlace(parkingPlaceId = parkingPlaceId)
+                Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
+                if (response?.body()!!.isSuccess) {
+                    parkingPlaceResult.value = BaseResponse.Content<ParkingPlaceResponse>(
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d(
+                        "response.body()?.isSuccess",
+                        parkingPlaceResult.value.toString()
+                    )
+                } else {
+                    parkingPlaceResult.value =
+                        BaseResponse.Error(response.body()?.message)
+                }
+
+            } catch (ex: Exception) {
+                parkingPlaceResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
 
     fun doReservation(userId: Long, parkingPlaceId: Long) {
 
