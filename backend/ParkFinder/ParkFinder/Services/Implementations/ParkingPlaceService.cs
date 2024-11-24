@@ -11,9 +11,12 @@ namespace ParkFinder.Services.Implementations
     public class ParkingPlaceService : IParkingPlaceService
     {
         private readonly IParkingPlaceRepository parkingPlaceRepository;
-        public ParkingPlaceService(IParkingPlaceRepository parkingPlaceRepository)
+        private readonly IParkingPlaceStatusRepository parkingPlaceStatusRepository;
+
+        public ParkingPlaceService(IParkingPlaceRepository parkingPlaceRepository, IParkingPlaceStatusRepository parkingPlaceStatusRepository)
         {
             this.parkingPlaceRepository = parkingPlaceRepository;
+            this.parkingPlaceStatusRepository = parkingPlaceStatusRepository;
         }
 
         public async Task<List<ParkingPlaceResponse>> GetDataAboutPlacesOnParking(long id)
@@ -51,13 +54,25 @@ namespace ParkFinder.Services.Implementations
                 };
             }
 
+            var status = await parkingPlaceStatusRepository.GetParkingPlaceStatusById(parkingPlace.StatusId);
+
+            if(status == null)
+            {
+                return new BaseResponse<ParkingPlaceResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Status parking mesta ne postoji.",
+                    Data = []
+                };
+            }
+
             var parkingPlaceResponse = new ParkingPlaceResponse
             {
                 Id = parkingPlace.Id,
                 Name = parkingPlace.Name,
                 FloorNumber = parkingPlace.FloorNumber,
                 Rate = parkingPlace.Rate,
-                Status = parkingPlace.Status
+                Status = status
             };
 
             return new BaseResponse<ParkingPlaceResponse>

@@ -10,7 +10,7 @@ interface ParkingPlaceApi {
 
     @GET("ParkingPlace/getParkingPlace")
     suspend fun getParkingPlace(
-        @Query("lat") id: Long
+        @Query("id") id: Long
     ) : Response<BaseApiResponse<ParkingPlaceResponse>>
 
     companion object {

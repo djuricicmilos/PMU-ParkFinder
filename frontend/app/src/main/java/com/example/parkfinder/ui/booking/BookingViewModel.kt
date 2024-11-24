@@ -2,6 +2,7 @@ package com.example.parkfinder.ui.booking
 
 import android.app.Application
 import android.util.Log
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -9,7 +10,10 @@ import com.example.parkfinder.BuildConfig
 import com.example.parkfinder.data.DTO.requests.googleMaps.DistanceMatrixRequest
 import com.example.parkfinder.data.DTO.requests.reservation.AddReservationRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
+import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResult
+import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.models.Reservation
 import com.example.parkfinder.data.repository.GoogleMapsRepository
@@ -24,10 +28,32 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
     val reservationRepository = ReservationRepository()
     //val carRepository = CarRepository()
 
-    val googleMapsResult: MutableLiveData<BaseResponse<DistanceMatrixResult>> = MutableLiveData()
+    val googleMapsResult: MutableLiveData<BaseResponse<DistanceMatrix>> = MutableLiveData()
     val parkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>> = MutableLiveData()
     val reservationResult: MutableLiveData<BaseResponse<Reservation>> = MutableLiveData()
     //val carResult: MutableLiveData<CarResponse<>> = MutableLiveData()
+
+    val selectedCarItem = mutableStateOf<ParkingPlaceResponse?>(null)
+    val carsList = mutableStateOf<List<ParkingResponse>>(emptyList())
+    val choosenParkingPlace = mutableStateOf<ParkingPlaceResponse?>(null)
+    val distanceMatrix = mutableStateOf<DistanceMatrix?>(null)
+
+    fun setSelectedCar(item: ParkingPlaceResponse?) {
+        selectedCarItem.value = item
+    }
+
+    fun setDistanceMatrix(item: DistanceMatrix)
+    {
+        distanceMatrix.value = item
+    }
+
+    fun setCarsList(list: List<ParkingResponse>) {
+        carsList.value = list
+    }
+
+    fun setChosenParkingPlace(place: ParkingPlaceResponse?) {
+        choosenParkingPlace.value = place
+    }
 
     fun getDistanceBetweenPlaces(destination: String, origin: String)
     {
@@ -45,10 +71,10 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
                 val response = googleMapsRepository.getDistanceByAddress(distanceMatrixRequest = distanceMatrixRequest)
                 Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
                 if (response?.code() == 200) {
-                    googleMapsResult.value = BaseResponse.Content<DistanceMatrixResult>(
+                    googleMapsResult.value = BaseResponse.Content<DistanceMatrix>(
                         isSuccess = true,
                         message = "Uspešno izracunata distanca",
-                        data = response.body()!!.rows
+                        data = response.body()!!.rows[0].elements
                     )
 
                     Log.d("response.body()?.isSuccess", googleMapsResult.value.toString())

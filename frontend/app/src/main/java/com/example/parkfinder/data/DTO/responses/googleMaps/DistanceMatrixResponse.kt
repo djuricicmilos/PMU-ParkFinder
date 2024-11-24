@@ -8,7 +8,7 @@ data class DistanceMatrixResponse(
 )
 
 data class DistanceMatrixResult(
-    val elements: DistanceMatrix
+    val elements: List<DistanceMatrix>
 )
 
 data class DistanceMatrix(
