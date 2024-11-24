@@ -43,13 +43,13 @@ class ReservationListViewModel(application: Application) : AndroidViewModel(appl
         }
     }
    fun deleteReservation(id: Long) {
-        /*reservationResult.value = BaseResponse.Loading() // Ensure parentheses here
+       reservationResult.value = BaseResponse.Loading() // Ensure parentheses here
 
         viewModelScope.launch {
             try {
-                val carRequest = GetCarByUserIdRequest(id = id)
+                val carRequest = ReservationsByUserIdRequest(Id = id)
 
-                val response = reservationRepository.DeleteCar(request = carRequest)
+                val response = reservationRepository.DeleteReservationById(request = carRequest)
 
                 if (response?.body()?.isSuccess == true) {
                     reservationResult.value = BaseResponse.Content(
@@ -63,6 +63,6 @@ class ReservationListViewModel(application: Application) : AndroidViewModel(appl
             } catch (ex: Exception) {
                 reservationResult.value = BaseResponse.Error(ex.message)
             }
-        }*/
+        }
     }
 }

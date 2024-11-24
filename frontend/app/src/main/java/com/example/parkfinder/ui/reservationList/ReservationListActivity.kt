@@ -118,7 +118,7 @@ class ReservationListActivity: ComponentActivity() {
 
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
-                VehicleScreen(
+                ResScreen(
                     vehicles = reservationList.value,
                     onDelete = {
 
@@ -185,7 +185,7 @@ class ReservationListActivity: ComponentActivity() {
     }
 
     @Composable
-    fun VehicleScreen(
+    fun ResScreen(
         vehicles: List<Reservation>,
         onDelete: (Reservation) -> Unit,
         goToAddCar: () -> Unit
@@ -269,8 +269,8 @@ class ReservationListActivity: ComponentActivity() {
             if (showDialog) {
                 AlertDialog(
                     onDismissRequest = { showDialog = false },
-                    title = { Text("Obriši vozilo") },
-                    text = { Text("Da li ste sigurni da želite da obrišete ovo vozilo?") },
+                    title = { Text("Obriši rezervaciju") },
+                    text = { Text("Da li ste sigurni da želite da obrišete ovu rezervaciju?") },
                     confirmButton = {
                         TextButton(onClick = {
                             selectedVehicle?.let { vehicle ->

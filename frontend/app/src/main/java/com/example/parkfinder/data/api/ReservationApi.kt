@@ -6,6 +6,7 @@ import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.reservation.ReservationsByUserIdResponse
 import retrofit2.Response
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Query
 
@@ -14,6 +15,12 @@ interface ReservationApi {
     suspend fun getReservationsByUserId(
         @Query("Id") Id: Long
     ) : Response<BaseApiResponse<ReservationsByUserIdResponse>>
+
+    @DELETE("Reservation/DeleteReservationsByUserId")
+    suspend fun DeleteReservationById(
+        @Query("Id") Id: Long
+    ) : Response<BaseApiResponse<ReservationsByUserIdResponse>>
+
 
     companion object {
         fun getApi(): ReservationApi? {

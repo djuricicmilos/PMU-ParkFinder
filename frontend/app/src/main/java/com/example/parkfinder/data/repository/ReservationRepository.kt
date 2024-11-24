@@ -17,5 +17,9 @@ class ReservationRepository {
         Log.d("Request", request.toString())
         return ReservationApi.getApi()?.getReservationsByUserId(Id = request.Id)
     }
+    suspend fun DeleteReservationById(request: ReservationsByUserIdRequest): Response<BaseApiResponse<ReservationsByUserIdResponse>>? {
+        Log.d("DeleteRequest", request.toString())
+        return ReservationApi.getApi()?.DeleteReservationById(Id = request.Id)
+    }
 
 }
