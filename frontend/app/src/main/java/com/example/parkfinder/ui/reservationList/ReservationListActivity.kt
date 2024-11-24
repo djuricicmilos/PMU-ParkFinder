@@ -36,9 +36,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +62,9 @@ import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.util.SessionManager
+import com.google.android.gms.tasks.Tasks.await
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 data class Reservation(
     val reservationId: Long,
@@ -185,13 +190,14 @@ class ReservationListActivity: ComponentActivity() {
     }
 
     @Composable
-    fun ResScreen(
+     fun ResScreen(
         vehicles: List<Reservation>,
         onDelete: (Reservation) -> Unit,
         goToAddCar: () -> Unit
     ) {
         var showDialog by remember { mutableStateOf(false) }
         var selectedVehicle by remember { mutableStateOf<Reservation?>(null) }
+        val coroutineScope = rememberCoroutineScope() // Move here
 
         var searchQuery by remember { mutableStateOf("") }
         val filteredVehicles = vehicles.filter {
@@ -248,7 +254,7 @@ class ReservationListActivity: ComponentActivity() {
                 }
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(
+                    /*Text(
                         text = "+ Dodaj novu rezervaciju.",
                         color = Color.Black,
                         fontWeight = FontWeight.Bold,
@@ -261,7 +267,7 @@ class ReservationListActivity: ComponentActivity() {
                             }
                             .align(Alignment.CenterHorizontally)
                             .padding(top = 4.dp)
-                    )
+                    )*/
                 }
             }
 
@@ -272,14 +278,21 @@ class ReservationListActivity: ComponentActivity() {
                     title = { Text("Obriši rezervaciju") },
                     text = { Text("Da li ste sigurni da želite da obrišete ovu rezervaciju?") },
                     confirmButton = {
-                        TextButton(onClick = {
-                            selectedVehicle?.let { vehicle ->
-                                Log.d("TAAAAG", vehicle.toString())
-                                reservationList.value = reservationList.value.filter { it.reservationId != vehicle.reservationId }.toMutableList()
 
-                                viewModel.deleteReservation(vehicle.reservationId)
-                                reloadActivity()
+                        TextButton(onClick = {
+
+                            selectedVehicle?.let { vehicle ->
+                                coroutineScope.launch {
+                                    reservationList.value =
+                                        reservationList.value.filter { it.reservationId != vehicle.reservationId }
+                                            .toMutableList()
+
+                                     viewModel.deleteReservation(vehicle.reservationId)
+
+                                    reloadActivity()
+                                }
                             }
+
                             showDialog = false
                         }) {
                             Text("Da")
@@ -295,8 +308,8 @@ class ReservationListActivity: ComponentActivity() {
         }
     }
 
-    @Composable
-    fun ReservationItem(reservation: Reservation, onDelete: (Reservation) -> Unit) {
+
+    @Composable fun ReservationItem(reservation: Reservation, onDelete: (Reservation) -> Unit) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()

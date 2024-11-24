@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.lifecycleScope
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.CarResponse
@@ -57,6 +58,8 @@ import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.SessionManager
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class AddNewCarActivity : ComponentActivity(){
 
@@ -109,15 +112,16 @@ class AddNewCarActivity : ComponentActivity(){
                 creds.brand,
                 creds.imageUrl
             )
-            val intent = Intent(this, CarListActivity::class.java)
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-            intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-            startActivity(intent)
+            lifecycleScope.launch {
+                delay(2000) // 4000 milliseconds = 4 seconds
+                navigateToHome()
+            }
+
         }
     }
 
     private fun navigateToHome() {
-        val intent = Intent(this, HomeActivity::class.java)
+        val intent = Intent(this, CarListActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)

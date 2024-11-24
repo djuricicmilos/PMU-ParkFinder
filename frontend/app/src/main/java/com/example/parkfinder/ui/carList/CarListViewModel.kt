@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.parkfinder.data.DTO.requests.car.GetCarByUserIdRequest
+import com.example.parkfinder.data.DTO.requests.reservation.ReservationsByUserIdRequest
 import com.example.parkfinder.data.DTO.requests.user.ProfileRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
@@ -41,27 +42,29 @@ class CarListViewModel(application: Application) : AndroidViewModel(application)
             }
         }
     }
-    fun deleteCar(id: Long) {
+    suspend fun deleteCar(id: Long) {
         carResult.value = BaseResponse.Loading() // Ensure parentheses here
 
-        viewModelScope.launch {
-            try {
-                val carRequest = GetCarByUserIdRequest(id = id)
+        return try {
+            val carRequest = GetCarByUserIdRequest(id = id)
 
-                val response = carRepository.DeleteCar(request = carRequest)
+            val response = carRepository.DeleteCar(request = carRequest)
 
-                if (response?.body()?.isSuccess == true) {
-                    carResult.value = BaseResponse.Content(
-                        isSuccess = response.body()!!.isSuccess,
-                        message = response.body()!!.message,
-                        data = response.body()?.data ?: emptyList()
-                    )
-                } else {
-                    carResult.value = BaseResponse.Error("poruka greska")
-                }
-            } catch (ex: Exception) {
-                carResult.value = BaseResponse.Error(ex.message)
+            if (response?.body()?.isSuccess == true) {
+                carResult.value = BaseResponse.Content(
+                    isSuccess = response.body()!!.isSuccess,
+                    message = response.body()!!.message,
+                    data = response.body()?.data ?: emptyList()
+                )
+            } else {
+                carResult.value = BaseResponse.Error("poruka greska")
             }
+        } catch (ex: Exception) {
+            carResult.value = BaseResponse.Error(ex.message)
+
         }
     }
+
+
+
 }

@@ -42,27 +42,19 @@ class ReservationListViewModel(application: Application) : AndroidViewModel(appl
             }
         }
     }
-   fun deleteReservation(id: Long) {
-       reservationResult.value = BaseResponse.Loading() // Ensure parentheses here
+    suspend fun deleteReservation(id: Long): Boolean {
+        return try {
+            val carRequest = ReservationsByUserIdRequest(Id = id)
+            val response = reservationRepository.DeleteReservationById(request = carRequest)
 
-        viewModelScope.launch {
-            try {
-                val carRequest = ReservationsByUserIdRequest(Id = id)
-
-                val response = reservationRepository.DeleteReservationById(request = carRequest)
-
-                if (response?.body()?.isSuccess == true) {
-                    reservationResult.value = BaseResponse.Content(
-                        isSuccess = response.body()!!.isSuccess,
-                        message = response.body()!!.message,
-                        data = response.body()?.data ?: emptyList()
-                    )
-                } else {
-                    reservationResult.value = BaseResponse.Error("poruka greska")
-                }
-            } catch (ex: Exception) {
-                reservationResult.value = BaseResponse.Error(ex.message)
+            if (response?.body()?.isSuccess == true) {
+                true // Successfully deleted
+            } else {
+                false // Deletion failed
             }
+        } catch (ex: Exception) {
+            Log.e("Error", ex.message ?: "Unknown error")
+            false // Error occurred
         }
     }
 }
