@@ -218,17 +218,7 @@ class AddNewCarActivity : ComponentActivity() {
     @Composable
     private fun Body() {
 
-        Column(
-            modifier = Modifier.padding(horizontal = 25.dp, vertical = 150.dp)
-        ) {
-            Text(
-                "Vaše vozilo",
-                style = TextStyle(
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        }
+
     }
 
     @Composable
@@ -238,58 +228,81 @@ class AddNewCarActivity : ComponentActivity() {
         val imagePickerLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.GetContent(),
             onResult = { uri: Uri? ->
-                selectedImageUri = uri // Update selected image URI
+                selectedImageUri = uri
             }
         )
-        // Lokalna kontrola tastature
         val keyboardController = LocalSoftwareKeyboardController.current
 
         var credentials by remember { mutableStateOf(Credentials()) }
-        Box(
+
+        Column(
             modifier = Modifier
-                .size(150.dp)
-                .clickable { imagePickerLauncher.launch("image/*") } // Open image picker on click
+                .fillMaxSize()
+                .padding(horizontal = 25.dp, vertical = 150.dp)
+                .offset(y = (-60).dp), // Move the column up or down (negative = up, positive = down)
+
+        horizontalAlignment = Alignment.CenterHorizontally // Center content horizontally
         ) {
-            if (selectedImageUri != null) {
-                // Display selected image
-                Image(
-                    painter = rememberImagePainter(selectedImageUri),
-                    contentDescription = "Vehicle Image",
-                    modifier = Modifier
-                        .size(140.dp)
-                        .clip(CircleShape)
-                        .border(2.dp, Color.Gray, CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                // Display a vehicle icon instead of a user icon
-                Icon(
-                    imageVector = Icons.Default.DirectionsCar, // Vehicle icon
-                    contentDescription = "Vehicle Icon",
-                    modifier = Modifier
-                        .size(130.dp)
-                        .clip(CircleShape) // Clips the icon into a circle
-                        .background(Color.LightGray) // Background color of the circle
-                        .border(2.dp, Color.Gray, CircleShape)
-                        .align(Alignment.Center) // Center the icon inside the Box
-                )
-            }
-            // Add small plus icon to indicate add action
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Add Icon",
-                tint = Color.DarkGray,
-                modifier = Modifier
-                    .size(54.dp)
-                    .padding(2.dp)
-                    .offset(y = (98).dp, x = (98).dp)
+
+            Text(
+                "Vaše vozilo",
+                style = TextStyle(
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Start
+                ),
+                modifier = Modifier.padding(bottom = 20.dp)
             )
+
+
+            Box(
+                modifier = Modifier
+                    .size(150.dp)
+                    .clickable { imagePickerLauncher.launch("image/*") },
+                contentAlignment = Alignment.Center // Center content inside the Box
+            ) {
+                if (selectedImageUri != null) {
+                    // Show selected image
+                    Image(
+                        painter = rememberImagePainter(selectedImageUri),
+                        contentDescription = "Vehicle Image",
+                        modifier = Modifier
+                            .size(140.dp)
+                            .clip(CircleShape)
+                            .border(2.dp, Color.Gray, CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    // Default vehicle icon
+                    Icon(
+                        imageVector = Icons.Default.DirectionsCar,
+                        contentDescription = "Vehicle Icon",
+                        modifier = Modifier
+                            .size(130.dp)
+                            .clip(CircleShape)
+                            .background(Color.LightGray)
+                            .border(2.dp, Color.Gray, CircleShape)
+                    )
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Add Icon",
+                        tint = Color.LightGray,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .align(Alignment.BottomEnd) // Align plus icon to the bottom right of the vehicle icon
+                            .offset(x = (-4).dp, y = (-5).dp)
+                    )
+                }
+            }
         }
+        Spacer(modifier = Modifier.height(20.dp))
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 25.dp, vertical = 250.dp)
+                .offset(y = (60).dp), // Move the column up or down (negative = up, positive = down)
+
         ) {
             Text(
                 "Registraciona tablica",
@@ -409,8 +422,8 @@ class AddNewCarActivity : ComponentActivity() {
                         viewModel.updateImage(id2, uri, context = this@AddNewCarActivity)
                     }
                     lifecycleScope.launch {
-                        delay(2000) // 4000 milliseconds = 4 seconds
-                        navigateToHome()
+                        //delay(2000) // 4000 milliseconds = 4 seconds
+                        //navigateToHome()
                     }
 
                 },
