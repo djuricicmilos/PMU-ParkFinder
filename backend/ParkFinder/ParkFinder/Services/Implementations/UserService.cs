@@ -74,8 +74,7 @@ namespace ParkFinder.Services.Implementations
                 user.Name = name;
                 user.LastName = lastName;
                 user.PhoneNumber = phoneNumber;
-                user.PasswordHash = passwordHash;
-                user.PasswordSalt = passwordSalt;
+
 
                 var updatedUser = await userRepository.UpdateUser(user);
 
@@ -108,5 +107,96 @@ namespace ParkFinder.Services.Implementations
                 }
             }
         }
+        public async Task<BaseResponse<UserResponse>> UpdateUserPassword(long id, string password)
+        {
+            var user = await userRepository.GetUserById(id);
+
+            if (user == null)
+            {
+                return new BaseResponse<UserResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Korisnik ne postoji.",
+                    Data = []
+                };
+            }
+            else
+            {
+                authService.CreatePasswordHash(password, out byte[] passwordHash, out byte[] passwordSalt);
+
+
+                user.PasswordHash = passwordHash;
+                user.PasswordSalt = passwordSalt;
+
+                var updatedUser = await userRepository.UpdateUser(user);
+
+                if (updatedUser == null)
+                {
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = false,
+                        Message = "Neuspešna izmena lozinke.",
+                        Data = []
+                    };
+                }
+                else
+                {
+                    var userResponse = new UserResponse
+                    {
+                        Name = updatedUser.Name,
+                        LastName = updatedUser.LastName,
+                        Email = updatedUser.Email,
+                        PhoneNumber = updatedUser.PhoneNumber,
+                        ImageUrl = updatedUser.ImageUrl
+                    };
+
+                    return new BaseResponse<UserResponse>
+                    {
+                        IsSuccess = true,
+                        Message = "Uspešna izmena lozinke.",
+                        Data = [userResponse]
+                    };
+                }
+            }
+        }
+
+
+        public async Task<BaseResponse<VerifyPasswordResponse>> VerifyPassword(long id, string password)
+        {
+            var user = await userRepository.GetUserById(id);
+            if (user == null)
+            {
+                return new BaseResponse<VerifyPasswordResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Korisnik ne postoji.",
+                    Data = []
+                };
+            }
+            else
+            {
+
+                VerifyPasswordResponse response;
+                if (authService.VerifyPasswordHash(password,user.PasswordHash,user.PasswordSalt))
+                    response = new VerifyPasswordResponse
+                    {
+                        CorrectPassword = true
+                    };
+                else
+                    response = new VerifyPasswordResponse
+                    {
+                        CorrectPassword = false
+                    };
+
+                return new BaseResponse<VerifyPasswordResponse>
+                {
+                    IsSuccess = true,
+                    Message = "Vracena provera lozinke",
+                    Data = [response]
+                };
+
+            }
+        }
+
     }
 }

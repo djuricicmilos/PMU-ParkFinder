@@ -8,9 +8,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.parkfinder.data.DTO.requests.user.UpdateProfileRequest
+import com.example.parkfinder.data.DTO.requests.user.VerifyPasswordRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.image.ImageResponse
 import com.example.parkfinder.data.DTO.responses.user.UpdateProfileResponse
+import com.example.parkfinder.data.DTO.responses.user.VerifyPasswordRespone
 import com.example.parkfinder.data.repository.ImageRepository
 import com.example.parkfinder.data.repository.UserRepository
 import com.example.parkfinder.util.SessionManager
@@ -25,6 +27,7 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
     val updateResult: MutableLiveData<BaseResponse<UpdateProfileResponse>> = MutableLiveData()
     val imageRepository = ImageRepository();
     val imageResult: MutableLiveData<BaseResponse<ImageResponse>> = MutableLiveData()
+    val verifyResult: MutableLiveData<BaseResponse<VerifyPasswordRespone>> = MutableLiveData()
 
 
     fun updateImage(id: Long, fileUri: Uri?, context: Context) {
@@ -68,6 +71,71 @@ class UpdateProfileViewModel (application: Application) : AndroidViewModel(appli
 
             } catch (ex: Exception) {
                 updateResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
+
+    fun UpdateUserPassword(id: Long,name: String,lastName: String,password: String, phoneNumber:String) {
+
+        updateResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val updateProfileRequest = UpdateProfileRequest(
+                    id = id,
+                    name = name,
+                    lastName = lastName,
+                    password = password,
+                    phoneNumber = phoneNumber
+                )
+
+                val response = userRepository.UpdateUserPassword(updateProfileRequest = updateProfileRequest)
+                Log.d("Lozinka",password)
+                if (response?.body()!!.isSuccess) {
+                    updateResult.value = BaseResponse.Content<UpdateProfileResponse> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d("response.body()?.isSuccess", updateResult.value.toString())
+                } else {
+                    updateResult.value = BaseResponse.Error(response.body()?.message)
+                }
+
+            } catch (ex: Exception) {
+                updateResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
+
+    fun verifyPassword(id:Long, password: String){
+
+        verifyResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val verifyPasswordRequest = VerifyPasswordRequest(
+                    id = id,
+                    password = password
+                )
+
+                val response = userRepository.VerifyPassword(verifyPasswordRequest = verifyPasswordRequest)
+
+                if (response?.body()!!.isSuccess) {
+                    verifyResult.value = BaseResponse.Content<VerifyPasswordRespone> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d("response.body()?.isSuccess", verifyResult.value.toString())
+                } else {
+                    verifyResult.value = BaseResponse.Error(response.body()?.message)
+                }
+
+            } catch (ex: Exception) {
+                verifyResult.value = BaseResponse.Error(ex.message)
             }
         }
     }
