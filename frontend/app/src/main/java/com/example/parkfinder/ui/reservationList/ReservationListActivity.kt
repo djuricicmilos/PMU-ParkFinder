@@ -283,13 +283,17 @@ class ReservationListActivity: ComponentActivity() {
 
                             selectedVehicle?.let { vehicle ->
                                 coroutineScope.launch {
-                                    reservationList.value =
-                                        reservationList.value.filter { it.reservationId != vehicle.reservationId }
-                                            .toMutableList()
 
-                                     viewModel.deleteReservation(vehicle.reservationId)
 
-                                    reloadActivity()
+                                    viewModel.deleteReservation(vehicle.reservationId)
+                                    reservationList.value = reservationList.value.toMutableList().apply {
+                                        removeIf { it.reservationId == vehicle.reservationId }
+                                    }
+                                    reservationList.value = reservationList.value.toMutableList().apply {
+                                        removeIf { it.reservationId == vehicle.reservationId }
+                                    }
+
+                                   // reloadActivity()
                                 }
                             }
 

@@ -30,4 +30,21 @@ class ImageRepository {
         }
         return null
     }
+
+    suspend fun UpdateCarImage(id: Long, fileUri: Uri?, context: Context): Response<BaseApiResponse<ImageResponse>>? {
+        fileUri?.let {
+            val contentResolver = context.contentResolver
+            val inputStream = contentResolver.openInputStream(fileUri)
+            val requestBody = inputStream?.readBytes()?.toRequestBody("image/*".toMediaTypeOrNull())
+            val multipartBody = MultipartBody.Part.createFormData("file", "profile_image.jpg", requestBody!!)
+            try {
+                ImageApi.getApi()?.UploadImage(id, multipartBody)
+            }
+            catch(e: JsonSyntaxException){
+
+            }
+            return null
+        }
+        return null
+    }
 }

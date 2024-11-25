@@ -20,7 +20,11 @@ interface ImageApi {
         @Path("id") id: Long,
         @Part file: MultipartBody.Part
     ): Response<BaseApiResponse<ImageResponse>>
-
+    @POST("Image/upload-car-image/{id}")
+    suspend fun UploadCarImage(
+        @Path("id") id: Long,
+        @Part file: MultipartBody.Part
+    ): Response<BaseApiResponse<ImageResponse>>
     companion object {
         fun getApi(): ImageApi? {
             return ApiClient.client?.create(ImageApi::class.java)

@@ -2,25 +2,39 @@ package com.example.parkfinder.ui.addNewCar
 
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
@@ -34,8 +48,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +63,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
+import coil.compose.rememberImagePainter
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.CarResponse
@@ -61,7 +79,7 @@ import com.example.parkfinder.util.SessionManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class AddNewCarActivity : ComponentActivity(){
+class AddNewCarActivity : ComponentActivity() {
 
     private val viewModel by viewModels<AddNewCarViewModel>()
 
@@ -97,14 +115,15 @@ class AddNewCarActivity : ComponentActivity(){
             ParkFinderTheme {
                 Header(navigateBack = { navigateToHome() })
                 Body()
-                AddNewCarForm(userId = userId, addNewCar = { userId, creds -> addNewCar(userId, creds) })
+                AddNewCarForm(
+                    userId = userId,
+                    addNewCar = { userId, creds -> addNewCar(userId, creds) })
             }
         }
     }
 
-    fun addNewCar(userId: Long?, creds: Credentials)
-    {
-        if(userId != null) {
+    fun addNewCar(userId: Long?, creds: Credentials) {
+        if (userId != null) {
             creds.imageUrl = "string"
             viewModel.addCar(
                 userId,
@@ -112,10 +131,7 @@ class AddNewCarActivity : ComponentActivity(){
                 creds.brand,
                 creds.imageUrl
             )
-            lifecycleScope.launch {
-                delay(2000) // 4000 milliseconds = 4 seconds
-                navigateToHome()
-            }
+
 
         }
     }
@@ -147,276 +163,343 @@ class AddNewCarActivity : ComponentActivity(){
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         Log.d("ERROR: ", msg)
     }
-}
 
 
-data class Credentials(
-    var city: String = "",
-    var number: String = "",
-    var identity: String = "",
-    var brand: String = "",
-    var imageUrl: String = ""
+    data class Credentials(
+        var city: String = "",
+        var number: String = "",
+        var identity: String = "",
+        var brand: String = "",
+        var imageUrl: String = ""
     ) {
-    fun isNotEmpty(): Boolean {
-        return city.isNotEmpty() && number.isNotEmpty() && identity.isNotEmpty() && brand.isNotEmpty() //&& imageUrl.isNotEmpty()
+        fun isNotEmpty(): Boolean {
+            return city.isNotEmpty() && number.isNotEmpty() && identity.isNotEmpty() && brand.isNotEmpty() //&& imageUrl.isNotEmpty()
+        }
     }
-}
 
-@Composable
-private fun Header(navigateBack: () -> Unit) {
-    Column(){
-        IconButton( onClick = { navigateBack() }) {
+    @Composable
+    private fun Header(navigateBack: () -> Unit) {
+        Column() {
+            IconButton(onClick = { navigateBack() }) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = ""
+                )
+            }
+        }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 13.dp)
+        ) {
+            Row() {
+                Text(
+                    "Park.",
+                    color = Dark100,
+                    style = TextStyle(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp
+                    )
+                )
+                Text(
+                    "finder",
+                    color = Accent100,
+                    style = TextStyle(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp
+                    )
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun Body() {
+
+        Column(
+            modifier = Modifier.padding(horizontal = 25.dp, vertical = 150.dp)
+        ) {
+            Text(
+                "Vaše vozilo",
+                style = TextStyle(
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
+    }
+
+    @Composable
+    private fun AddNewCarForm(userId: Long?, addNewCar: (Long?, Credentials) -> Unit) {
+        val (focusRequester1, focusRequester2, focusRequester3) = remember { FocusRequester.createRefs() }
+        var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+        val imagePickerLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.GetContent(),
+            onResult = { uri: Uri? ->
+                selectedImageUri = uri // Update selected image URI
+            }
+        )
+        // Lokalna kontrola tastature
+        val keyboardController = LocalSoftwareKeyboardController.current
+
+        var credentials by remember { mutableStateOf(Credentials()) }
+        Box(
+            modifier = Modifier
+                .size(150.dp)
+                .clickable { imagePickerLauncher.launch("image/*") } // Open image picker on click
+        ) {
+            if (selectedImageUri != null) {
+                // Display selected image
+                Image(
+                    painter = rememberImagePainter(selectedImageUri),
+                    contentDescription = "Vehicle Image",
+                    modifier = Modifier
+                        .size(140.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, Color.Gray, CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                // Display a vehicle icon instead of a user icon
+                Icon(
+                    imageVector = Icons.Default.DirectionsCar, // Vehicle icon
+                    contentDescription = "Vehicle Icon",
+                    modifier = Modifier
+                        .size(130.dp)
+                        .clip(CircleShape) // Clips the icon into a circle
+                        .background(Color.LightGray) // Background color of the circle
+                        .border(2.dp, Color.Gray, CircleShape)
+                        .align(Alignment.Center) // Center the icon inside the Box
+                )
+            }
+            // Add small plus icon to indicate add action
             Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "")
+                imageVector = Icons.Default.Add,
+                contentDescription = "Add Icon",
+                tint = Color.DarkGray,
+                modifier = Modifier
+                    .size(54.dp)
+                    .padding(2.dp)
+                    .offset(y = (98).dp, x = (98).dp)
+            )
         }
-    }
 
-    Column(
-    horizontalAlignment = Alignment.CenterHorizontally,
-    modifier = Modifier
-        .fillMaxWidth()
-        .padding(top = 13.dp)
-    ){
-        Row() {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 25.dp, vertical = 250.dp)
+        ) {
             Text(
-                "Park.",
-                color = Dark100,
-                style = TextStyle(
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp)
+                "Registraciona tablica",
+                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
+                modifier = Modifier.padding(bottom = 10.dp)
             )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
+            ) {
+                Input(
+                    value = credentials.city,
+                    onChange = { data ->
+                        if (data.length == 2) {
+                            credentials = credentials.copy(city = data)
+                            focusRequester2.requestFocus()
+                        } else if (data.length < 2) {
+                            credentials = credentials.copy(city = data)
+                        }
+                    },
+                    modifier = Modifier
+                        .width(90.dp)
+                        .focusRequester(focusRequester1),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Next
+                    ),
+                    placeholder = "BG"
+                )
+
+                Text(
+                    "-",
+                    style = TextStyle(
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+
+                Input(
+                    value = credentials.number,
+                    onChange = { data ->
+                        if (data.length == 3) {
+                            credentials = credentials.copy(number = data)
+                            focusRequester3.requestFocus()
+                        } else if (data.length < 3) {
+                            credentials = credentials.copy(number = data)
+                        }
+                    },
+                    modifier = Modifier
+                        .width(110.dp)
+                        .focusRequester(focusRequester2),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    ),
+                    placeholder = "175"
+                )
+
+                Text(
+                    "-",
+                    style = TextStyle(
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+
+                Input(
+                    value = credentials.identity,
+                    onChange = { data ->
+                        if (data.length == 2) {
+                            credentials = credentials.copy(identity = data)
+                            keyboardController?.hide()
+                        } else if (data.length < 2) {
+                            credentials = credentials.copy(identity = data)
+                        }
+                    },
+                    modifier = Modifier
+                        .width(90.dp)
+                        .focusRequester(focusRequester3),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Done
+                    ),
+                    placeholder = "HK"
+                )
+            }
+
+            Spacer(modifier = Modifier.height(30.dp))
+
             Text(
-                "finder",
-                color = Accent100,
-                style = TextStyle(
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp)
+                "Marka vozila",
+                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
+                modifier = Modifier.padding(bottom = 10.dp)
             )
+
+            BasicInput(
+                value = credentials.brand,
+                onChange = { data -> credentials = credentials.copy(brand = data) },
+                placeholder = "Fiat",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            Button(
+                onClick = {
+
+                    addNewCar(userId, credentials)
+                    selectedImageUri?.let { uri ->
+                        val id2: Long = userId ?: 0L
+                        viewModel.updateImage(id2, uri, context = this@AddNewCarActivity)
+                    }
+                    lifecycleScope.launch {
+                        delay(2000) // 4000 milliseconds = 4 seconds
+                        navigateToHome()
+                    }
+
+                },
+                enabled = credentials.isNotEmpty(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .align(Alignment.CenterHorizontally),
+                shape = RoundedCornerShape(5.dp),
+                colors = ButtonColors(
+                    containerColor = Accent100,
+                    contentColor = White100,
+                    disabledContentColor = Dark100,
+                    disabledContainerColor = Gray100
+                )
+            ) {
+                Text(
+                    "DODAJTE VOZILO",
+                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                )
+            }
         }
     }
-}
 
-@Composable
-private fun Body(){
 
-    Column(
-        modifier = Modifier.padding(horizontal = 25.dp, vertical = 150.dp)
+    @Composable
+    private fun Input(
+        value: String,
+        onChange: (String) -> Unit,
+        modifier: Modifier = Modifier,
+        placeholder: String,
+        keyboardOptions: KeyboardOptions
     ) {
-        Text(
-            "Vaše vozilo",
-            style = TextStyle(
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
-    }
-}
-
-@Composable
-private fun AddNewCarForm(userId: Long?, addNewCar : (Long?, Credentials) -> Unit) {
-    val (focusRequester1, focusRequester2, focusRequester3) = remember { FocusRequester.createRefs() }
-
-    // Lokalna kontrola tastature
-    val keyboardController = LocalSoftwareKeyboardController.current
-
-    var credentials by remember { mutableStateOf(Credentials()) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 25.dp, vertical = 250.dp)
-    ) {
-    Text(
-        "Registraciona tablica",
-        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
-        modifier = Modifier.padding(bottom = 10.dp)
-    )
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .align(Alignment.CenterHorizontally)
-    ) {
-        Input(
-            value = credentials.city,
-            onChange = { data ->
-                if (data.length == 2) {
-                    credentials = credentials.copy(city = data)
-                    focusRequester2.requestFocus()
-                } else if (data.length < 2) {
-                    credentials = credentials.copy(city = data)
-                }
-            },
-            modifier = Modifier
-                .width(90.dp)
-                .focusRequester(focusRequester1),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Next
-            ),
-            placeholder = "BG"
-        )
-
-        Text("-",
-            style = TextStyle(
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            modifier = modifier,
+            textStyle = TextStyle(
                 fontSize = 25.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
 
-        Input(
-            value = credentials.number,
-            onChange = { data ->
-                if (data.length == 3) {
-                    credentials = credentials.copy(number = data)
-                    focusRequester3.requestFocus()
-                } else if (data.length < 3) {
-                    credentials = credentials.copy(number = data)
-                }
-            },
-            modifier = Modifier
-                .width(110.dp)
-                .focusRequester(focusRequester2),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Next
             ),
-            placeholder = "175"
-        )
-
-        Text("-",
-            style = TextStyle(
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
-
-        Input(
-            value = credentials.identity,
-            onChange = { data ->
-                if (data.length == 2) {
-                    credentials = credentials.copy(identity = data)
-                    keyboardController?.hide()
-                } else if (data.length < 2) {
-                    credentials = credentials.copy(identity = data)
-                }
+            placeholder = {
+                Text(
+                    placeholder,
+                    style = TextStyle(
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    ),
+                    color = Gray30
+                )
             },
-            modifier = Modifier
-                .width(90.dp)
-                .focusRequester(focusRequester3),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Done
-            ),
-            placeholder = "HK"
+            keyboardOptions = keyboardOptions
         )
     }
 
-    Spacer(modifier = Modifier.height(30.dp))
-
-    Text(
-        "Marka vozila",
-        style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium),
-        modifier = Modifier.padding(bottom = 10.dp)
-    )
-
-    BasicInput(
-        value = credentials.brand,
-        onChange = { data -> credentials = credentials.copy(brand = data) },
-        placeholder = "Fiat",
-        modifier = Modifier
-            .fillMaxWidth()
-            .align(Alignment.CenterHorizontally)
-    )
-
-    Spacer(modifier = Modifier.height(30.dp))
-
-    Button(
-        onClick = { addNewCar(userId, credentials) },
-        enabled = credentials.isNotEmpty(),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .align(Alignment.CenterHorizontally),
-        shape = RoundedCornerShape(5.dp),
-        colors = ButtonColors(
-            containerColor = Accent100,
-            contentColor = White100,
-            disabledContentColor = Dark100,
-            disabledContainerColor = Gray100
-        )
-    ) {
-        Text(
-            "DODAJTE VOZILO",
-            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            )
-        }
-    }
-}
-
-
-@Composable
-private fun Input(
-    value: String,
-    onChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String,
-    keyboardOptions: KeyboardOptions
-    ) {
-    OutlinedTextField(
-    value = value,
-    onValueChange = onChange,
-    modifier = modifier,
-    textStyle = TextStyle(
-        fontSize = 25.sp,
-        fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Center
-
-    ),
-    placeholder = { Text(
-        placeholder,
-        style = TextStyle(
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        ),
-        color = Gray30
-    ) },
-    keyboardOptions = keyboardOptions
-    )
-}
-
-@Composable
-private fun BasicInput(
+    @Composable
+    private fun BasicInput(
         value: String,
         onChange: (String) -> Unit,
         placeholder: String,
         modifier: Modifier = Modifier
     ) {
 
-    OutlinedTextField(
-    value = value,
-    placeholder = { Text(
-        placeholder,
-        style = TextStyle(
-            textAlign = TextAlign.Center
-        ),
-        color = Gray30
-    ) },
-        onValueChange = onChange,
-        modifier = modifier
-    )
-}
+        OutlinedTextField(
+            value = value,
+            placeholder = {
+                Text(
+                    placeholder,
+                    style = TextStyle(
+                        textAlign = TextAlign.Center
+                    ),
+                    color = Gray30
+                )
+            },
+            onValueChange = onChange,
+            modifier = modifier
+        )
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ParkFinderTheme {
-        Header(navigateBack = {})
-        Body()
-        AddNewCarForm( userId = 1, { userId, creds -> {} })
+    @Preview(showBackground = true)
+    @Composable
+    fun GreetingPreview() {
+        ParkFinderTheme {
+            Header(navigateBack = {})
+            Body()
+            AddNewCarForm(userId = 1, { userId, creds -> {} })
+        }
     }
 }

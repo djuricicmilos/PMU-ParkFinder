@@ -255,12 +255,16 @@ class CarListActivity : ComponentActivity() {
                             selectedVehicle?.let { vehicle ->
                                 coroutineScope.launch {
                                     Log.d("TAAAAG", vehicle.toString())
-                                    vehiclesList.value =
-                                        vehiclesList.value.filter { it.id != vehicle.id }
-                                            .toMutableList()
+
 
                                     viewModel.deleteCar(vehicle.id)
-                                    reloadActivity()
+                                    vehiclesList.value = vehiclesList.value.toMutableList().apply {
+                                        removeIf { it.id == vehicle.id }
+                                    }
+                                    vehiclesList.value = vehiclesList.value.toMutableList().apply {
+                                        removeIf { it.id == vehicle.id }
+                                    }
+                                   // reloadActivity()
                                 }
                             }
                             showDialog = false
