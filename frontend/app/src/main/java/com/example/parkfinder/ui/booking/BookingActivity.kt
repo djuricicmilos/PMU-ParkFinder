@@ -84,6 +84,13 @@ class BookingActivity : ComponentActivity() {
         this.viewModel.getParkingPlace(parkingPlaceId)
         this.viewModel.getDistanceBetweenPlaces("Nikole Pasica 20", "Srete Mladenovica")
 
+        val token = SessionManager.getToken(this)
+        val userId = SessionManager.getUserIdFromToken(token)
+
+        if (userId != -1L) {
+            this.viewModel.getCarList(userId)
+        }
+
         viewModel.googleMapsResult.observe(this) {
             it?.let { result ->
                 when (result) {
@@ -117,6 +124,19 @@ class BookingActivity : ComponentActivity() {
                     is BaseResponse.Content -> {
                         stopLoading()
                         showToast("Uspesno kreirana rezervacija")
+                    }
+                    is BaseResponse.Error -> processError(result.message)
+                }
+            }
+        }
+
+        viewModel.carResult.observe(this) {
+            it?.let { result ->
+                when (result) {
+                    is BaseResponse.Loading -> showLoading()
+                    is BaseResponse.Content -> {
+                        stopLoading()
+                        showToast("Uspesno primljena lista vozila korisnika.")
                     }
                     is BaseResponse.Error -> processError(result.message)
                 }

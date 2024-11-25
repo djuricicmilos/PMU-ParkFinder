@@ -7,15 +7,20 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.parkfinder.BuildConfig
+import com.example.parkfinder.data.DTO.requests.car.GetCarByUserIdRequest
 import com.example.parkfinder.data.DTO.requests.googleMaps.DistanceMatrixRequest
+import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
 import com.example.parkfinder.data.DTO.requests.reservation.AddReservationRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.car.CarResponse
+import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResult
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.models.Reservation
+import com.example.parkfinder.data.repository.CarRepository
 import com.example.parkfinder.data.repository.GoogleMapsRepository
 import com.example.parkfinder.data.repository.ParkingPlaceRepository
 import com.example.parkfinder.data.repository.ReservationRepository
@@ -26,12 +31,12 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
     val googleMapsRepository = GoogleMapsRepository()
     val parkingPlaceRepository = ParkingPlaceRepository()
     val reservationRepository = ReservationRepository()
-    //val carRepository = CarRepository()
+    val carRepository = CarRepository()
 
     val googleMapsResult: MutableLiveData<BaseResponse<DistanceMatrix>> = MutableLiveData()
     val parkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>> = MutableLiveData()
     val reservationResult: MutableLiveData<BaseResponse<Reservation>> = MutableLiveData()
-    //val carResult: MutableLiveData<CarResponse<>> = MutableLiveData()
+    val carResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>> = MutableLiveData()
 
     val selectedCarItem = mutableStateOf<ParkingPlaceResponse?>(null)
     val carsList = mutableStateOf<List<ParkingResponse>>(emptyList())
@@ -149,6 +154,40 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
 
             } catch (ex: Exception) {
                 reservationResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
+
+    fun getCarList(userId: Long)
+    {
+        carResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val carListRequest = GetCarByUserIdRequest(
+                    id = userId
+                )
+
+                val response = carRepository.GetCarByUser(carListRequest)
+                Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
+                if (response?.body()!!.isSuccess) {
+                    carResult.value = BaseResponse.Content<GetCarByUserIdResponse>(
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d(
+                        "response.body()?.isSuccess",
+                        carResult.value.toString()
+                    )
+                } else {
+                    carResult.value =
+                        BaseResponse.Error(response.body()?.message)
+                }
+
+            } catch (ex: Exception) {
+                carResult.value = BaseResponse.Error(ex.message)
             }
         }
     }
