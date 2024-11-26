@@ -49,6 +49,7 @@ import com.example.parkfinder.ui.user.ProfileActivity
 import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.util.SessionManager
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.launch
 
 data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String,val id:Long )
 
@@ -169,6 +170,7 @@ class CarListActivity : ComponentActivity() {
     ) {
         var showDialog by remember { mutableStateOf(false) }
         var selectedVehicle by remember { mutableStateOf<Vehicle?>(null) }
+        val coroutineScope = rememberCoroutineScope() // Move here
 
         var searchQuery by remember { mutableStateOf("") }
         val filteredVehicles = vehicles.filter {
@@ -251,11 +253,19 @@ class CarListActivity : ComponentActivity() {
                     confirmButton = {
                         TextButton(onClick = {
                             selectedVehicle?.let { vehicle ->
-                                Log.d("TAAAAG", vehicle.toString())
-                                vehiclesList.value = vehiclesList.value.filter { it.id != vehicle.id }.toMutableList()
+                                coroutineScope.launch {
+                                    Log.d("TAAAAG", vehicle.toString())
 
-                                viewModel.deleteCar(vehicle.id)
-                                reloadActivity()
+
+                                    viewModel.deleteCar(vehicle.id)
+                                    vehiclesList.value = vehiclesList.value.toMutableList().apply {
+                                        removeIf { it.id == vehicle.id }
+                                    }
+                                    vehiclesList.value = vehiclesList.value.toMutableList().apply {
+                                        removeIf { it.id == vehicle.id }
+                                    }
+                                   // reloadActivity()
+                                }
                             }
                             showDialog = false
                         }) {

@@ -93,7 +93,7 @@ class ParkingDetailsActivity : ComponentActivity(){
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        this.viewModel.getFullDataAboutParking(intent.getStringExtra("parkingId")?.toLong() ?: "1".toLong())
+        this.viewModel.getFullDataAboutParking(intent.getLongExtra("parkingId", -1L))
 
         viewModel.getFullDataAboutParkingResult.observe(this) {
             when (it) {
