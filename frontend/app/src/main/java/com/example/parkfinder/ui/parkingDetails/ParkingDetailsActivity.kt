@@ -1,5 +1,7 @@
 package com.example.parkfinder.ui.parkingDetails
 
+import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -61,6 +63,9 @@ import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.ui.booking.BookingActivity
+import com.example.parkfinder.ui.booking.BookingView
+import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -115,9 +120,27 @@ class ParkingDetailsActivity : ComponentActivity(){
                 parkingDetails?.let { ParkingDetailsView(
                     parkingDetails = it,
                     onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
-                    parkingPlaceSelected = selectedParkingPlace) }
+                    parkingPlaceSelected = selectedParkingPlace,
+                    navigateToBooking = { navigateToBooking() },
+                    navigateBack = { navigateBack() }
+                ) }
             }
         }
+    }
+
+    private fun navigateToBooking() {
+        val intent = Intent(this, BookingActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        selectedParkingPlace?.let { intent.putExtra("parkingPlaceId", it.id as Long) }
+        startActivity(intent)
+    }
+
+    private fun navigateBack() {
+        val intent = Intent(this, ParkingSearchActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
     }
 
     fun showLoading() {
@@ -142,7 +165,9 @@ class ParkingDetailsActivity : ComponentActivity(){
 fun ParkingDetailsView(
     parkingDetails: ParkingFullResponse,
     onSelect: (ParkingPlaceResponse) -> Unit,
-    parkingPlaceSelected: ParkingPlaceResponse?
+    parkingPlaceSelected: ParkingPlaceResponse?,
+    navigateToBooking: () -> Unit,
+    navigateBack: () -> Unit
 ) {
 
     val floorPosition = remember {
@@ -153,7 +178,7 @@ fun ParkingDetailsView(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
     ) {
-        Header(navigateBack = {})
+        Header(navigateBack = { navigateBack() })
 
         Details(
             parkingDetails = parkingDetails,
@@ -165,7 +190,8 @@ fun ParkingDetailsView(
             parkingPlaces = parkingDetails.parkingPlaces,
             currentFloor = floorPosition.value,
             onSelect = onSelect,
-            parkingPlaceSelected = parkingPlaceSelected)
+            parkingPlaceSelected = parkingPlaceSelected,
+            navigateToBooking = navigateToBooking)
     }
 }
 
@@ -393,7 +419,8 @@ fun ParkingSpaces(
     parkingPlaces: List<ParkingPlaceResponse>,
     currentFloor: Int,
     onSelect: (ParkingPlaceResponse) -> Unit,
-    parkingPlaceSelected: ParkingPlaceResponse?) {
+    parkingPlaceSelected: ParkingPlaceResponse?,
+    navigateToBooking: () -> Unit) {
 
     val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
 
@@ -435,36 +462,6 @@ fun ParkingSpaces(
                         onSelect = { onSelect(parkingPlace) }
                     )
                 }
-//                ParkingSpace(
-//                    name = "A1",
-//                    availability = Availability.FREE,
-//                    numOfStars = 5
-//                )
-//
-//                ParkingSpace(
-//                    name = "A2",
-//                    availability = Availability.FREE,
-//                    numOfStars = 3
-//                )
-//
-//                ParkingSpace(
-//                    name = "A3",
-//                    availability = Availability.RESERVED,
-//                    numOfStars = 5
-//                )
-//
-//                ParkingSpace(
-//                    name = "A4",
-//                    availability = Availability.TAKEN,
-//                    numOfStars = 2
-//                )
-//
-//                ParkingSpace(
-//                    name = "A5",
-//                    availability = Availability.FREE,
-//                    numOfStars = 5
-//                )
-
             }
 
             Column(
@@ -508,35 +505,6 @@ fun ParkingSpaces(
                             onSelect = { onSelect(parkingPlace) }
                         )
                     }
-//                ParkingSpace(
-//                    name = "A1",
-//                    availability = Availability.TAKEN,
-//                    numOfStars = 4
-//                )
-//
-//                ParkingSpace(
-//                    name = "A2",
-//                    availability = Availability.REPAIR,
-//                    numOfStars = 2
-//                )
-//
-//                ParkingSpace(
-//                    name = "A3",
-//                    availability = Availability.RESERVED,
-//                    numOfStars = 5
-//                )
-//
-//                ParkingSpace(
-//                    name = "A4",
-//                    availability = Availability.FREE,
-//                    numOfStars = 4
-//                )
-//
-//                ParkingSpace(
-//                    name = "A5",
-//                    availability = Availability.FREE,
-//                    numOfStars = 5
-//                )
             }
         }
 
@@ -563,7 +531,7 @@ fun ParkingSpaces(
                 )
         ) {
             Button(
-                onClick = { },
+                onClick = navigateToBooking,
                 enabled = parkingPlaceSelected != null,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -604,15 +572,17 @@ fun ParkingSpace(
     var borderColor = Free100
     var backgroundColor = Free50
 
-    if(status.id.toInt() == Availability.TAKEN.ordinal) {
+    if(status.id == Availability.TAKEN.value) {
+        Log.d("STATTUUUUUUUUUUUUUUUUUUUUUUUS", status.id.toInt().toString())
+        Log.d("ENUUUUUUUUUUUUUUUUUUUUUUUUUUUUM", Availability.TAKEN.ordinal.toString())
         borderColor = Taken100
         backgroundColor = Taken50
     }
-    else if(status.id.toInt() == Availability.REPAIR.ordinal) {
+    else if(status.id == Availability.REPAIR.value) {
         borderColor = Repair100
         backgroundColor = Repair50
     }
-    else if(status.id.toInt() == Availability.RESERVED.ordinal) {
+    else if(status.id == Availability.RESERVED.value) {
         borderColor = Reserved100
         backgroundColor = Reserved50
     }

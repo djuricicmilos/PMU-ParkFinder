@@ -50,6 +50,7 @@ namespace ParkFinder
             builder.Services.AddScoped<IParkingRepository, ParkingRepository>();
             builder.Services.AddScoped<IParkingPlaceRepository, ParkingPlaceRepository>();
             builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+            builder.Services.AddScoped<IParkingPlaceStatusRepository, ParkingPlaceStatusRepository>();
 
             //services
             builder.Services.AddHttpClient(); //mozda ce da pravi problem sa socket-ima

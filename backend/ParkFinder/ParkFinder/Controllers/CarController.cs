@@ -28,5 +28,19 @@ namespace ParkFinder.Controllers
         {
             return await carService.AddCar(request);
         }
+
+        [Authorize]
+        [HttpGet("GetCarsByUserId")]
+        public async Task<BaseResponse<GetCarsByUserIdResponse>> GetCarsByUserId([FromQuery] GetCarsByUserIdRequest request)
+        {
+            return await carService.GetCarsByUserId(request);
+        }
+
+        [Authorize]
+        [HttpDelete("DeleteCarById")]
+        public async Task<BaseResponse<GetCarsByUserIdResponse>> DeleteCarById([FromQuery] GetCarsByUserIdRequest request)
+        {
+            return await carService.DeleteCar(request);
+        }
     }
 }
