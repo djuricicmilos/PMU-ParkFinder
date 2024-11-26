@@ -129,16 +129,6 @@
         </activity>
 
         <activity
-            android:name=".ui.parkingDetails.ParkingDetailsActivity"
-            android:exported="true"
-            android:label="parking_details_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
             android:name=".ui.carList.CarListActivity"
             android:exported="true"
             android:label="Car_List_Activity"
@@ -158,6 +148,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.parkingDetails.ParkingDetailsActivity"
+            android:exported="true"
+            android:label="parking_details_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.booking.BookingActivity"
+            android:exported="true"
+            android:label="booking_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".ui.reservationList.ReservationListActivity"
             android:exported="true"
@@ -168,5 +181,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
     </application>
 </manifest>

@@ -21,6 +21,10 @@ interface ReservationApi {
         @Query("Id") Id: Long
     ) : Response<BaseApiResponse<ReservationsByUserIdResponse>>
 
+    @POST("Reservation/addReservation")
+    suspend fun doReservation(
+        @Body addReservationRequest: AddReservationRequest
+    ) : Response<BaseApiResponse<Reservation>>
 
     companion object {
         fun getApi(): ReservationApi? {

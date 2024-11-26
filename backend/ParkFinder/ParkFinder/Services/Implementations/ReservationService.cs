@@ -3,6 +3,7 @@ using ParkFinder.DTOs.Requests.Car;
 using ParkFinder.DTOs.Requests.Reservation;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Car;
+using ParkFinder.DTOs.Responses.ParkingPlace;
 using ParkFinder.DTOs.Responses.Reservation;
 using ParkFinder.Models;
 using ParkFinder.Repositories.Implementations;
@@ -17,12 +18,14 @@ namespace ParkFinder.Services.Implementations
         private readonly IUserService userService;
         private readonly IParkingPlaceService parkingPlaceService;
         private readonly IParkingRepository parkingRepository;
+        private readonly IParkingPlaceStatusRepository parkingPlaceStatusRepository;
 
-        public ReservationService(IReservationRepository reservationRepository, IUserService userService, IParkingPlaceService parkingPlaceService, IParkingRepository parkingRepository)
+        public ReservationService(IReservationRepository reservationRepository, IUserService userService, IParkingPlaceService parkingPlaceService, IParkingPlaceStatusRepository parkingPlaceStatusRepository, IParkingRepository parkingRepository)
         {
             this.reservationRepository = reservationRepository;
             this.userService = userService;
             this.parkingPlaceService = parkingPlaceService;
+            this.parkingPlaceStatusRepository = parkingPlaceStatusRepository;
             this.parkingRepository = parkingRepository;
         }
 
@@ -62,6 +65,30 @@ namespace ParkFinder.Services.Implementations
 
             if (newReservation != null)
             {
+                var parkingPlaceStatus = await parkingPlaceStatusRepository.GetParkingPlaceStatusById(2);
+
+                if (parkingPlaceStatus == null)
+                {
+                    return new BaseResponse<ReservationResponse>
+                    {
+                        IsSuccess = false,
+                        Message = "Ne postoji trazeni status.",
+                        Data = []
+                    };
+                }
+
+                var response = await parkingPlaceService.UpdateParkingPlace(newReservation.ParkingPlaceId, parkingPlaceStatus);
+
+                if (response.IsSuccess == false)
+                {
+                    return new BaseResponse<ReservationResponse>
+                    {
+                        IsSuccess = false,
+                        Message = "Status nije promenjen.",
+                        Data = []
+                    };
+                }
+
                 return new BaseResponse<ReservationResponse>
                 {
                     IsSuccess = true,

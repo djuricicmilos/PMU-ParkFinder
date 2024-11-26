@@ -439,7 +439,9 @@ fun SearchBar(onSearch: (String) -> Unit) {
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(8.dp)
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier
+                .width(270.dp)
         )
     }
 }
@@ -450,7 +452,6 @@ fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: () -> U
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .height(65.dp)
             .fillMaxWidth()
             .padding(top = 15.dp, end = 5.dp)
     )
