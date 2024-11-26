@@ -294,7 +294,11 @@ class UpdateProfileActivity : ComponentActivity() {
                             )
                             OutlinedTextField(
                                 value = name,
-                                onValueChange = { name = it },
+                                onValueChange = {
+                                    if (it.length <= 34) { // Replace 20 with the desired maximum length
+                                        name = it
+                                    }
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
 
@@ -312,7 +316,11 @@ class UpdateProfileActivity : ComponentActivity() {
                             )
                             OutlinedTextField(
                                 value = lastName,
-                                onValueChange = { lastName = it },
+                                onValueChange = {
+                                    if (it.length <= 34) { // Replace 20 with the desired maximum length
+                                        lastName = it
+                                    }
+                                },
 
                                 modifier = Modifier.fillMaxWidth()
 
@@ -336,7 +344,11 @@ class UpdateProfileActivity : ComponentActivity() {
 
                             OutlinedTextField(
                                 value = phone,
-                                onValueChange = { phone = it },
+                                onValueChange = {
+                                    if (it.length <= 34) { // Replace 20 with the desired maximum length
+                                        phone = it
+                                    }
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(modifier = Modifier.height(20.dp))
