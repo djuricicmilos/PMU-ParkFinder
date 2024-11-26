@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -40,6 +41,8 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,8 +55,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.ImagePainter
+import coil.compose.rememberAsyncImagePainter
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.Distance
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
 import com.example.parkfinder.data.DTO.responses.googleMaps.Duration
@@ -136,7 +142,7 @@ class BookingActivity : ComponentActivity() {
                     is BaseResponse.Loading -> showLoading()
                     is BaseResponse.Content -> {
                         stopLoading()
-                        showToast("Uspesno primljena lista vozila korisnika.")
+                        result.data?.let { it1 -> viewModel.setCarsList(it1) }
                     }
                     is BaseResponse.Error -> processError(result.message)
                 }
@@ -148,7 +154,8 @@ class BookingActivity : ComponentActivity() {
                 BookingView(
                     navigateBack = { navigateBack() },
                     carsList = viewModel.carsList.value,
-                    selectedCarItem = viewModel.selectedCarItem.value,
+                    saveSelectedCar = { car -> saveSelectedCar (car) },
+                    isSelectedCar = { isSelectedCar() },
                     doReservation = { doReservation() },
                     choosenParkingPlace = viewModel.choosenParkingPlace.value,
                     distanceMatrixValue = viewModel.distanceMatrix.value
@@ -174,6 +181,21 @@ class BookingActivity : ComponentActivity() {
         }
     }
 
+    fun saveSelectedCar(car: GetCarByUserIdResponse)
+    {
+        viewModel.selectedCarItem.value = car;
+    }
+
+    fun isSelectedCar(): Boolean
+    {
+        if(viewModel.selectedCarItem.value != null)
+        {
+            return true
+        }
+
+        return false
+    }
+
     fun showLoading() {
         //vidljivost progress bar-a = View.VISIBLE
     }
@@ -195,8 +217,9 @@ class BookingActivity : ComponentActivity() {
 @Composable
 fun BookingView(
     navigateBack: () -> Unit,
-    carsList: List<ParkingResponse>,
-    selectedCarItem: ParkingPlaceResponse?,
+    carsList: List<GetCarByUserIdResponse>,
+    saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
+    isSelectedCar: () -> Boolean,
     doReservation: () -> Unit,
     choosenParkingPlace: ParkingPlaceResponse?,
     distanceMatrixValue: DistanceMatrix?
@@ -206,7 +229,8 @@ fun BookingView(
 
         ReservationDetails(
             carsList,
-            selectedCarItem,
+            saveSelectedCar,
+            isSelectedCar,
             doReservation,
             choosenParkingPlace,
             distanceMatrixValue
@@ -255,13 +279,17 @@ fun Header(navigateBack: () -> Unit) {
 
 @Composable
 fun ReservationDetails(
-    carsList: List<ParkingResponse>,
-    carItemSelected: ParkingPlaceResponse?,
+    carsList: List<GetCarByUserIdResponse>,
+    saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
+    isSelectedCar: () -> Boolean,
     doReservation: () -> Unit,
     choosenParkingPlace: ParkingPlaceResponse?,
     distanceMatrixValue: DistanceMatrix?
 )
 {
+    val isSelected = remember { mutableStateOf(false) }
+    val time = distanceMatrixValue?.duration?.text?.let { addTimeToCurrentTime(it) }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -359,7 +387,6 @@ fun ReservationDetails(
 
                 Spacer(modifier = Modifier.padding(end = 10.dp))
 
-                val time = distanceMatrixValue?.duration?.text?.let { addTimeToCurrentTime(it) }
                 TimeSpace(time)
 
             }
@@ -384,7 +411,10 @@ fun ReservationDetails(
         ) {
             LazyColumn {
                 items(carsList) { car ->
-                    CarItem(carData = car)
+                    CarItem(
+                        carData = car,
+                        saveSelectedCar = saveSelectedCar
+                    )
                 }
             }
         }
@@ -402,8 +432,7 @@ fun ReservationDetails(
         ) {
             Button(
                 onClick = doReservation,
-//                enabled = carItemSelected != null,
-                enabled = true,
+                enabled = isSelectedCar(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -481,7 +510,7 @@ fun TimeSpace(
     Button(
         onClick = {},
         modifier = Modifier
-            .width(110.dp)
+            .width(120.dp)
             .height(50.dp)
             .border(
                 color = borderColor,
@@ -494,6 +523,7 @@ fun TimeSpace(
             disabledContainerColor = backgroundColor,
             disabledContentColor = White100
         ),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(
@@ -516,82 +546,41 @@ fun TimeSpace(
                 }
 
                 Spacer(
-                    modifier = Modifier.width(10.dp)
+                    modifier = Modifier.width(5.dp)
                 )
 
                 Icon(
                     Icons.Default.AccessTime,
-                    contentDescription = ""
+                    contentDescription = "",
+                    modifier = Modifier
+                        .size(30.dp)
                 )
             }
         }
     }
 }
 
-//@Composable
-//fun CarItem(carData: ParkingResponse) //ispraviti na Car
-//{
-//    var borderColor = Free100
-//    var backgroundColor = Free50
-//
-//    Card(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .padding(vertical = 4.dp),
-//        shape = MaterialTheme.shapes.medium,
-//        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-//    ) {
-//        Row(
-//            verticalAlignment = Alignment.CenterVertically,
-//            modifier = Modifier.padding(8.dp)
-//        ) {
-//            Image(
-//                painter = painterResource(R.drawable.parking),
-//                contentDescription = "Profile Image",
-//                contentScale = ContentScale.Crop,
-//                modifier = Modifier
-//                    .size(48.dp)
-//                    .padding(4.dp)
-//                    .background(
-//                        Color.Gray.copy(alpha = 0.1f),
-//                        shape = RoundedCornerShape(24.dp)
-//                    )
-//            )
-//            Spacer(modifier = Modifier.width(8.dp))
-//
-//            Column(modifier = Modifier.weight(1f)) {
-//                Text(text = "BMW", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-//                Text(text = "KG-204-HK", color = Color.Gray)
-//            }
-//
-//
-//            RadioButton(
-//                onClick = {},
-//                colors = RadioButtonColors(
-//                    selectedColor = backgroundColor,
-//                    unselectedColor = borderColor,
-//                    disabledSelectedColor = Color.White,
-//                    disabledUnselectedColor = Color.Red
-//                ),
-//                selected = false,
-//                enabled = true,
-//                modifier = Modifier.scale(1.5f)
-//            )
-//
-//        }
-//    }
-//    Spacer(
-//        modifier = Modifier.height(10.dp)
-//    )
-//}
+fun parsePlateNumber(plateNumber: String): String {
+    val regex = Regex("^[A-Z]{2}\\d{3,4}[A-Z]{2}\$")
+    if (regex.matches(plateNumber)) {
+        val cityCode = plateNumber.substring(0, 2)
+        val numbers = plateNumber.substring(2, plateNumber.length - 2)
+        val letters = plateNumber.substring(plateNumber.length - 2)
+
+        return "$cityCode - $numbers - $letters"
+    } else {
+        return plateNumber
+    }
+}
 
 @Composable
 fun CarItem(
-    carData: ParkingResponse, //ispraviti na Car
+    carData: GetCarByUserIdResponse,
+    saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var borderColor = Free100
-    var backgroundColor = Free50
+    var color = Free100
+    val isSelected = remember { mutableStateOf(false) }
 
     ElevatedCard (
         modifier = modifier
@@ -617,7 +606,7 @@ fun CarItem(
                     .clip(RoundedCornerShape(8.dp))
             ) {
                 Image(
-                    painter = painterResource(R.drawable.parking),
+                    painter = rememberAsyncImagePainter(carData.imageUrl),
                     contentDescription = "Parking image",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.matchParentSize()
@@ -629,13 +618,12 @@ fun CarItem(
                 modifier = Modifier
                     .fillMaxHeight()
                     .padding(
-                        vertical = 3.dp,
-                        horizontal = 5.dp)
+                        vertical = 15.dp,
+                        horizontal = 15.dp)
                     .width(160.dp)
             ) {
                 Text(
-                    "BMW",
-                    //carData.brand,
+                    carData.brand,
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -643,8 +631,7 @@ fun CarItem(
                 )
 
                 Text(
-                    "KG - 123 - HK",
-                    //carData.plateNumber,
+                    parsePlateNumber(carData.plateNumber),
                     style = TextStyle(
                         color = Gray30
                     )
@@ -652,14 +639,20 @@ fun CarItem(
             }
 
             RadioButton(
-                onClick = {},
+                onClick = {
+                    isSelected.value = !isSelected.value
+                    if(isSelected.value)
+                    {
+                        saveSelectedCar(carData)
+                    }
+                },
                 colors = RadioButtonColors(
-                    selectedColor = backgroundColor,
-                    unselectedColor = borderColor,
+                    selectedColor = color,
+                    unselectedColor = color,
                     disabledSelectedColor = Color.White,
                     disabledUnselectedColor = Color.Red
                 ),
-                selected = false,
+                selected = isSelected.value,
                 enabled = true,
                 modifier = Modifier.scale(1.5f)
             )
@@ -675,7 +668,8 @@ fun GreetingPreview() {
         BookingView(
             navigateBack = {},
             carsList = emptyList(),
-            selectedCarItem = ParkingPlaceResponse(id = 1, name= "", floorNumber = 1, rate = 2.0, status = ParkingPlaceStatusResponse(id=1, name="")),
+            saveSelectedCar = {},
+            isSelectedCar = fun(): Boolean{ return false },
             doReservation = {},
             choosenParkingPlace = ParkingPlaceResponse(id = 1, name = "A1", floorNumber =  0, rate = 3.0, status = ParkingPlaceStatusResponse(id = 1, name = "FREE")),
             distanceMatrixValue = DistanceMatrix(distance = Distance(text = "33 km", value = 33000), duration = Duration(text = "2 hours", value = 120), status = "OK")

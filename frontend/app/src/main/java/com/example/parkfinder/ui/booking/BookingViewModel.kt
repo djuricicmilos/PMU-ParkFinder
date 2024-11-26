@@ -38,12 +38,12 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
     val reservationResult: MutableLiveData<BaseResponse<Reservation>> = MutableLiveData()
     val carResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>> = MutableLiveData()
 
-    val selectedCarItem = mutableStateOf<ParkingPlaceResponse?>(null)
-    val carsList = mutableStateOf<List<ParkingResponse>>(emptyList())
+    val selectedCarItem = mutableStateOf<GetCarByUserIdResponse?>(null)
+    val carsList = mutableStateOf<List<GetCarByUserIdResponse>>(emptyList())
     val choosenParkingPlace = mutableStateOf<ParkingPlaceResponse?>(null)
     val distanceMatrix = mutableStateOf<DistanceMatrix?>(null)
 
-    fun setSelectedCar(item: ParkingPlaceResponse?) {
+    fun setSelectedCar(item: GetCarByUserIdResponse?) {
         selectedCarItem.value = item
     }
 
@@ -52,7 +52,7 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
         distanceMatrix.value = item
     }
 
-    fun setCarsList(list: List<ParkingResponse>) {
+    fun setCarsList(list: List<GetCarByUserIdResponse>) {
         carsList.value = list
     }
 

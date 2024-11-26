@@ -65,6 +65,7 @@ import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceRespon
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
 import com.example.parkfinder.ui.booking.BookingActivity
 import com.example.parkfinder.ui.booking.BookingView
+import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -120,8 +121,9 @@ class ParkingDetailsActivity : ComponentActivity(){
                     parkingDetails = it,
                     onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
                     parkingPlaceSelected = selectedParkingPlace,
-                    navigateToBooking = { navigateToBooking() } )
-                }
+                    navigateToBooking = { navigateToBooking() },
+                    navigateBack = { navigateBack() }
+                ) }
             }
         }
     }
@@ -131,6 +133,13 @@ class ParkingDetailsActivity : ComponentActivity(){
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         selectedParkingPlace?.let { intent.putExtra("parkingPlaceId", it.id as Long) }
+        startActivity(intent)
+    }
+
+    private fun navigateBack() {
+        val intent = Intent(this, ParkingSearchActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
 
@@ -157,7 +166,8 @@ fun ParkingDetailsView(
     parkingDetails: ParkingFullResponse,
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
-    navigateToBooking: () -> Unit
+    navigateToBooking: () -> Unit,
+    navigateBack: () -> Unit
 ) {
 
     val floorPosition = remember {
@@ -168,7 +178,7 @@ fun ParkingDetailsView(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
     ) {
-        Header(navigateBack = {})
+        Header(navigateBack = { navigateBack() })
 
         Details(
             parkingDetails = parkingDetails,
