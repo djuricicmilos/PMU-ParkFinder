@@ -48,11 +48,16 @@ namespace ParkFinder.Services.Implementations
 
             if (newCar != null)
             {
+
+                var carResponse = new GetCarResponse
+                {
+                    Id= newCar.Id
+                };
                 return new BaseResponse<GetCarResponse>
                 {
                     IsSuccess = true,
                     Message = "Uspešno dodato vozilo.",
-                    Data = []
+                    Data = [carResponse]
                 };
             }
             else

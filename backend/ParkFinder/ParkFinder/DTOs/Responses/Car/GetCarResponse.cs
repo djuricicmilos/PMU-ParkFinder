@@ -2,5 +2,6 @@
 {
     public class GetCarResponse
     {
+        public long Id { get; set; }
     }
 }
