@@ -182,5 +182,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.navigation.NavigationActivity"
+            android:exported="true"
+            android:label="navigation_activity"
+            android:theme="@style/Theme.ParkFinder">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
