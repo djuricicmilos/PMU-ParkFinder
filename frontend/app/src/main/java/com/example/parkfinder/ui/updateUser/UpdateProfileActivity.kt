@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -55,10 +56,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,6 +71,7 @@ import androidx.lifecycle.LiveData
 import coil.compose.rememberImagePainter
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
+import com.example.parkfinder.ui.changePassword.ChangePasswordActivity
 import com.example.parkfinder.ui.user.ProfileActivity
 import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.ui.theme.Accent100
@@ -97,7 +103,9 @@ class UpdateProfileActivity : ComponentActivity() {
                 UpdateUserInfo(
                     userId,
                     profileResult = viewModel2.profileResult,
-                    UpdateInfo = {  })
+                    UpdatePassword = {
+                        goToPasswordUpdate()
+                    })
             }
         }
     }
@@ -108,7 +116,13 @@ class UpdateProfileActivity : ComponentActivity() {
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-
+    private fun goToPasswordUpdate() {
+        Log.d("@@@@","OVO")
+        val intent = Intent(this, ChangePasswordActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
 
 
 
@@ -156,12 +170,20 @@ class UpdateProfileActivity : ComponentActivity() {
 
 
     }
-
+    class CustomPasswordVisualTransformation : VisualTransformation {
+        override fun filter(text: AnnotatedString): TransformedText {
+            return if (text.text.isBlank()) {
+                PasswordVisualTransformation().filter(AnnotatedString("•••••"))
+            } else {
+                PasswordVisualTransformation().filter(text)
+            }
+        }
+    }
     @Composable
     private fun UpdateUserInfo(
         Id: Long,
         profileResult: LiveData<BaseResponse<ProfileResponse>>,
-        UpdateInfo: () -> Unit
+        UpdatePassword: () -> Unit
     ) {
 
         val profileData by profileResult.observeAsState()
@@ -272,7 +294,11 @@ class UpdateProfileActivity : ComponentActivity() {
                             )
                             OutlinedTextField(
                                 value = name,
-                                onValueChange = { name = it },
+                                onValueChange = {
+                                    if (it.length <= 34) { // Replace 20 with the desired maximum length
+                                        name = it
+                                    }
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
 
@@ -290,38 +316,18 @@ class UpdateProfileActivity : ComponentActivity() {
                             )
                             OutlinedTextField(
                                 value = lastName,
-                                onValueChange = { lastName = it },
-
-                                modifier = Modifier.fillMaxWidth()
-
-                            )
-
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            Text(
-                                text = "Šifra",
-                                style = TextStyle(
-                                    color = Color.Black,
-                                    fontSize = 21.sp,
-                                    fontWeight = FontWeight.ExtraBold
-                                ),
-                                modifier = Modifier.align(Alignment.Start)
-
-                            )
-                            OutlinedTextField(
-                                value = password,
-                                onValueChange = { password = it },
-                                trailingIcon = {
-                                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                        Icon(
-                                            imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                                            contentDescription = if (passwordVisible) "Hide password" else "Show password"
-                                        )
+                                onValueChange = {
+                                    if (it.length <= 34) { // Replace 20 with the desired maximum length
+                                        lastName = it
                                     }
                                 },
-                                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+
                                 modifier = Modifier.fillMaxWidth()
+
                             )
+
+
+
 
                             Spacer(modifier = Modifier.height(14.dp))
 
@@ -338,11 +344,33 @@ class UpdateProfileActivity : ComponentActivity() {
 
                             OutlinedTextField(
                                 value = phone,
-                                onValueChange = { phone = it },
+                                onValueChange = {
+                                    if (it.length <= 34) { // Replace 20 with the desired maximum length
+                                        phone = it
+                                    }
+                                },
                                 modifier = Modifier.fillMaxWidth()
                             )
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Box(
+                                contentAlignment = Alignment.Center // Center content in the Box
+                            ) {
+                                Text(
+                                    text = "Promeni lozinku.",
+                                    style = TextStyle(
+                                        color = Color.Black,
+                                        fontSize = 21.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontStyle = FontStyle.Italic,
+                                        textDecoration = TextDecoration.Underline // Add underline to text
+                                    ),
+                                    modifier = Modifier.clickable {
+                                        UpdatePassword()
+                                    }
+                                )
+                            }
 
-                            Spacer(modifier = Modifier.height(46.dp))
+                            Spacer(modifier = Modifier.height(86.dp))
 
                             Button(
                                 onClick = {
@@ -351,12 +379,13 @@ class UpdateProfileActivity : ComponentActivity() {
                                     if(name.isNullOrEmpty() || phone.isNullOrEmpty() || lastName.isNullOrEmpty() )
                                         Toast.makeText(this@UpdateProfileActivity, "Polja nisu popunjena.", Toast.LENGTH_SHORT).show()
                                     else{
-                                        viewModel.updateProfile(1, name, lastName, "password", phone)
+                                        viewModel.updateProfile(Id, name, lastName, "password", phone)
                                         Toast.makeText(this@UpdateProfileActivity, "Profil je promenjen.", Toast.LENGTH_SHORT).show()
                                         selectedImageUri?.let { uri ->
-                                            viewModel.updateImage(1, uri, context =this@UpdateProfileActivity)
+                                            viewModel.updateImage(Id, uri, context =this@UpdateProfileActivity)
                                         }
                                     }
+
 
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = Accent100),
@@ -396,7 +425,7 @@ class UpdateProfileActivity : ComponentActivity() {
             UpdateUserInfo(
                 1,
                 profileResult = viewModel2.profileResult,
-                UpdateInfo = {  })
+                UpdatePassword = {  })
         }
     }
 }

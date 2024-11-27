@@ -14,12 +14,24 @@ namespace ParkFinder.Repositories.Implementations
             this.dbContext = dbContext;
         }
 
+        public async Task<ParkingPlace> GetParkingPlace(long id)
+        {
+            return await dbContext.ParkingPlace.FirstOrDefaultAsync(p => p.Id == id);
+        }
+
         public async Task<List<ParkingPlace>> GetParkingPlacesById(long parkingId)
         {
             return await dbContext.ParkingPlace
                     .Include(p => p.Status)
                     .Where(p => p.ParkingId == parkingId)
                     .ToListAsync();
+        }
+
+        public async Task<ParkingPlace> UpdateParkingPlace(ParkingPlace parkingPlace)
+        {
+            dbContext.Update(parkingPlace);
+            await dbContext.SaveChangesAsync();
+            return parkingPlace;
         }
     }
 }

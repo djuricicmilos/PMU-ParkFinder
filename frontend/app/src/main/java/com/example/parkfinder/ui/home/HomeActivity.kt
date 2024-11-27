@@ -49,7 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
+import com.example.parkfinder.ui.carList.CarListActivity
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
+import com.example.parkfinder.ui.reservationList.ReservationListActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
@@ -68,6 +70,7 @@ class HomeActivity : ComponentActivity(){
                     navigateToVehicle = { navigateToVehicle() },
                     navigateToMap = { navigateToMap() },
                     navigateToProfile = { navigateToProfile() },
+                    navigateToReservations = { navigateToReservations() },
                     logout = { logout() }
                 )
             }
@@ -89,12 +92,17 @@ class HomeActivity : ComponentActivity(){
     }
 
     private fun navigateToVehicle() {
-        val intent = Intent(this, AddNewCarActivity::class.java)
+        val intent = Intent(this, CarListActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-
+    private fun navigateToReservations() {
+        val intent = Intent(this, ReservationListActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
     private fun logout() {
         SessionManager.clearData(this)
 
@@ -110,6 +118,7 @@ fun DrawerStateDemo(
     navigateToVehicle: () -> Unit,
     navigateToProfile: () -> Unit,
     navigateToMap: () -> Unit,
+    navigateToReservations: () -> Unit,
     logout: () -> Unit
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -183,6 +192,20 @@ fun DrawerStateDemo(
 
                 NavigationDrawerItem(
                     label = { Text(
+                        text = "Rezervacije",
+                        color = Dark100,
+                        style = TextStyle(
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 17.sp)
+                    ) },
+                    selected = false,
+                    onClick = { navigateToReservations() }
+                )
+
+                HorizontalDivider()
+
+                NavigationDrawerItem(
+                    label = { Text(
                         text = "Odjavi se",
                         color = Dark100,
                         style = TextStyle(
@@ -221,7 +244,8 @@ fun GreetingPreview() {
         DrawerStateDemo(
             navigateToVehicle = { },
             navigateToMap = { },
-            navigateToProfile = { },
+            navigateToProfile = { } ,
+            navigateToReservations={ },
             logout = { }
         )
     }
