@@ -186,7 +186,7 @@
             android:name=".ui.navigation.NavigationActivity"
             android:exported="true"
             android:label="navigation_activity"
-            android:theme="@style/Theme.ParkFinder">
+            android:theme="@style/Theme.AppCompat.Light">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.LAUNCHER" />

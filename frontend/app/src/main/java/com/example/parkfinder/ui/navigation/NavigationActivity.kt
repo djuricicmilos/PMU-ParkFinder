@@ -1,4 +1,4 @@
-package com.example.navsdksingledestination
+package com.example.parkfinder.ui.navigation
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -115,6 +115,8 @@ class NavigationActivity : AppCompatActivity() {
                     mRoutingOptions = RoutingOptions()
                     mRoutingOptions!!.travelMode(RoutingOptions.TravelMode.DRIVING)
 
+                    Log.d("OVDEEEEEEEEEEEEEEEEEEEE", "SAAAAAAAAAAAAAAAAAAAAAAAAAM")
+
                     // Navigate to a place, specified by Place ID.
                     navigateToPlace(
                         SYDNEY_OPERA_HOUSE,
@@ -162,7 +164,7 @@ class NavigationActivity : AppCompatActivity() {
             displayMessage("Error starting navigation: Place ID is not supported.")
             return
         }
-
+        Log.d("SADDAAAAAAAAAAAAAAAAAAAAAAA", "SAAAAAAAAAAAAAM OVDEEEEEEEEEEEEEEEEE")
         // Create a future to await the result of the asynchronous navigator task.
         val pendingRoute =
             mNavigator!!.setDestination(destination, travelMode)
@@ -230,7 +232,7 @@ class NavigationActivity : AppCompatActivity() {
         private val TAG: String = NavigationActivity::class.java.simpleName
 
         // Define the Sydney Opera House by specifying its place ID.
-        private const val SYDNEY_OPERA_HOUSE = "ChIJ3S-JXmauEmsRUcIaWtf4MzE"
+        private const val SYDNEY_OPERA_HOUSE = "EiJTZXN0cmUgSmFuamnEhywgS3JhZ3VqZXZhYywgU2VyYmlhIi4qLAoUChIJi73yVDohV0cRpd9ZeSLFV_0SFAoSCdkP4N7bIFdHEWi5JEV4d_oN"
 
         // Set fields for requesting location permission.
         private const val PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION = 1
