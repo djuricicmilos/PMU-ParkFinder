@@ -17,18 +17,30 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        resConfigs("en")
+        multiDexEnabled = true
     }
 
     buildTypes {
-        release {
+//        release {
+//            isMinifyEnabled = false
+//            proguardFiles(
+//                getDefaultProguardFile("proguard-android-optimize.txt"),
+//                "proguard-rules.pro"
+//            )
+//        }
+
+        all{
             isMinifyEnabled = false
-            proguardFiles(
+            proguardFiles (
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -40,6 +52,11 @@ android {
         buildConfig = true
     }
 }
+
+//repositories {
+//    // Navigation SDK for Android and other libraries are hosted on Google's Maven repository.
+//    google()
+//}
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -101,6 +118,10 @@ dependencies {
     implementation("com.google.maps.android:maps-compose:6.2.1")
     implementation("com.google.accompanist:accompanist-permissions:0.35.0-alpha")
 
+    //Navigation
+    implementation("com.google.android.libraries.navigation:navigation:5.2.5")
+    annotationProcessor ("androidx.annotation:annotation:1.7.0")
+    coreLibraryDesugaring ("com.android.tools:desugar_jdk_libs_nio:2.0.3")
 }
 
 secrets {
