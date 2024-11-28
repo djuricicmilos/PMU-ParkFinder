@@ -109,6 +109,7 @@ class ParkingSearchActivity : ComponentActivity(){
     private val viewModel by viewModels<ParkingSearchViewModel>()
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
     private var parkingsList by mutableStateOf<List<ParkingResponse>>(emptyList())
+    var currentLocation by mutableStateOf<Pair<Double, Double>?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -151,6 +152,7 @@ class ParkingSearchActivity : ComponentActivity(){
                     if(it.data != null)
                     {
                         getNearestParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
+                        setLocation(Pair(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng))
                     }
                 }
 
@@ -165,11 +167,13 @@ class ParkingSearchActivity : ComponentActivity(){
 
         setContent{
             ParkFinderTheme {
+                locateUser(setLocation = { location -> setLocation(location) }, shouldGetNearest = false)
+
                 Init(
                     navigateBack = { navigateBack() },
                     onSearch = { text -> onSearch(text) },
                     locate = { callback ->
-                        locateUser( callback )
+                        locateUser( callback, shouldGetNearest = true )
                     },
                     parkingsList = parkingsList,
                     navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) }
@@ -186,8 +190,13 @@ class ParkingSearchActivity : ComponentActivity(){
         startActivity(intent)
     }
 
+    fun setLocation(location: Pair<Double, Double>)
+    {
+        currentLocation = location
+    }
+
     @Composable
-    fun locateUser(setLocation: (Pair<Double, Double>) -> Unit) {
+    fun locateUser(setLocation: (Pair<Double, Double>) -> Unit, shouldGetNearest: Boolean) {
         var locationText by remember { mutableStateOf("No location obtained :(") }
         var showPermissionResultText by remember { mutableStateOf(false) }
         var permissionResultText by remember { mutableStateOf("Permission Granted...") }
@@ -202,7 +211,12 @@ class ParkingSearchActivity : ComponentActivity(){
                     onGetCurrentLocationSuccess = { location ->
                         locationText =
                             "Location using CURRENT-LOCATION: LATITUDE: ${location.first}, LONGITUDE: ${location.second}"
-                        getNearestParkings(location.first, location.second)
+
+                        if(shouldGetNearest)
+                        {
+                            getNearestParkings(location.first, location.second)
+                        }
+
                         setLocation(location)
                     },
                     onGetCurrentLocationFailed = {
@@ -570,7 +584,8 @@ fun ParkingCard(
             modifier = Modifier
                 .padding(
                     horizontal = 15.dp,
-                    vertical = 15.dp)
+                    vertical = 15.dp
+                )
                 .fillMaxSize()
         ){
             Box(
@@ -592,7 +607,8 @@ fun ParkingCard(
                     .fillMaxHeight()
                     .padding(
                         vertical = 3.dp,
-                        horizontal = 5.dp)
+                        horizontal = 5.dp
+                    )
                     .width(160.dp)
             ) {
                 Text(
