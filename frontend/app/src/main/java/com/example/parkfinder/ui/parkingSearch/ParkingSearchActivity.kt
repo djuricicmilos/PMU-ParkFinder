@@ -88,6 +88,7 @@ import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.ui.verification.VerificationActivity
+import com.example.parkfinder.util.SessionManager
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -156,6 +157,7 @@ class ParkingSearchActivity : ComponentActivity(){
                         getNearestParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
                         Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", it.data.get(0).geometry.location.lat.toString() + it.data.get(0).geometry.location.lng.toString())
                         setLocation(Pair(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng))
+                        SessionManager.saveString(this, "orgLatLng", it.data.get(0).geometry.location.lat.toString() + "," + it.data.get(0).geometry.location.lng.toString())
                     }
                 }
 
@@ -217,6 +219,8 @@ class ParkingSearchActivity : ComponentActivity(){
                     onGetCurrentLocationSuccess = { location ->
                         locationText =
                             "Location using CURRENT-LOCATION: LATITUDE: ${location.first}, LONGITUDE: ${location.second}"
+
+                        SessionManager.saveString(this, "destLatLng", location.first.toString() + "," + location.second.toString())
 
                         if(shouldGetNearest)
                         {
