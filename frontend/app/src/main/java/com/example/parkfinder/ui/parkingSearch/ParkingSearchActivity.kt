@@ -53,13 +53,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -103,9 +101,6 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
-import kotlinx.coroutines.launch
-
 
 class ParkingSearchActivity : ComponentActivity(){
 
@@ -113,6 +108,7 @@ class ParkingSearchActivity : ComponentActivity(){
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
     private var parkingsList by mutableStateOf<List<ParkingResponse>>(emptyList())
     var currentLocation by mutableStateOf<Pair<Double, Double>?>(null)
+    var markerList = mutableStateListOf<Pair<Double, Double>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,6 +127,11 @@ class ParkingSearchActivity : ComponentActivity(){
                         parkingsList = emptyList()
                         Log.d("LISTAAAAAAAA", it.data.toString())
                         parkingsList = it.data
+
+                        markerList.clear()
+                        parkingsList.forEachIndexed { index, parking ->
+                            markerList.add(Pair(parking.latitude, parking.longitude))
+                        }
                     }
                 }
 
@@ -183,7 +184,8 @@ class ParkingSearchActivity : ComponentActivity(){
                         },
                         parkingsList = parkingsList,
                         navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) },
-                        currentLocation = it
+                        currentLocation = it,
+                        markerList = markerList
                     )
                 }
             }
@@ -388,7 +390,8 @@ private fun Init(
     locate: @Composable (Boolean) -> Unit,
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
-    currentLocation: Pair<Double, Double>
+    currentLocation: Pair<Double, Double>,
+    markerList: List<Pair<Double, Double>>
 ) {
     Log.d("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", currentLocation.toString())
     var shouldLocateVar by remember { mutableStateOf(false) }
@@ -404,12 +407,13 @@ private fun Init(
         onSearch = onSearch,
         locate = { shouldLocate -> shouldLocateVar = shouldLocate },
         parkingsList = parkingsList,
-        navigateToParkingDetails = navigateToParkingDetails
+        navigateToParkingDetails = navigateToParkingDetails,
+        markerList = markerList
     )
 }
 
 @Composable
-private fun LoadMap(currentLocation: Pair<Double, Double>?)
+private fun LoadMap(currentLocation: Pair<Double, Double>?, markerList: List<Pair<Double, Double>>)
 {
     Log.d("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE", currentLocation.toString())
     val initialPosition = LatLng(44.0127932, 20.9114225)
@@ -436,6 +440,15 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?)
             title = "New Location",
             snippet = currentLocation?.let { "LAT: ${it.first}, LNG: ${it.second}" } ?: "Unknown location"
         )
+
+        markerList.forEachIndexed { index, location ->
+            val position = LatLng(location.first, location.second)
+            Marker(
+                state = remember { MarkerState(position) },
+                title = "Marker $index",
+                snippet = "LAT: ${location.first}, LNG: ${location.second}"
+            )
+        }
     }
 }
 
@@ -526,7 +539,8 @@ fun NearestParkingsBottomSheet(
     onSearch: (String) -> Unit,
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
-    locate: (Boolean) -> Unit
+    locate: (Boolean) -> Unit,
+    markerList: List<Pair<Double, Double>>
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
@@ -576,7 +590,7 @@ fun NearestParkingsBottomSheet(
                 .padding(innerPadding)
         ) {
             Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
-            LoadMap(currentLocation)
+            LoadMap(currentLocation, markerList)
             Header( navigateBack = navigateBack, onSearch = onSearch, locate = locate)
         }
     }
