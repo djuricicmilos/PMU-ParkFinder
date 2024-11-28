@@ -167,18 +167,20 @@ class ParkingSearchActivity : ComponentActivity(){
 
         setContent{
             ParkFinderTheme {
-                locateUser(setLocation = { location -> setLocation(location) }, shouldGetNearest = false)
+                locateUser(shouldGetNearest = false)
 
-                Init(
-                    navigateBack = { navigateBack() },
-                    onSearch = { text -> onSearch(text) },
-                    locate = { callback ->
-                        locateUser( callback, shouldGetNearest = true )
-                    },
-                    parkingsList = parkingsList,
-                    navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) }
-                )
-
+                currentLocation?.let {
+                    Init(
+                        navigateBack = { navigateBack() },
+                        onSearch = { text -> onSearch(text) },
+                        locate = {
+                            locateUser( shouldGetNearest = true )
+                        },
+                        parkingsList = parkingsList,
+                        navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) },
+                        currentLocation = it
+                    )
+                }
             }
         }
     }
@@ -196,7 +198,7 @@ class ParkingSearchActivity : ComponentActivity(){
     }
 
     @Composable
-    fun locateUser(setLocation: (Pair<Double, Double>) -> Unit, shouldGetNearest: Boolean) {
+    fun locateUser(shouldGetNearest: Boolean) {
         var locationText by remember { mutableStateOf("No location obtained :(") }
         var showPermissionResultText by remember { mutableStateOf(false) }
         var permissionResultText by remember { mutableStateOf("Permission Granted...") }
@@ -375,23 +377,23 @@ class ParkingSearchActivity : ComponentActivity(){
 private fun Init(
     navigateBack: () -> Unit,
     onSearch: (String) -> Unit,
-    locate: @Composable ((Pair<Double, Double>) -> Unit) -> Unit,
+    locate: @Composable (Boolean) -> Unit,
     parkingsList: List<ParkingResponse>,
-    navigateToParkingDetails: (Long) -> Unit
+    navigateToParkingDetails: (Long) -> Unit,
+    currentLocation: Pair<Double, Double>
 ) {
-    var shouldLocate by remember { mutableStateOf(false) }
-    var currentLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var shouldLocateVar by remember { mutableStateOf(false) }
 
-    if (shouldLocate) {
-        locate { newLocation -> currentLocation = newLocation }
-        shouldLocate = false // Resetujemo stanje nakon poziva
+    if (shouldLocateVar) {
+        locate(true)
+        shouldLocateVar = false // Resetujemo stanje nakon poziva
     }
 
     NearestParkingsBottomSheet(
         currentLocation,
         navigateBack = navigateBack,
         onSearch = onSearch,
-        locate = { shouldLocate = true },
+        locate = { shouldLocate -> shouldLocateVar = shouldLocate },
         parkingsList = parkingsList,
         navigateToParkingDetails = navigateToParkingDetails
     )
@@ -461,7 +463,7 @@ fun SearchBar(onSearch: (String) -> Unit) {
 }
 
 @Composable
-fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: () -> Unit) {
+fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: (Boolean) -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -479,7 +481,7 @@ fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: () -> U
         SearchBar(onSearch = onSearch )
 
         Button(
-            onClick = { locate() },
+            onClick = { locate(true) },
             colors = ButtonColors(
                 containerColor = Accent100,
                 contentColor = White100,
@@ -506,9 +508,9 @@ fun NearestParkingsBottomSheet(
     currentLocation: Pair<Double, Double>?,
     navigateBack: () -> Unit,
     onSearch: (String) -> Unit,
-    locate: () -> Unit,
     parkingsList: List<ParkingResponse>,
-    navigateToParkingDetails: (Long) -> Unit
+    navigateToParkingDetails: (Long) -> Unit,
+    locate: (Boolean) -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
@@ -674,6 +676,6 @@ fun ParkingCard(
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        Init(navigateBack = { }, onSearch = { }, locate = { }, parkingsList = listOf<ParkingResponse>(), navigateToParkingDetails = {})
+        //Init(navigateBack = { }, onSearch = { }, locate = { }, parkingsList = listOf<ParkingResponse>(), navigateToParkingDetails = {}, currentLocation = null)
     }
 }
