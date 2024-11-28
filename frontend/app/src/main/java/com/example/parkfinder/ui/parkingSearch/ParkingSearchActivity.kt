@@ -94,11 +94,13 @@ import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
 import kotlinx.coroutines.launch
@@ -152,6 +154,7 @@ class ParkingSearchActivity : ComponentActivity(){
                     if(it.data != null)
                     {
                         getNearestParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
+                        Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", it.data.get(0).geometry.location.lat.toString() + it.data.get(0).geometry.location.lng.toString())
                         setLocation(Pair(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng))
                     }
                 }
@@ -194,6 +197,7 @@ class ParkingSearchActivity : ComponentActivity(){
 
     fun setLocation(location: Pair<Double, Double>)
     {
+        Log.d("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", location.toString())
         currentLocation = location
     }
 
@@ -382,6 +386,7 @@ private fun Init(
     navigateToParkingDetails: (Long) -> Unit,
     currentLocation: Pair<Double, Double>
 ) {
+    Log.d("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", currentLocation.toString())
     var shouldLocateVar by remember { mutableStateOf(false) }
 
     if (shouldLocateVar) {
@@ -402,24 +407,31 @@ private fun Init(
 @Composable
 private fun LoadMap(currentLocation: Pair<Double, Double>?)
 {
+    Log.d("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE", currentLocation.toString())
     val initialPosition = LatLng(44.0127932, 20.9114225)
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(initialPosition, 10f)
     }
+
+    val markerState = remember { mutableStateOf(MarkerState(initialPosition)) }
+
+    LaunchedEffect(currentLocation) {
+        currentLocation?.let { location ->
+            val newPosition = LatLng(location.first, location.second)
+            markerState.value = MarkerState(newPosition) // Ažurirajte stanje
+            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(newPosition, 15f))
+        }
+    }
+
     GoogleMap(
         modifier = Modifier.fillMaxSize(),
         cameraPositionState = cameraPositionState
     ) {
-        currentLocation?.let { location ->
-            val position = LatLng(location.first, location.second)
-            val markerState = rememberMarkerState(position = position)
-
-            Marker(
-                state = markerState,
-                title = "New Location",
-                snippet = "LAT: ${location.first}, LNG: ${location.second}"
-            )
-        }
+        Marker(
+            state = markerState.value,
+            title = "New Location",
+            snippet = currentLocation?.let { "LAT: ${it.first}, LNG: ${it.second}" } ?: "Unknown location"
+        )
     }
 }
 
@@ -559,6 +571,7 @@ fun NearestParkingsBottomSheet(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
             LoadMap(currentLocation)
             Header( navigateBack = navigateBack, onSearch = onSearch, locate = locate)
         }
