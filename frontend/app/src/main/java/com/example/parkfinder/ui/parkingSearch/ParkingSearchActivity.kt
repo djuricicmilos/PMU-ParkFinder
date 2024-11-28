@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocationSearching
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -53,6 +54,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -101,6 +103,7 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import kotlinx.coroutines.launch
 
 class ParkingSearchActivity : ComponentActivity(){
 
@@ -109,6 +112,7 @@ class ParkingSearchActivity : ComponentActivity(){
     private var parkingsList by mutableStateOf<List<ParkingResponse>>(emptyList())
     var currentLocation by mutableStateOf<Pair<Double, Double>?>(null)
     var markerList = mutableStateListOf<Pair<Double, Double>>()
+    var showDialog by mutableStateOf<Boolean>(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,6 +131,11 @@ class ParkingSearchActivity : ComponentActivity(){
                         parkingsList = emptyList()
                         Log.d("LISTAAAAAAAA", it.data.toString())
                         parkingsList = it.data
+
+                        if(parkingsList.isEmpty())
+                        {
+                            showDialog = true
+                        }
 
                         markerList.clear()
                         parkingsList.forEachIndexed { index, parking ->
@@ -185,7 +194,9 @@ class ParkingSearchActivity : ComponentActivity(){
                         parkingsList = parkingsList,
                         navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) },
                         currentLocation = it,
-                        markerList = markerList
+                        markerList = markerList,
+                        showDialog = showDialog,
+                        dismissDialog = { showDialog = false }
                     )
                 }
             }
@@ -391,7 +402,9 @@ private fun Init(
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
     currentLocation: Pair<Double, Double>,
-    markerList: List<Pair<Double, Double>>
+    markerList: List<Pair<Double, Double>>,
+    showDialog: Boolean,
+    dismissDialog: () -> Unit
 ) {
     Log.d("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", currentLocation.toString())
     var shouldLocateVar by remember { mutableStateOf(false) }
@@ -408,7 +421,9 @@ private fun Init(
         locate = { shouldLocate -> shouldLocateVar = shouldLocate },
         parkingsList = parkingsList,
         navigateToParkingDetails = navigateToParkingDetails,
-        markerList = markerList
+        markerList = markerList,
+        showDialog = showDialog,
+        dismissDialog = dismissDialog
     )
 }
 
@@ -540,43 +555,76 @@ fun NearestParkingsBottomSheet(
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
     locate: (Boolean) -> Unit,
-    markerList: List<Pair<Double, Double>>
+    markerList: List<Pair<Double, Double>>,
+    showDialog: Boolean,
+    dismissDialog: () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
 
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
-        sheetPeekHeight = 200.dp,
+        sheetPeekHeight = if(showDialog || parkingsList.isEmpty()) 0.dp else 200.dp,
         sheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         sheetContent = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(30.dp)
-                        .padding(horizontal = 16.dp)
-                ) {
-                    Text(
-                        "Najbliža parkirališta",
-                        style = TextStyle(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = Accent100
-                        )
-                    )
-                }
 
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
+            if(showDialog)
+            {
+                AlertDialog(
+                    onDismissRequest = dismissDialog,
+                    title = { Text("Nema parkinga u blizini") },
+                    text = { Text("Nažalost, nema dostupnih parkinga u blizini. Pretražite parkinge za novu adresu.") },
+                    confirmButton = { },
+                    dismissButton = {
+                        TextButton(onClick = dismissDialog) {
+                            Text("Ok")
+                        }
+                    }
+                )
+            }
+            else
+            {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    LazyColumn {
-                        items(parkingsList) { parking ->
-                            ParkingCard(parkingData = parking, navigateToParkingDetails = navigateToParkingDetails)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(30.dp)
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        Text(
+                            "Najbliža parkirališta",
+                            style = TextStyle(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = Accent100
+                            )
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        LazyColumn {
+                            items(parkingsList) { parking ->
+                                ParkingCard(parkingData = parking, navigateToParkingDetails = navigateToParkingDetails)
+                            }
+                        }
+
+                        if(parkingsList.isEmpty())
+                        {
+                            Text(
+                                "Nema parkinga u blizini.",
+                                modifier = Modifier
+                                    .padding(
+                                        horizontal = 15.dp,
+                                        vertical = 15.dp
+                                    )
+                                    .fillMaxSize()
+                            )
                         }
                     }
                 }
