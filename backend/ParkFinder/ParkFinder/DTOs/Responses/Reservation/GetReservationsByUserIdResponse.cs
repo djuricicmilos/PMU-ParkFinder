@@ -17,5 +17,7 @@
         //public int ClosingTime { get; set; }
         public string ParkingName { get; set; }
         public string ImageUrl { get; set; }
+
+        public long numOfFreePlaces {  get; set; }
     }
 }
