@@ -13,4 +13,6 @@ data class ReservationsByUserIdResponse(
     val parkingAdress:String,
     val parkingName:String,
     val imageUrl:String,
+
+    val numOfFreePlaces:Long
 )
