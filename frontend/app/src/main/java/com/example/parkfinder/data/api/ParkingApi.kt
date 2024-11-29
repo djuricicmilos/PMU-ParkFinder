@@ -20,6 +20,11 @@ interface ParkingApi {
         @Query("lng") lng: Double
     ) : Response<BaseApiResponse<ParkingResponse>>
 
+    @GET("Parking/getParking")
+    suspend fun getParkingById(
+        @Query("id") parkingRequest: Long
+    ) : Response<BaseApiResponse<ParkingResponse>>
+
     companion object {
         fun getApi(): ParkingApi? {
             return ApiClient.client?.create(ParkingApi::class.java)
