@@ -67,7 +67,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -75,6 +78,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
@@ -101,6 +106,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.launch
@@ -111,7 +117,6 @@ class ParkingSearchActivity : ComponentActivity(){
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
     private var parkingsList by mutableStateOf<List<ParkingResponse>>(emptyList())
     var currentLocation by mutableStateOf<Pair<Double, Double>?>(null)
-    var markerList = mutableStateListOf<Pair<Double, Double>>()
     var showDialog by mutableStateOf<Boolean>(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -135,11 +140,6 @@ class ParkingSearchActivity : ComponentActivity(){
                         if(parkingsList.isEmpty())
                         {
                             showDialog = true
-                        }
-
-                        markerList.clear()
-                        parkingsList.forEachIndexed { index, parking ->
-                            markerList.add(Pair(parking.latitude, parking.longitude))
                         }
                     }
                 }
@@ -194,7 +194,6 @@ class ParkingSearchActivity : ComponentActivity(){
                         parkingsList = parkingsList,
                         navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) },
                         currentLocation = it,
-                        markerList = markerList,
                         showDialog = showDialog,
                         dismissDialog = { showDialog = false }
                     )
@@ -402,7 +401,6 @@ private fun Init(
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
     currentLocation: Pair<Double, Double>,
-    markerList: List<Pair<Double, Double>>,
     showDialog: Boolean,
     dismissDialog: () -> Unit
 ) {
@@ -421,22 +419,23 @@ private fun Init(
         locate = { shouldLocate -> shouldLocateVar = shouldLocate },
         parkingsList = parkingsList,
         navigateToParkingDetails = navigateToParkingDetails,
-        markerList = markerList,
         showDialog = showDialog,
         dismissDialog = dismissDialog
     )
 }
 
 @Composable
-private fun LoadMap(currentLocation: Pair<Double, Double>?, markerList: List<Pair<Double, Double>>)
+private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<ParkingResponse>)
 {
+    val markerList = parkingList.map { Pair(it.latitude, it.longitude) }
+
     Log.d("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE", currentLocation.toString())
-    val initialPosition = LatLng(44.0127932, 20.9114225)
+    val initialPosition = currentLocation?.let { LatLng(it.first, currentLocation.second) }
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(initialPosition, 10f)
     }
 
-    val markerState = remember { mutableStateOf(MarkerState(initialPosition)) }
+    val markerState = remember { mutableStateOf(initialPosition?.let { MarkerState(it) }) }
 
     LaunchedEffect(currentLocation) {
         currentLocation?.let { location ->
@@ -450,18 +449,20 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?, markerList: List<Pai
         modifier = Modifier.fillMaxSize(),
         cameraPositionState = cameraPositionState
     ) {
-        Marker(
-            state = markerState.value,
-            title = "New Location",
-            snippet = currentLocation?.let { "LAT: ${it.first}, LNG: ${it.second}" } ?: "Unknown location"
-        )
+        markerState.value?.let {
+            Marker(
+                state = it,
+                title = "New Location",
+                snippet = currentLocation?.let { "LAT: ${it.first}, LNG: ${it.second}" } ?: "Unknown location"
+            )
+        }
 
         markerList.forEachIndexed { index, location ->
-            val position = LatLng(location.first, location.second)
-            Marker(
-                state = remember { MarkerState(position) },
-                title = "Marker $index",
-                snippet = "LAT: ${location.first}, LNG: ${location.second}"
+            CustomMapMarker(
+                location = location,
+                address = parkingList[index].address,
+                imageUrl = parkingList[index].imageUrl,
+                onClick = {}
             )
         }
     }
@@ -555,7 +556,6 @@ fun NearestParkingsBottomSheet(
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
     locate: (Boolean) -> Unit,
-    markerList: List<Pair<Double, Double>>,
     showDialog: Boolean,
     dismissDialog: () -> Unit
 ) {
@@ -638,7 +638,7 @@ fun NearestParkingsBottomSheet(
                 .padding(innerPadding)
         ) {
             Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
-            LoadMap(currentLocation, markerList)
+            LoadMap(currentLocation, parkingsList)
             Header( navigateBack = navigateBack, onSearch = onSearch, locate = locate)
         }
     }
@@ -745,6 +745,80 @@ fun ParkingCard(
             ) {
                 Text(
                     "Rezerviši"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CustomMapMarker(
+    imageUrl: String?,
+    address: String,
+    location: Pair<Double, Double>,
+    onClick: () -> Unit
+) {
+    val newPosition = LatLng(location.first, location.second)
+    val markerState = remember { MarkerState(position = newPosition) }
+    val shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 0.dp)
+    val painter = rememberAsyncImagePainter(
+        ImageRequest.Builder(LocalContext.current)
+            .data(imageUrl)
+            .allowHardware(false)
+            .build()
+    )
+    var expandMarker by remember {
+        mutableStateOf(false)
+    }
+
+    MarkerComposable(
+        keys = arrayOf(address, painter.state, expandMarker),
+        state = markerState,
+        title = address,
+        anchor = Offset(0.5f, 1f),
+        onClick = {
+            onClick()
+            expandMarker = !expandMarker
+            true
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .size(if (expandMarker) 100.dp else 48.dp)
+                .clip(shape)
+                .background(Color.White)
+                .padding(4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!imageUrl.isNullOrEmpty()) {
+                if (!expandMarker) {
+                    Image(
+                        painter = painter,
+                        contentDescription = "Parking Image",
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painter,
+                            contentDescription = "Parking Image",
+                            modifier = Modifier.fillMaxSize().weight(1f).clip(RoundedCornerShape(16.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                        Text(
+                            text = address,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = address.take(1).uppercase(),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.align(Alignment.Center)
                 )
             }
         }
