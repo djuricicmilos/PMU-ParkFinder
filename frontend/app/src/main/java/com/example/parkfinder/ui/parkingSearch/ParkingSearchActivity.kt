@@ -2,10 +2,14 @@ package com.example.parkfinder.ui.parkingSearch
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.media.audiofx.BassBoost
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -216,10 +220,60 @@ class ParkingSearchActivity : ComponentActivity(){
     }
 
     @Composable
+    fun ShowEnableLocationDialog(
+        onEnable: () -> Unit,
+        onCancel: () -> Unit
+    ) {
+        AlertDialog(
+            onDismissRequest = { onCancel() },
+            title = { Text(text = "Location Required") },
+            text = { Text(text = "Your location is turned off. Please enable it to use this feature.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onEnable()
+                }) {
+                    Text(text = "Enable")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    onCancel()
+                }) {
+                    Text(text = "Cancel")
+                }
+            }
+        )
+    }
+
+    private fun isLocationEnabled(context: Context): Boolean {
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+                locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }
+
+    @Composable
     fun locateUser(shouldGetNearest: Boolean) {
         var locationText by remember { mutableStateOf("No location obtained :(") }
         var showPermissionResultText by remember { mutableStateOf(false) }
         var permissionResultText by remember { mutableStateOf("Permission Granted...") }
+        var isDialogVisible by remember { mutableStateOf(false) }
+
+        val locationEnabled = isLocationEnabled(this)
+        if (!locationEnabled) {
+            isDialogVisible = true // Ako lokacija nije uključena, prikaži dijalog
+        }
+
+        if (isDialogVisible) {
+            ShowEnableLocationDialog(
+                onEnable = {
+                    this.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    isDialogVisible = false // Zatvara dijalog
+                },
+                onCancel = {
+                    isDialogVisible = false // Zatvara dijalog
+                }
+            )
+        }
 
         RequestLocationPermission(
             onPermissionGranted = {
@@ -380,6 +434,14 @@ class ParkingSearchActivity : ComponentActivity(){
                 // If an error occurs, invoke the failure callback with the exception
                 onGetCurrentLocationFailed(exception)
             }
+        }
+        else
+        {
+            Toast.makeText(
+                this,
+                "Lokacijske dozvole su odbijene. Aplikacija ne može da pristupi lokaciji.",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
