@@ -40,7 +40,6 @@ import coil.compose.rememberAsyncImagePainter
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.models.Car
 import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
-import com.example.parkfinder.ui.home.DrawerStateDemo
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
