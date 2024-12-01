@@ -22,14 +22,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.DoorFront
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
@@ -55,11 +62,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.rememberAsyncImagePainter
 import com.example.parkfinder.MainActivity
 import com.example.parkfinder.R
 import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
 import com.example.parkfinder.ui.carList.CarListActivity
+import com.example.parkfinder.ui.carList.Vehicle
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
+import com.example.parkfinder.ui.reservationList.Reservation
 import com.example.parkfinder.ui.reservationList.ReservationListActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -68,19 +78,23 @@ import com.example.parkfinder.ui.user.ProfileActivity
 import com.example.parkfinder.util.SessionManager
 import kotlinx.coroutines.launch
 
+
 class HomeActivity : ComponentActivity(){
+    data class Reservation(val reservationId: Long, val parkingAdress: String, val parkingName: String, val imageUrl: String, val numOfFreePlaces: Long)
+    data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String,val id:Long )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             ParkFinderTheme {
-                DrawerStateDemo(
-                    navigateToVehicle = { navigateToVehicle() },
+                MenuPage(
                     navigateToMap = { navigateToMap() },
-                    navigateToProfile = { navigateToProfile() },
-                    navigateToReservations = { navigateToReservations() },
-                    logout = { logout() }
+                    navigateToReservations = { navigateToReservations()},
+                    navigateToVehicle = {navigateToVehicle()},
+                    navigateToProfile = {navigateToProfile()},
+                    addNewVehicle = {navigateToAddVehicle()},
+                    logout = {logout()}
                 )
             }
         }
@@ -112,6 +126,12 @@ class HomeActivity : ComponentActivity(){
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
+    private fun navigateToAddVehicle() {
+        val intent = Intent(this, AddNewCarActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
     private fun logout() {
         SessionManager.clearData(this)
 
@@ -122,135 +142,14 @@ class HomeActivity : ComponentActivity(){
     }
 
 
-@Composable
-fun DrawerStateDemo(
-    navigateToVehicle: () -> Unit,
-    navigateToProfile: () -> Unit,
-    navigateToMap: () -> Unit,
-    navigateToReservations: () -> Unit,
-    logout: () -> Unit
-) {
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            ModalDrawerSheet(
-                modifier = Modifier.width(250.dp)
-            ) {
-                Row( modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        "Park.",
-                        color = Dark100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp)
-                    )
-                    Text(
-                        "finder",
-                        color = Accent100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp)
-                    )
-                }
 
-                HorizontalDivider()
-
-                NavigationDrawerItem(
-                    label = { Text(
-                        text = "Mapa",
-                        color = Dark100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 17.sp)
-                    ) },
-                    selected = false,
-                    onClick = { navigateToMap() }
-                )
-
-                HorizontalDivider()
-
-                NavigationDrawerItem(
-                    label = { Text(
-                        text = "Vozila",
-                        color = Dark100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 17.sp)
-                    ) },
-                    selected = false,
-                    onClick = { navigateToVehicle() }
-                )
-
-                HorizontalDivider()
-
-                NavigationDrawerItem(
-                    label = { Text(
-                        text = "Profil",
-                        color = Dark100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 17.sp)
-                    ) },
-                    selected = false,
-                    onClick = { navigateToProfile() }
-                )
-
-                HorizontalDivider()
-
-                NavigationDrawerItem(
-                    label = { Text(
-                        text = "Rezervacije",
-                        color = Dark100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 17.sp)
-                    ) },
-                    selected = false,
-                    onClick = { navigateToReservations() }
-                )
-
-                HorizontalDivider()
-
-                NavigationDrawerItem(
-                    label = { Text(
-                        text = "Odjavi se",
-                        color = Dark100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 17.sp)
-                    ) },
-                    selected = false,
-                    onClick = { logout() }
-                )
-            }
-        },
-    ) {
-        Column(
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.Start
-        ){
-            Button(
-                onClick = {
-                    scope.launch {
-                        drawerState.apply {
-                            if (isClosed) open() else close()
-                        }
-                    }
-                }
-            ) {
-                Icon(Icons.Filled.Menu, contentDescription = "")
-            }
-        }
-    }
-}
 @Composable
 fun MenuPage(
     navigateToMap: () -> Unit,
     navigateToReservations: () -> Unit,
     navigateToVehicle: () -> Unit,
     navigateToProfile: () -> Unit,
+    addNewVehicle: () -> Unit,
     logout: () -> Unit
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -313,7 +212,8 @@ fun MenuPage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(16.dp)                .verticalScroll(rememberScrollState()) // Add vertical scrolling
+
         ) {
             // Menu Button
             Row(
@@ -332,28 +232,40 @@ fun MenuPage(
                     horizontalAlignment = Alignment.End, // Center content horizontally
                     //modifier = Modifier.padding(8.dp) // Optional padding
                 ) {
-                    Box(
-                        contentAlignment = Alignment.Center, // Centers the icon inside the circle
+                    Row(
                         modifier = Modifier
-                            .size(50.dp) // Size of the circle
-                            .background(Color.Gray, shape = CircleShape) // Full circle background with gray color
+                            .fillMaxWidth()
+                            .padding(16.dp), // Optional padding
+                        verticalAlignment = Alignment.CenterVertically, // Align content vertically in the center
+                        horizontalArrangement = Arrangement.End // Align content to the left (optional)
                     ) {
-                        Icon(
-                            Icons.Filled.Person,
-                            contentDescription = "Profile Picture",
-                            modifier = Modifier.size(50.dp), // Icon size (smaller than the circle to keep space)
-                            tint = Color.White // Optional: Icon color
+
+                        Text(
+                            text = "Marko Petrovic",
+                            fontSize = 11.sp, // Adjust font size
+                            fontWeight = FontWeight.Normal // Optional: Font weight
                         )
+                        Spacer(modifier = Modifier.width(8.dp)) // Adds space between profile picture and text
+
+                        Box(
+                            contentAlignment = Alignment.Center, // Centers the icon inside the circle
+                            modifier = Modifier
+                                .size(35.dp) // Size of the circle
+                                .background(Color.Gray, shape = CircleShape) // Full circle background with gray color
+                        ) {
+                            Icon(
+                                Icons.Filled.Person,
+                                contentDescription = "Profile Picture",
+                                modifier = Modifier
+                                    .size(35.dp)
+                                    .clickable {
+                                        navigateToProfile()
+                                    },
+                                tint = Color.White // Optional: Icon color
+                            )
+                        }
 
                     }
-                    Text(
-                        text = "Marko Petrovic",
-                        fontSize = 14.sp, // Adjust font size
-                        fontWeight = FontWeight.Normal // Optional: Font weight
-                    )
-
-                 //   Spacer(modifier = Modifier.height(4.dp)) // Space between icon and text
-
 
                 }
             }
@@ -385,40 +297,50 @@ fun MenuPage(
                     contentScale = ContentScale.FillBounds // Stretches the image to fit the Box completely
                 )
             }
+            Spacer(modifier = Modifier.height(26.dp))
+            HorizontalDivider(color = Color(0xFFA5D6A7), thickness = 1.dp) // Light green hex code
+            Spacer(modifier = Modifier.height(26.dp))
 
-            Spacer(modifier = Modifier.height(16.dp))
 
             // Saved Reservations Section
-            SectionWithItems(
+            SectionWithItemsReservations(
                 title = "Sačuvane rezervacije",
-                items = List(3) { "Javni parking - Centar" },
+                items = listOf(
+                    Reservation(parkingAdress = "Adresa", parkingName = "Parking", imageUrl = "", numOfFreePlaces = 3, reservationId = 2),
+                    Reservation(parkingAdress = "Adresa", parkingName = "Parking", imageUrl = "", numOfFreePlaces = 3, reservationId = 2),
+                    Reservation(parkingAdress = "Adresa", parkingName = "Parking", imageUrl = "", numOfFreePlaces = 3, reservationId = 2),
+                ),
                 buttonText = "Vidi još",
                 onButtonClick = { navigateToReservations() }
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(26.dp))
+            HorizontalDivider(color = Color(0xFFA5D6A7), thickness = 1.dp) // Light green hex code
+            Spacer(modifier = Modifier.height(26.dp))
 
             // Vehicles Section
-            SectionWithItems(
+            SectionWithItemsVehicle(
                 title = "Vozila",
-                items = List(2) { "VW Tiguan KG-234-ER" },
+                items = listOf(
+                    Vehicle(name = "VW Tiguan", licensePlate = "KG-234-ER", imageUrl = "",id=0),
+                    Vehicle(name = "VW Tiguan", licensePlate = "BG-567-AB", imageUrl = "",id=0),
+                    Vehicle(name = "VW Tiguan", licensePlate = "NS-890-CD", imageUrl = "",id=0),
+                ),
                 buttonText = "Vidi još",
                 onButtonClick = { navigateToVehicle() }
             )
+            Spacer(modifier = Modifier.height(42.dp))
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(onClick = { /* Add New Vehicle Action */ }) {
-                Text("+ Add new vehicle")
+            Button(onClick = { addNewVehicle()}) {
+                Text("+ Dodaj novo vozilo")
             }
         }
     }
 }
-
 @Composable
-fun SectionWithItems(
+fun SectionWithItemsVehicle(
     title: String,
-    items: List<String>,
+    items: List<Vehicle>,
     buttonText: String,
     onButtonClick: () -> Unit
 ) {
@@ -438,32 +360,147 @@ fun SectionWithItems(
             }
         }
         items.forEach {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.DirectionsCar, contentDescription = "Car Icon")
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(it, )
-            }
+            VehicleItem(it)
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ParkFinderTheme {
-        DrawerStateDemo(
-            navigateToVehicle = { },
-            navigateToMap = { },
-            navigateToProfile = { } ,
-            navigateToReservations={ },
-            logout = { }
-        )
+    @Composable
+    fun SectionWithItemsReservations(
+        title: String,
+        items: List<Reservation>,
+        buttonText: String,
+        onButtonClick: () -> Unit
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 23.sp,
+                    // modifier = Modifier.padding(16.dp)
+                )
+                Button(onClick = onButtonClick) {
+                    Text(buttonText)
+                }
+            }
+            items.forEach {
+                ReservationItem(it)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
     }
-}
+    @Composable
+    fun VehicleItem(vehicle: Vehicle) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            shape = MaterialTheme.shapes.medium,
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(8.dp)
+            ) {
+                Image(
+                    painter = rememberAsyncImagePainter(vehicle.imageUrl),
+                    contentDescription = "Profile Image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .padding(4.dp)
+                        .background(
+                            Color.Gray.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = vehicle.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(text = vehicle.licensePlate, color = Color.Gray)
+                }
+
+            }
+        }
+    }
+    @Composable fun ReservationItem(reservation: Reservation) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            shape = MaterialTheme.shapes.medium,
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(8.dp)
+            ) {
+                Image(
+                    painter = rememberAsyncImagePainter(reservation.imageUrl),
+                    contentDescription = "Profile Image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .padding(4.dp)
+                        .background(
+                            Color.Gray.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = reservation.parkingName,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(text = reservation.parkingAdress, color = Color.Gray)
+                    if (reservation.numOfFreePlaces.toInt() == 0) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
+                                contentDescription = "Reservation icon",
+                                tint = Color.Red, // Red color when no free places
+                                modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                            )
+                            Text(
+                                text = "Nema slobodnih mesta",
+                                color = Color.Red
+                            )
+                        }
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
+                                contentDescription = "Reservation icon",
+                                tint = Color(0xFF006400), // Dark green color when there are free places
+                                modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                            )
+                            Text(
+                                text = "${reservation.numOfFreePlaces} slobodnih mesta",
+                                color = Color(0xFF006400)
+                            )
+                        }
+                    }
+
+
+                }
+            }
+
+        }
+    }
+
+
 
 @Preview(showBackground = true)
 @Composable
@@ -474,6 +511,7 @@ fun MenuPagePreview() {
             navigateToReservations = { navigateToReservations()},
             navigateToVehicle = {navigateToVehicle()},
             navigateToProfile = {navigateToProfile()},
+            addNewVehicle = {navigateToAddVehicle()},
             logout = {logout()}
         )
     }
