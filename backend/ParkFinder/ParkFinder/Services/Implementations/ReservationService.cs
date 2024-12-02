@@ -58,7 +58,10 @@ namespace ParkFinder.Services.Implementations
             var reservation = new Reservation
             {
                 UserId = request.UserId,
-                ParkingPlaceId = request.ParkingPlaceId
+                ParkingPlaceId = request.ParkingPlaceId,
+                StartTime = DateTime.Now,
+                EndTime = DateTime.Now.AddMinutes(request.Minutes),
+                IsActive = true
             };
 
             var newReservation = await reservationRepository.AddReservation(reservation);

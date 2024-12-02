@@ -79,10 +79,10 @@ namespace ParkFinder.Data
             );
 
             modelBuilder.Entity<Reservation>().HasData(
-                new Reservation { Id = 1, ParkingPlaceId = 2, UserId = 1 },
-                new Reservation { Id = 2, ParkingPlaceId = 3, UserId = 2 },
-                new Reservation { Id = 3, ParkingPlaceId = 8, UserId = 1 },
-                new Reservation { Id = 4, ParkingPlaceId = 6, UserId = 3 }
+                new Reservation { Id = 1, ParkingPlaceId = 2, UserId = 1, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(34), IsActive = true },
+                new Reservation { Id = 2, ParkingPlaceId = 3, UserId = 2, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(34), IsActive = true },
+                new Reservation { Id = 3, ParkingPlaceId = 8, UserId = 1, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(34), IsActive = true },
+                new Reservation { Id = 4, ParkingPlaceId = 6, UserId = 3, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(34), IsActive = true }
             );
 
             //Parking data
