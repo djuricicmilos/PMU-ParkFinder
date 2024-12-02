@@ -89,6 +89,7 @@ import com.example.parkfinder.ui.theme.Taken100
 import com.example.parkfinder.ui.theme.Taken50
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.Availability
+import com.example.parkfinder.util.SessionManager
 import java.util.Date
 
 class ParkingDetailsActivity : ComponentActivity(){
@@ -109,6 +110,7 @@ class ParkingDetailsActivity : ComponentActivity(){
 
                 is BaseResponse.Content -> {
                     parkingDetails = it.data?.get(0)
+                    SessionManager.saveString(this, "destLatLng", it.data?.get(0)?.latitude.toString() + "," + it.data?.get(0)?.longitude.toString())
                     stopLoading()
                 }
 

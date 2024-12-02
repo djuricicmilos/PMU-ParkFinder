@@ -12,6 +12,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.parkfinder.R
 import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceActivity
+import com.example.parkfinder.util.SessionManager
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
 import com.google.android.libraries.navigation.NavigationApi
@@ -33,12 +34,22 @@ class NavigationActivity : AppCompatActivity() {
     private var mNavigator: Navigator? = null
     private var mNavFragment: SupportNavigationFragment? = null
     private var mRoutingOptions: RoutingOptions? = null
+    private var DEST_LOCATION: String? = null
 
     private var mLocationPermissionGranted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.navigation)
+
+        DEST_LOCATION = SessionManager.getValue(this, "placeId")
+
+        SessionManager.getValue(this, "placeId")?.let {
+            Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                it
+            )
+        }
+
 
         // Initialize the Navigation SDK.
         initializeNavigationSdk()
@@ -121,10 +132,12 @@ class NavigationActivity : AppCompatActivity() {
                     Log.d("OVDEEEEEEEEEEEEEEEEEEEE", "SAAAAAAAAAAAAAAAAAAAAAAAAAM")
 
                     // Navigate to a place, specified by Place ID.
-                    navigateToPlace(
-                        SYDNEY_OPERA_HOUSE,
-                        mRoutingOptions!!
-                    )
+                    if (DEST_LOCATION != null) {
+                        navigateToPlace(
+                            DEST_LOCATION!!,
+                            mRoutingOptions!!
+                        )
+                    }
                 }
 
                 /**
@@ -273,7 +286,7 @@ class NavigationActivity : AppCompatActivity() {
         private val TAG: String = NavigationActivity::class.java.simpleName
 
         // Define the Sydney Opera House by specifying its place ID.
-        private const val SYDNEY_OPERA_HOUSE = "EiJTZXN0cmUgSmFuamnEhywgS3JhZ3VqZXZhYywgU2VyYmlhIi4qLAoUChIJi73yVDohV0cRpd9ZeSLFV_0SFAoSCdkP4N7bIFdHEWi5JEV4d_oN"
+        //private const val SYDNEY_OPERA_HOUSE = "EiJTZXN0cmUgSmFuamnEhywgS3JhZ3VqZXZhYywgU2VyYmlhIi4qLAoUChIJi73yVDohV0cRpd9ZeSLFV_0SFAoSCdkP4N7bIFdHEWi5JEV4d_oN
 
         // Set fields for requesting location permission.
         private const val PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION = 1
