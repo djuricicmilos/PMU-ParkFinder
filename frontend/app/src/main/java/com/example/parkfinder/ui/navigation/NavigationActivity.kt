@@ -1,6 +1,8 @@
 package com.example.parkfinder.ui.navigation
 
 import android.Manifest
+import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
@@ -9,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.parkfinder.R
+import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceActivity
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
 import com.google.android.libraries.navigation.NavigationApi
@@ -178,6 +181,9 @@ class NavigationActivity : AppCompatActivity() {
                         actionBar!!.hide()
                     }
 
+                    // Register some listeners for navigation events.
+                    registerNavigationListeners();
+
                     // Enable voice audio guidance (through the device speaker).
                     mNavigator!!.setAudioGuidance(Navigator.AudioGuidance.VOICE_ALERTS_AND_GUIDANCE)
 
@@ -200,6 +206,34 @@ class NavigationActivity : AppCompatActivity() {
                 else -> displayMessage("Error starting navigation: $code")
             }
         }
+    }
+
+    /**
+     * Registers some event listeners to show a message and take other necessary steps when specific
+     * navigation events occur.
+     */
+    private fun registerNavigationListeners() {
+        val mArrivalListener =
+            Navigator.ArrivalListener { arrivalEvent ->
+                displayMessage(
+                    "onArrival: You've arrived at a waypoint: "
+                            + mNavigator!!.currentRouteSegment.destinationWaypoint.title
+                )
+                // Start turn-by-turn guidance for the next leg of the route.
+                if (arrivalEvent.isFinalDestination) {
+                    displayMessage(
+                        "onArrival: You've arrived at the final destination."
+                    )
+                    // Prebaciti na rate parking place
+                    navigateToRateParkingPlace()
+
+                } else {
+                    mNavigator!!.continueToNextDestination()
+                    mNavigator!!.startGuidance()
+                }
+            }
+        // Listens for arrival at a waypoint.
+        mNavigator!!.addArrivalListener(mArrivalListener)
     }
 
     /** Handles the result of the request for location permissions.  */
@@ -226,6 +260,13 @@ class NavigationActivity : AppCompatActivity() {
     private fun displayMessage(errorMessage: String) {
         Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
         Log.d(TAG, errorMessage)
+    }
+
+    private fun navigateToRateParkingPlace() {
+        val intent = Intent(this, RateParkingPlaceActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
     }
 
     companion object {
