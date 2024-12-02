@@ -123,7 +123,7 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
         }
     }
 
-    fun doReservation(userId: Long, parkingPlaceId: Long) {
+    fun doReservation(userId: Long, parkingPlaceId: Long, minutes: Long) {
 
         reservationResult.value = BaseResponse.Loading()
         viewModelScope.launch {
@@ -131,7 +131,8 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
 
                 val addReservationRequest = AddReservationRequest(
                     userId = userId,
-                    parkingPlaceId = parkingPlaceId
+                    parkingPlaceId = parkingPlaceId,
+                    minutes = minutes
                 )
 
                 val response = reservationRepository.doReservation(addReservationRequest = addReservationRequest)

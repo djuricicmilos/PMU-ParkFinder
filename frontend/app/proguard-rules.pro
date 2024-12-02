@@ -19,3 +19,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Keep Companion objects in the Navigation SDK
+-keepclassmembers class ** {
+    static <fields>;
+}
+
+# Keep the internal classes used by Navigation SDK
+-keep class com.google.android.libraries.navigation.internal.** { *; }
+-dontwarn com.google.android.libraries.navigation.internal.**

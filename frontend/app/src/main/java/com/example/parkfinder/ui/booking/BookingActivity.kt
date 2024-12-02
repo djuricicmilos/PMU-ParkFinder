@@ -88,7 +88,9 @@ class BookingActivity : ComponentActivity() {
 
         val parkingPlaceId = intent.getLongExtra("parkingPlaceId", -1L)
         this.viewModel.getParkingPlace(parkingPlaceId)
-        this.viewModel.getDistanceBetweenPlaces("Nikole Pasica 20", "Srete Mladenovica")
+        SessionManager.getValue(this, "destLatLng")
+            ?.let { SessionManager.getValue(this, "orgLatLng")
+                ?.let { it1 -> this.viewModel.getDistanceBetweenPlaces(it, it1) } }
 
         val token = SessionManager.getToken(this)
         val userId = SessionManager.getUserIdFromToken(token)
@@ -176,9 +178,10 @@ class BookingActivity : ComponentActivity() {
         val parkingPlaceId = intent.getLongExtra("parkingPlaceId", -1L)
         val token = SessionManager.getToken(this)
         val userId = SessionManager.getUserIdFromToken(token)
+        val seconds = viewModel.distanceMatrix.value?.duration?.value
 
-        if (parkingPlaceId != -1L && userId != -1L) {
-            viewModel.doReservation(userId, parkingPlaceId)
+        if (parkingPlaceId != -1L && userId != -1L && seconds != null) {
+            viewModel.doReservation(userId, parkingPlaceId, seconds / 60)
         }
     }
 

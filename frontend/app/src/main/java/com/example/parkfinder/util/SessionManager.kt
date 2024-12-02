@@ -41,6 +41,12 @@ object SessionManager {
         return prefs.getString(this.USER_TOKEN, null)
     }
 
+    fun getValue(context: Context, key: String): String? {
+        val prefs: SharedPreferences =
+            context.getSharedPreferences(context.getString(R.string.app_name), Context.MODE_PRIVATE)
+        return prefs.getString(key, null)
+    }
+
     fun clearData(context: Context){
         val editor = context.getSharedPreferences(context.getString(R.string.app_name), Context.MODE_PRIVATE).edit()
         ApiClient.init("")
