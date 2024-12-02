@@ -2,10 +2,14 @@ package com.example.parkfinder.ui.parkingSearch
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.media.audiofx.BassBoost
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -35,6 +39,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocationSearching
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -53,13 +58,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -67,7 +71,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -75,6 +82,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
@@ -88,27 +97,31 @@ import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.ui.verification.VerificationActivity
+import com.example.parkfinder.util.SessionManager
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerComposable
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
 import kotlinx.coroutines.launch
-
 
 class ParkingSearchActivity : ComponentActivity(){
 
     private val viewModel by viewModels<ParkingSearchViewModel>()
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
     private var parkingsList by mutableStateOf<List<ParkingResponse>>(emptyList())
+    var currentLocation by mutableStateOf<Pair<Double, Double>?>(null)
+    var showDialog by mutableStateOf<Boolean>(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,6 +140,11 @@ class ParkingSearchActivity : ComponentActivity(){
                         parkingsList = emptyList()
                         Log.d("LISTAAAAAAAA", it.data.toString())
                         parkingsList = it.data
+
+                        if(parkingsList.isEmpty())
+                        {
+                            showDialog = true
+                        }
                     }
                 }
 
@@ -151,6 +169,9 @@ class ParkingSearchActivity : ComponentActivity(){
                     if(it.data != null)
                     {
                         getNearestParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
+                        Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", it.data.get(0).geometry.location.lat.toString() + it.data.get(0).geometry.location.lng.toString())
+                        setLocation(Pair(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng))
+                        SessionManager.saveString(this, "orgLatLng", it.data.get(0).geometry.location.lat.toString() + "," + it.data.get(0).geometry.location.lng.toString())
                     }
                 }
 
@@ -165,16 +186,22 @@ class ParkingSearchActivity : ComponentActivity(){
 
         setContent{
             ParkFinderTheme {
-                Init(
-                    navigateBack = { navigateBack() },
-                    onSearch = { text -> onSearch(text) },
-                    locate = { callback ->
-                        locateUser( callback )
-                    },
-                    parkingsList = parkingsList,
-                    navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) }
-                )
+                locateUser(shouldGetNearest = false)
 
+                currentLocation?.let {
+                    Init(
+                        navigateBack = { navigateBack() },
+                        onSearch = { text -> onSearch(text) },
+                        locate = {
+                            locateUser( shouldGetNearest = true )
+                        },
+                        parkingsList = parkingsList,
+                        navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) },
+                        currentLocation = it,
+                        showDialog = showDialog,
+                        dismissDialog = { showDialog = false }
+                    )
+                }
             }
         }
     }
@@ -186,11 +213,67 @@ class ParkingSearchActivity : ComponentActivity(){
         startActivity(intent)
     }
 
+    fun setLocation(location: Pair<Double, Double>)
+    {
+        Log.d("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", location.toString())
+        currentLocation = location
+    }
+
     @Composable
-    fun locateUser(setLocation: (Pair<Double, Double>) -> Unit) {
+    fun ShowEnableLocationDialog(
+        onEnable: () -> Unit,
+        onCancel: () -> Unit
+    ) {
+        AlertDialog(
+            onDismissRequest = { onCancel() },
+            title = { Text(text = "Location Required") },
+            text = { Text(text = "Your location is turned off. Please enable it to use this feature.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onEnable()
+                }) {
+                    Text(text = "Enable")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    onCancel()
+                }) {
+                    Text(text = "Cancel")
+                }
+            }
+        )
+    }
+
+    private fun isLocationEnabled(context: Context): Boolean {
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+                locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }
+
+    @Composable
+    fun locateUser(shouldGetNearest: Boolean) {
         var locationText by remember { mutableStateOf("No location obtained :(") }
         var showPermissionResultText by remember { mutableStateOf(false) }
         var permissionResultText by remember { mutableStateOf("Permission Granted...") }
+        var isDialogVisible by remember { mutableStateOf(false) }
+
+        val locationEnabled = isLocationEnabled(this)
+        if (!locationEnabled) {
+            isDialogVisible = true // Ako lokacija nije uključena, prikaži dijalog
+        }
+
+        if (isDialogVisible) {
+            ShowEnableLocationDialog(
+                onEnable = {
+                    this.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    isDialogVisible = false // Zatvara dijalog
+                },
+                onCancel = {
+                    isDialogVisible = false // Zatvara dijalog
+                }
+            )
+        }
 
         RequestLocationPermission(
             onPermissionGranted = {
@@ -202,7 +285,14 @@ class ParkingSearchActivity : ComponentActivity(){
                     onGetCurrentLocationSuccess = { location ->
                         locationText =
                             "Location using CURRENT-LOCATION: LATITUDE: ${location.first}, LONGITUDE: ${location.second}"
-                        getNearestParkings(location.first, location.second)
+
+                        SessionManager.saveString(this, "destLatLng", location.first.toString() + "," + location.second.toString())
+
+                        if(shouldGetNearest)
+                        {
+                            getNearestParkings(location.first, location.second)
+                        }
+
                         setLocation(location)
                     },
                     onGetCurrentLocationFailed = {
@@ -345,6 +435,14 @@ class ParkingSearchActivity : ComponentActivity(){
                 onGetCurrentLocationFailed(exception)
             }
         }
+        else
+        {
+            Toast.makeText(
+                this,
+                "Lokacijske dozvole su odbijene. Aplikacija ne može da pristupi lokaciji.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun areLocationPermissionsGranted(): Boolean {
@@ -361,47 +459,72 @@ class ParkingSearchActivity : ComponentActivity(){
 private fun Init(
     navigateBack: () -> Unit,
     onSearch: (String) -> Unit,
-    locate: @Composable ((Pair<Double, Double>) -> Unit) -> Unit,
+    locate: @Composable (Boolean) -> Unit,
     parkingsList: List<ParkingResponse>,
-    navigateToParkingDetails: (Long) -> Unit
+    navigateToParkingDetails: (Long) -> Unit,
+    currentLocation: Pair<Double, Double>,
+    showDialog: Boolean,
+    dismissDialog: () -> Unit
 ) {
-    var shouldLocate by remember { mutableStateOf(false) }
-    var currentLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    Log.d("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", currentLocation.toString())
+    var shouldLocateVar by remember { mutableStateOf(false) }
 
-    if (shouldLocate) {
-        locate { newLocation -> currentLocation = newLocation }
-        shouldLocate = false // Resetujemo stanje nakon poziva
+    if (shouldLocateVar) {
+        locate(true)
+        shouldLocateVar = false // Resetujemo stanje nakon poziva
     }
 
     NearestParkingsBottomSheet(
         currentLocation,
         navigateBack = navigateBack,
         onSearch = onSearch,
-        locate = { shouldLocate = true },
+        locate = { shouldLocate -> shouldLocateVar = shouldLocate },
         parkingsList = parkingsList,
-        navigateToParkingDetails = navigateToParkingDetails
+        navigateToParkingDetails = navigateToParkingDetails,
+        showDialog = showDialog,
+        dismissDialog = dismissDialog
     )
 }
 
 @Composable
-private fun LoadMap(currentLocation: Pair<Double, Double>?)
+private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<ParkingResponse>)
 {
-    val initialPosition = LatLng(44.0127932, 20.9114225)
+    val markerList = parkingList.map { Pair(it.latitude, it.longitude) }
+
+    Log.d("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE", currentLocation.toString())
+    val initialPosition = currentLocation?.let { LatLng(it.first, currentLocation.second) }
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(initialPosition, 10f)
     }
+
+    val markerState = remember { mutableStateOf(initialPosition?.let { MarkerState(it) }) }
+
+    LaunchedEffect(currentLocation) {
+        currentLocation?.let { location ->
+            val newPosition = LatLng(location.first, location.second)
+            markerState.value = MarkerState(newPosition) // Ažurirajte stanje
+            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(newPosition, 15f))
+        }
+    }
+
     GoogleMap(
         modifier = Modifier.fillMaxSize(),
         cameraPositionState = cameraPositionState
     ) {
-        currentLocation?.let { location ->
-            val position = LatLng(location.first, location.second)
-            val markerState = rememberMarkerState(position = position)
-
+        markerState.value?.let {
             Marker(
-                state = markerState,
+                state = it,
                 title = "New Location",
-                snippet = "LAT: ${location.first}, LNG: ${location.second}"
+                snippet = currentLocation?.let { "LAT: ${it.first}, LNG: ${it.second}" } ?: "Unknown location"
+            )
+        }
+
+        markerList.forEachIndexed { index, location ->
+            CustomMapMarker(
+                location = location,
+                address = parkingList[index].address,
+                imageUrl = parkingList[index].imageUrl,
+                onClick = {}
             )
         }
     }
@@ -447,7 +570,7 @@ fun SearchBar(onSearch: (String) -> Unit) {
 }
 
 @Composable
-fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: () -> Unit) {
+fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: (Boolean) -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -465,7 +588,7 @@ fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: () -> U
         SearchBar(onSearch = onSearch )
 
         Button(
-            onClick = { locate() },
+            onClick = { locate(true) },
             colors = ButtonColors(
                 containerColor = Accent100,
                 contentColor = White100,
@@ -492,45 +615,78 @@ fun NearestParkingsBottomSheet(
     currentLocation: Pair<Double, Double>?,
     navigateBack: () -> Unit,
     onSearch: (String) -> Unit,
-    locate: () -> Unit,
     parkingsList: List<ParkingResponse>,
-    navigateToParkingDetails: (Long) -> Unit
+    navigateToParkingDetails: (Long) -> Unit,
+    locate: (Boolean) -> Unit,
+    showDialog: Boolean,
+    dismissDialog: () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
 
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
-        sheetPeekHeight = 200.dp,
+        sheetPeekHeight = if(showDialog || parkingsList.isEmpty()) 0.dp else 200.dp,
         sheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         sheetContent = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(30.dp)
-                        .padding(horizontal = 16.dp)
-                ) {
-                    Text(
-                        "Najbliža parkirališta",
-                        style = TextStyle(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = Accent100
-                        )
-                    )
-                }
 
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
+            if(showDialog)
+            {
+                AlertDialog(
+                    onDismissRequest = dismissDialog,
+                    title = { Text("Nema parkinga u blizini") },
+                    text = { Text("Nažalost, nema dostupnih parkinga u blizini. Pretražite parkinge za novu adresu.") },
+                    confirmButton = { },
+                    dismissButton = {
+                        TextButton(onClick = dismissDialog) {
+                            Text("Ok")
+                        }
+                    }
+                )
+            }
+            else
+            {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    LazyColumn {
-                        items(parkingsList) { parking ->
-                            ParkingCard(parkingData = parking, navigateToParkingDetails = navigateToParkingDetails)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(30.dp)
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        Text(
+                            "Najbliža parkirališta",
+                            style = TextStyle(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = Accent100
+                            )
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        LazyColumn {
+                            items(parkingsList) { parking ->
+                                ParkingCard(parkingData = parking, navigateToParkingDetails = navigateToParkingDetails)
+                            }
+                        }
+
+                        if(parkingsList.isEmpty())
+                        {
+                            Text(
+                                "Nema parkinga u blizini.",
+                                modifier = Modifier
+                                    .padding(
+                                        horizontal = 15.dp,
+                                        vertical = 15.dp
+                                    )
+                                    .fillMaxSize()
+                            )
                         }
                     }
                 }
@@ -543,7 +699,8 @@ fun NearestParkingsBottomSheet(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            LoadMap(currentLocation)
+            Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
+            LoadMap(currentLocation, parkingsList)
             Header( navigateBack = navigateBack, onSearch = onSearch, locate = locate)
         }
     }
@@ -570,7 +727,8 @@ fun ParkingCard(
             modifier = Modifier
                 .padding(
                     horizontal = 15.dp,
-                    vertical = 15.dp)
+                    vertical = 15.dp
+                )
                 .fillMaxSize()
         ){
             Box(
@@ -592,7 +750,8 @@ fun ParkingCard(
                     .fillMaxHeight()
                     .padding(
                         vertical = 3.dp,
-                        horizontal = 5.dp)
+                        horizontal = 5.dp
+                    )
                     .width(160.dp)
             ) {
                 Text(
@@ -654,10 +813,84 @@ fun ParkingCard(
     }
 }
 
+@Composable
+fun CustomMapMarker(
+    imageUrl: String?,
+    address: String,
+    location: Pair<Double, Double>,
+    onClick: () -> Unit
+) {
+    val newPosition = LatLng(location.first, location.second)
+    val markerState = remember { MarkerState(position = newPosition) }
+    val shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 0.dp)
+    val painter = rememberAsyncImagePainter(
+        ImageRequest.Builder(LocalContext.current)
+            .data(imageUrl)
+            .allowHardware(false)
+            .build()
+    )
+    var expandMarker by remember {
+        mutableStateOf(false)
+    }
+
+    MarkerComposable(
+        keys = arrayOf(address, painter.state, expandMarker),
+        state = markerState,
+        title = address,
+        anchor = Offset(0.5f, 1f),
+        onClick = {
+            onClick()
+            expandMarker = !expandMarker
+            true
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .size(if (expandMarker) 100.dp else 48.dp)
+                .clip(shape)
+                .background(Color.White)
+                .padding(4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!imageUrl.isNullOrEmpty()) {
+                if (!expandMarker) {
+                    Image(
+                        painter = painter,
+                        contentDescription = "Parking Image",
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painter,
+                            contentDescription = "Parking Image",
+                            modifier = Modifier.fillMaxSize().weight(1f).clip(RoundedCornerShape(16.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                        Text(
+                            text = address,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = address.take(1).uppercase(),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+        }
+    }
+}
+
 @Preview(showBackground = false)
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        Init(navigateBack = { }, onSearch = { }, locate = { }, parkingsList = listOf<ParkingResponse>(), navigateToParkingDetails = {})
+        //Init(navigateBack = { }, onSearch = { }, locate = { }, parkingsList = listOf<ParkingResponse>(), navigateToParkingDetails = {}, currentLocation = null)
     }
 }
