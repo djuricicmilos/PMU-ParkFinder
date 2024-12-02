@@ -45,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -68,13 +69,17 @@ import com.example.parkfinder.util.SessionManager
 import com.google.android.gms.tasks.Tasks.await
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Date
 
 data class Reservation(
     val reservationId: Long,
     val parkingAdress: String,
     val parkingName: String,
     val imageUrl: String,
-    val numOfFreePlaces: Long
+    val numOfFreePlaces: Long,
+    val startTime:String,
+    val endTime:String,
+    val isActive:Boolean
 )
 class ReservationListActivity: ComponentActivity() {
 
@@ -101,9 +106,14 @@ class ReservationListActivity: ComponentActivity() {
                                     parkingAdress = reservation.parkingAdress,
                                     parkingName = reservation.parkingName,
                                     imageUrl = reservation.imageUrl,
-                                    numOfFreePlaces = reservation.numOfFreePlaces
+                                    numOfFreePlaces = reservation.numOfFreePlaces,
+                                    isActive = reservation.isActive,
+                                    startTime = reservation.startTime,
+                                    endTime = reservation.endTime
+
                                 )
                             )
+                            sortByDescending { it.isActive }
                         }
                         Log.d("PRVO", "2222")
                     }
@@ -259,20 +269,7 @@ class ReservationListActivity: ComponentActivity() {
                 }
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-                    /*Text(
-                        text = "+ Dodaj novu rezervaciju.",
-                        color = Color.Black,
-                        fontWeight = FontWeight.Bold,
-                        style = TextStyle(
-                            fontStyle = FontStyle.Italic,
-                        ),
-                        modifier = Modifier
-                            .clickable {
-                                goToAddCar()
-                            }
-                            .align(Alignment.CenterHorizontally)
-                            .padding(top = 4.dp)
-                    )*/
+
                 }
             }
 
@@ -322,7 +319,8 @@ class ReservationListActivity: ComponentActivity() {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp),
+                .padding(vertical = 4.dp)
+                .alpha(if (reservation.isActive) 1f else 0.5f),
             shape = MaterialTheme.shapes.medium,
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {

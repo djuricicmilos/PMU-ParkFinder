@@ -143,7 +143,9 @@ namespace ParkFinder.Services.Implementations
                         ParkingAdress = parking.Address,
                         ParkingName = parking.Name,
                         ImageUrl = parking.ImageUrl,
-
+                        StartTime = reservation.StartTime,
+                        EndTime = reservation.EndTime,
+                        IsActive = reservation.IsActive,
                         numOfFreePlaces = numOfFree
                     });
                 }

@@ -13,11 +13,13 @@
 
         public long ParkingId { get; set; }
         public string ParkingAdress { get; set; }
-        //public int OpeningTime { get; set; }
-        //public int ClosingTime { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
         public string ParkingName { get; set; }
         public string ImageUrl { get; set; }
 
         public long numOfFreePlaces {  get; set; }
+
+        public bool IsActive { get; set; }
     }
 }
