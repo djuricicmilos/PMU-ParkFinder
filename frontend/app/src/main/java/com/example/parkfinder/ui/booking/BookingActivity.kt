@@ -178,9 +178,10 @@ class BookingActivity : ComponentActivity() {
         val parkingPlaceId = intent.getLongExtra("parkingPlaceId", -1L)
         val token = SessionManager.getToken(this)
         val userId = SessionManager.getUserIdFromToken(token)
+        val seconds = viewModel.distanceMatrix.value?.duration?.value
 
-        if (parkingPlaceId != -1L && userId != -1L) {
-            viewModel.doReservation(userId, parkingPlaceId)
+        if (parkingPlaceId != -1L && userId != -1L && seconds != null) {
+            viewModel.doReservation(userId, parkingPlaceId, seconds / 60)
         }
     }
 
