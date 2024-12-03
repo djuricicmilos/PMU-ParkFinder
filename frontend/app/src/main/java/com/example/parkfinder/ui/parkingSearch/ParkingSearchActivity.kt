@@ -171,7 +171,6 @@ class ParkingSearchActivity : ComponentActivity(){
                         getNearestParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
                         Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", it.data.get(0).geometry.location.lat.toString() + it.data.get(0).geometry.location.lng.toString())
                         setLocation(Pair(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng))
-                        SessionManager.saveString(this, "orgLatLng", it.data.get(0).geometry.location.lat.toString() + "," + it.data.get(0).geometry.location.lng.toString())
                     }
                 }
 
@@ -286,7 +285,7 @@ class ParkingSearchActivity : ComponentActivity(){
                         locationText =
                             "Location using CURRENT-LOCATION: LATITUDE: ${location.first}, LONGITUDE: ${location.second}"
 
-                        SessionManager.saveString(this, "destLatLng", location.first.toString() + "," + location.second.toString())
+                        SessionManager.saveString(this, "orgLatLng", location.first.toString() + "," + location.second.toString())
 
                         if(shouldGetNearest)
                         {

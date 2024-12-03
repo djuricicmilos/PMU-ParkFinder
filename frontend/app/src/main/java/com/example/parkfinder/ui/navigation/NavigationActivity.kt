@@ -1,6 +1,8 @@
 package com.example.parkfinder.ui.navigation
 
 import android.Manifest
+import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
@@ -9,6 +11,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.parkfinder.R
+import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceActivity
+import com.example.parkfinder.util.SessionManager
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
 import com.google.android.libraries.navigation.NavigationApi
@@ -30,12 +34,22 @@ class NavigationActivity : AppCompatActivity() {
     private var mNavigator: Navigator? = null
     private var mNavFragment: SupportNavigationFragment? = null
     private var mRoutingOptions: RoutingOptions? = null
+    private var DEST_LOCATION: String? = null
 
     private var mLocationPermissionGranted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.navigation)
+
+        DEST_LOCATION = SessionManager.getValue(this, "placeId")
+
+        SessionManager.getValue(this, "placeId")?.let {
+            Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                it
+            )
+        }
+
 
         // Initialize the Navigation SDK.
         initializeNavigationSdk()
@@ -118,10 +132,12 @@ class NavigationActivity : AppCompatActivity() {
                     Log.d("OVDEEEEEEEEEEEEEEEEEEEE", "SAAAAAAAAAAAAAAAAAAAAAAAAAM")
 
                     // Navigate to a place, specified by Place ID.
-                    navigateToPlace(
-                        SYDNEY_OPERA_HOUSE,
-                        mRoutingOptions!!
-                    )
+                    if (DEST_LOCATION != null) {
+                        navigateToPlace(
+                            DEST_LOCATION!!,
+                            mRoutingOptions!!
+                        )
+                    }
                 }
 
                 /**
@@ -178,6 +194,9 @@ class NavigationActivity : AppCompatActivity() {
                         actionBar!!.hide()
                     }
 
+                    // Register some listeners for navigation events.
+                    registerNavigationListeners();
+
                     // Enable voice audio guidance (through the device speaker).
                     mNavigator!!.setAudioGuidance(Navigator.AudioGuidance.VOICE_ALERTS_AND_GUIDANCE)
 
@@ -200,6 +219,34 @@ class NavigationActivity : AppCompatActivity() {
                 else -> displayMessage("Error starting navigation: $code")
             }
         }
+    }
+
+    /**
+     * Registers some event listeners to show a message and take other necessary steps when specific
+     * navigation events occur.
+     */
+    private fun registerNavigationListeners() {
+        val mArrivalListener =
+            Navigator.ArrivalListener { arrivalEvent ->
+                displayMessage(
+                    "onArrival: You've arrived at a waypoint: "
+                            + mNavigator!!.currentRouteSegment.destinationWaypoint.title
+                )
+                // Start turn-by-turn guidance for the next leg of the route.
+                if (arrivalEvent.isFinalDestination) {
+                    displayMessage(
+                        "onArrival: You've arrived at the final destination."
+                    )
+                    // Prebaciti na rate parking place
+                    navigateToRateParkingPlace()
+
+                } else {
+                    mNavigator!!.continueToNextDestination()
+                    mNavigator!!.startGuidance()
+                }
+            }
+        // Listens for arrival at a waypoint.
+        mNavigator!!.addArrivalListener(mArrivalListener)
     }
 
     /** Handles the result of the request for location permissions.  */
@@ -228,11 +275,18 @@ class NavigationActivity : AppCompatActivity() {
         Log.d(TAG, errorMessage)
     }
 
+    private fun navigateToRateParkingPlace() {
+        val intent = Intent(this, RateParkingPlaceActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
+
     companion object {
         private val TAG: String = NavigationActivity::class.java.simpleName
 
         // Define the Sydney Opera House by specifying its place ID.
-        private const val SYDNEY_OPERA_HOUSE = "EiJTZXN0cmUgSmFuamnEhywgS3JhZ3VqZXZhYywgU2VyYmlhIi4qLAoUChIJi73yVDohV0cRpd9ZeSLFV_0SFAoSCdkP4N7bIFdHEWi5JEV4d_oN"
+        //private const val SYDNEY_OPERA_HOUSE = "EiJTZXN0cmUgSmFuamnEhywgS3JhZ3VqZXZhYywgU2VyYmlhIi4qLAoUChIJi73yVDohV0cRpd9ZeSLFV_0SFAoSCdkP4N7bIFdHEWi5JEV4d_oN
 
         // Set fields for requesting location permission.
         private const val PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION = 1

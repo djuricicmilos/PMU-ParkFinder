@@ -19,4 +19,9 @@ class ParkingRepository {
         Log.d("Request", nearestParkingRequest.lat.toString())
         return ParkingApi.getApi()?.getNearestParkings(lat = nearestParkingRequest.lat, lng = nearestParkingRequest.lng)
     }
+
+    suspend fun getParkingById(parkingRequest: ParkingRequest): Response<BaseApiResponse<ParkingResponse>>? {
+        Log.d("Request", parkingRequest.toString())
+        return ParkingApi.getApi()?.getParkingById(parkingRequest = parkingRequest.id)
+    }
 }
