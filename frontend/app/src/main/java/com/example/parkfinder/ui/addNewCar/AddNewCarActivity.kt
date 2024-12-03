@@ -82,7 +82,8 @@ import kotlinx.coroutines.launch
 class AddNewCarActivity : ComponentActivity() {
 
     private val viewModel by viewModels<AddNewCarViewModel>()
-
+    var imagURL: Uri=Uri.EMPTY
+    var newCarId:Long = 0
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -152,7 +153,8 @@ class AddNewCarActivity : ComponentActivity() {
     }
 
     fun processAddCar(data: CarResponse?) {
-        // navigate to verify
+        newCarId= data?.id ?: 0L
+
     }
 
     fun processError(msg: String?) {
@@ -415,16 +417,18 @@ class AddNewCarActivity : ComponentActivity() {
 
             Button(
                 onClick = {
-
                     addNewCar(userId, credentials)
-                    selectedImageUri?.let { uri ->
-                        val id2: Long = userId ?: 0L
-                        viewModel.updateImage(id2, uri, context = this@AddNewCarActivity)
-                    }
+
                     lifecycleScope.launch {
-                        //delay(2000) // 4000 milliseconds = 4 seconds
-                        //navigateToHome()
+
+                        delay(1000) // 4000 milliseconds = 4 seconds
+                        selectedImageUri?.let { uri ->
+                            viewModel.updateImage(newCarId, uri, context = this@AddNewCarActivity)
+                        }
+                        delay(1000)
+                        navigateToHome()
                     }
+
 
                 },
                 enabled = credentials.isNotEmpty(),

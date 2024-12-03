@@ -33,5 +33,13 @@ namespace ParkFinder.Repositories.Implementations
             await dbContext.SaveChangesAsync();
             return parkingPlace;
         }
+
+        public async Task<long> CountParkingPlacesByStatus(long parkingId)
+        {
+            return await dbContext.ParkingPlace
+                .Where(p => p.ParkingId == parkingId && p.StatusId == 1)
+                .CountAsync();
+        }
+
     }
 }

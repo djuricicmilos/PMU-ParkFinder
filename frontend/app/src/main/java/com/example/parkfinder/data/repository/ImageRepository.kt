@@ -38,7 +38,7 @@ class ImageRepository {
             val requestBody = inputStream?.readBytes()?.toRequestBody("image/*".toMediaTypeOrNull())
             val multipartBody = MultipartBody.Part.createFormData("file", "profile_image.jpg", requestBody!!)
             try {
-                ImageApi.getApi()?.UploadImage(id, multipartBody)
+                ImageApi.getApi()?.UploadCarImage(id, multipartBody)
             }
             catch(e: JsonSyntaxException){
 

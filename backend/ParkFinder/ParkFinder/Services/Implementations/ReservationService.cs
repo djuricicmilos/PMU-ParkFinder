@@ -19,14 +19,16 @@ namespace ParkFinder.Services.Implementations
         private readonly IParkingPlaceService parkingPlaceService;
         private readonly IParkingRepository parkingRepository;
         private readonly IParkingPlaceStatusRepository parkingPlaceStatusRepository;
+        private readonly IParkingPlaceRepository parkingPlaceRepository;
 
-        public ReservationService(IReservationRepository reservationRepository, IUserService userService, IParkingPlaceService parkingPlaceService, IParkingPlaceStatusRepository parkingPlaceStatusRepository, IParkingRepository parkingRepository)
+        public ReservationService(IReservationRepository reservationRepository, IUserService userService, IParkingPlaceService parkingPlaceService, IParkingPlaceStatusRepository parkingPlaceStatusRepository, IParkingRepository parkingRepository,IParkingPlaceRepository parkingPlaceRepository)
         {
             this.reservationRepository = reservationRepository;
             this.userService = userService;
             this.parkingPlaceService = parkingPlaceService;
             this.parkingPlaceStatusRepository = parkingPlaceStatusRepository;
             this.parkingRepository = parkingRepository;
+            this.parkingPlaceRepository = parkingPlaceRepository;
         }
 
         public async Task<BaseResponse<ReservationResponse>> AddReservation(AddReservationRequest request)
@@ -126,7 +128,7 @@ namespace ParkFinder.Services.Implementations
                     var parkingPlace = await parkingRepository.GetParkingPlaceById(reservation.ParkingPlaceId);
                     var parking = await parkingRepository.GetParkingById(parkingPlace.ParkingId);
 
-                    // Add the response to the list
+                    var numOfFree = await parkingPlaceRepository.CountParkingPlacesByStatus(parking.Id);
                     resResponses.Add(new GetReservationsByUserIdResponse
                     {
                         ReservationId = reservation.Id,
@@ -141,6 +143,10 @@ namespace ParkFinder.Services.Implementations
                         ParkingAdress = parking.Address,
                         ParkingName = parking.Name,
                         ImageUrl = parking.ImageUrl,
+                        StartTime = reservation.StartTime,
+                        EndTime = reservation.EndTime,
+                        IsActive = reservation.IsActive,
+                        numOfFreePlaces = numOfFree
                     });
                 }
                 response.IsSuccess = true;

@@ -57,7 +57,7 @@ class AddNewCarViewModel(application: Application) : AndroidViewModel(applicatio
         updateResult.value = BaseResponse.Loading()
         viewModelScope.launch {
             try {
-                val response = imageRepository.UpdateImage(id, fileUri, context)
+                val response = imageRepository.UpdateCarImage(id, fileUri, context)
             } catch (e: Exception) {
                 Log.e("UpdateProfile------------", "Image update failed", e)
             }

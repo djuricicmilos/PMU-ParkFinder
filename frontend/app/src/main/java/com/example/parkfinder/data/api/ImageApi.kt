@@ -20,6 +20,8 @@ interface ImageApi {
         @Path("id") id: Long,
         @Part file: MultipartBody.Part
     ): Response<BaseApiResponse<ImageResponse>>
+
+    @Multipart
     @POST("Image/upload-car-image/{id}")
     suspend fun UploadCarImage(
         @Path("id") id: Long,

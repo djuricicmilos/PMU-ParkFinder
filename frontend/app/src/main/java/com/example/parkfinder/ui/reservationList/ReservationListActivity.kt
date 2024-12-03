@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DoorFront
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -44,8 +45,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +56,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
+import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
 import com.example.parkfinder.ui.carList.CarListViewModel
@@ -65,12 +69,17 @@ import com.example.parkfinder.util.SessionManager
 import com.google.android.gms.tasks.Tasks.await
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Date
 
 data class Reservation(
     val reservationId: Long,
     val parkingAdress: String,
     val parkingName: String,
-    val imageUrl: String
+    val imageUrl: String,
+    val numOfFreePlaces: Long,
+    val startTime:String,
+    val endTime:String,
+    val isActive:Boolean
 )
 class ReservationListActivity: ComponentActivity() {
 
@@ -96,9 +105,15 @@ class ReservationListActivity: ComponentActivity() {
                                     reservationId = reservation.reservationId,
                                     parkingAdress = reservation.parkingAdress,
                                     parkingName = reservation.parkingName,
-                                    imageUrl = reservation.imageUrl
+                                    imageUrl = reservation.imageUrl,
+                                    numOfFreePlaces = reservation.numOfFreePlaces,
+                                    isActive = reservation.isActive,
+                                    startTime = reservation.startTime,
+                                    endTime = reservation.endTime
+
                                 )
                             )
+                            sortByDescending { it.isActive }
                         }
                         Log.d("PRVO", "2222")
                     }
@@ -254,20 +269,7 @@ class ReservationListActivity: ComponentActivity() {
                 }
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-                    /*Text(
-                        text = "+ Dodaj novu rezervaciju.",
-                        color = Color.Black,
-                        fontWeight = FontWeight.Bold,
-                        style = TextStyle(
-                            fontStyle = FontStyle.Italic,
-                        ),
-                        modifier = Modifier
-                            .clickable {
-                                goToAddCar()
-                            }
-                            .align(Alignment.CenterHorizontally)
-                            .padding(top = 4.dp)
-                    )*/
+
                 }
             }
 
@@ -317,7 +319,8 @@ class ReservationListActivity: ComponentActivity() {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp),
+                .padding(vertical = 4.dp)
+                .alpha(if (reservation.isActive) 1f else 0.5f),
             shape = MaterialTheme.shapes.medium,
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
@@ -341,6 +344,41 @@ class ReservationListActivity: ComponentActivity() {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = reservation.parkingName, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(text = reservation.parkingAdress, color = Color.Gray)
+                    if (reservation.numOfFreePlaces.toInt() == 0) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
+                                contentDescription = "Reservation icon",
+                                tint = Color.Red, // Red color when no free places
+                                modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                            )
+                            Text(
+                                text = "Nema slobodnih mesta",
+                                color = Color.Red
+                            )
+                        }
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
+                                contentDescription = "Reservation icon",
+                                tint = Color(0xFF006400), // Dark green color when there are free places
+                                modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                            )
+                            Text(
+                                text = "${reservation.numOfFreePlaces} slobodnih mesta",
+                                color = Color(0xFF006400)
+                            )
+                        }
+                    }
+
+
                 }
                 IconButton(onClick = { onDelete(reservation) }) {
                     Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
