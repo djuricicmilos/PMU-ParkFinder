@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.parkfinder.BuildConfig
 import com.example.parkfinder.data.DTO.requests.car.GetCarByUserIdRequest
 import com.example.parkfinder.data.DTO.requests.googleMaps.DistanceMatrixRequest
+import com.example.parkfinder.data.DTO.requests.googleMaps.GeocodingReverseRequest
 import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
 import com.example.parkfinder.data.DTO.requests.reservation.AddReservationRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
@@ -17,6 +18,8 @@ import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrixResult
+import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingReverseResponse
+import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingReverseResult
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.models.Reservation
@@ -37,14 +40,21 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
     val parkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>> = MutableLiveData()
     val reservationResult: MutableLiveData<BaseResponse<Reservation>> = MutableLiveData()
     val carResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>> = MutableLiveData()
+    val geocodingReverseResult: MutableLiveData<BaseResponse<GeocodingReverseResult>> = MutableLiveData()
 
     val selectedCarItem = mutableStateOf<GetCarByUserIdResponse?>(null)
     val carsList = mutableStateOf<List<GetCarByUserIdResponse>>(emptyList())
     val choosenParkingPlace = mutableStateOf<ParkingPlaceResponse?>(null)
     val distanceMatrix = mutableStateOf<DistanceMatrix?>(null)
+    val placeId = mutableStateOf<String?>(null)
 
     fun setSelectedCar(item: GetCarByUserIdResponse?) {
         selectedCarItem.value = item
+    }
+
+    fun setPlaceId(item: String?)
+    {
+        placeId.value = item
     }
 
     fun setDistanceMatrix(item: DistanceMatrix)
@@ -58,6 +68,37 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
 
     fun setChosenParkingPlace(place: ParkingPlaceResponse?) {
         choosenParkingPlace.value = place
+    }
+
+    fun getPlaceId(latlng: String)
+    {
+        geocodingReverseResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val geocodingReverseRequest = GeocodingReverseRequest(
+                    latlng = latlng,
+                    apiKey = BuildConfig.MAPS_API_KEY
+                )
+
+                val response = googleMapsRepository.getPlaceId(geocodingReverseRequest = geocodingReverseRequest)
+                Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
+                if (response?.code() == 200) {
+                    geocodingReverseResult.value = BaseResponse.Content<GeocodingReverseResult>(
+                        isSuccess = true,
+                        message = "Uspešno dobijen place id",
+                        data = response.body()!!.results
+                    )
+
+                    Log.d("response.body()?.isSuccess", geocodingReverseResult.value.toString())
+                } else {
+                    geocodingReverseResult.value = BaseResponse.Error("Nije moguce pronaci place id")
+                }
+
+            } catch (ex: Exception) {
+                geocodingReverseResult.value = BaseResponse.Error(ex.message)
+            }
+        }
     }
 
     fun getDistanceBetweenPlaces(destination: String, origin: String)

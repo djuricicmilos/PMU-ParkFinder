@@ -66,6 +66,7 @@ import com.example.parkfinder.data.DTO.responses.googleMaps.Duration
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.ui.navigation.NavigationActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingSpace
 import com.example.parkfinder.ui.theme.Accent100
@@ -92,6 +93,8 @@ class BookingActivity : ComponentActivity() {
             ?.let { SessionManager.getValue(this, "orgLatLng")
                 ?.let { it1 -> this.viewModel.getDistanceBetweenPlaces(it, it1) } }
 
+        SessionManager.getValue(this, "destLatLng")?.let { viewModel.getPlaceId(it) }
+
         val token = SessionManager.getToken(this)
         val userId = SessionManager.getUserIdFromToken(token)
 
@@ -106,6 +109,24 @@ class BookingActivity : ComponentActivity() {
                     is BaseResponse.Content -> {
                         stopLoading()
                         result.data?.get(0)?.let { it1 -> viewModel.setDistanceMatrix(it1) }
+                    }
+                    is BaseResponse.Error -> processError(result.message)
+                }
+            }
+        }
+
+        viewModel.geocodingReverseResult.observe(this) {
+            it?.let { result ->
+                when (result) {
+                    is BaseResponse.Loading -> showLoading()
+                    is BaseResponse.Content -> {
+                        stopLoading()
+
+                        result.data?.get(0)?.place_id?.let { it -> viewModel.setPlaceId(it) }
+
+                        viewModel.placeId.value?.let { it ->
+                            SessionManager.saveString(this, "placeId", it )
+                        }
                     }
                     is BaseResponse.Error -> processError(result.message)
                 }
@@ -132,6 +153,7 @@ class BookingActivity : ComponentActivity() {
                     is BaseResponse.Content -> {
                         stopLoading()
                         showToast("Uspesno kreirana rezervacija")
+                        navigateToNavigationActivity()
                     }
                     is BaseResponse.Error -> processError(result.message)
                 }
@@ -171,6 +193,13 @@ class BookingActivity : ComponentActivity() {
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         viewModel.choosenParkingPlace.value?.let { intent.putExtra("parkingId", it.id) }
+        startActivity(intent)
+    }
+
+    private fun navigateToNavigationActivity() {
+        val intent = Intent(this, NavigationActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
 

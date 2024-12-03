@@ -122,6 +122,9 @@ dependencies {
     implementation("com.google.android.libraries.navigation:navigation:5.2.5")
     annotationProcessor ("androidx.annotation:annotation:1.7.0")
     coreLibraryDesugaring ("com.android.tools:desugar_jdk_libs_nio:2.0.3")
+
+    //GIFs
+    implementation("com.airbnb.android:lottie-compose:6.6.0")
 }
 
 secrets {

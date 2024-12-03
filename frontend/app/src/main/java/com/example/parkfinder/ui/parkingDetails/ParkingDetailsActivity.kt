@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,10 +57,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.googleMaps.Distance
+import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
+import com.example.parkfinder.data.DTO.responses.googleMaps.Duration
 import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
@@ -84,6 +89,8 @@ import com.example.parkfinder.ui.theme.Taken100
 import com.example.parkfinder.ui.theme.Taken50
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.Availability
+import com.example.parkfinder.util.SessionManager
+import java.util.Date
 
 class ParkingDetailsActivity : ComponentActivity(){
     private val viewModel by viewModels<ParkingDetailsViewModel>()
@@ -103,6 +110,7 @@ class ParkingDetailsActivity : ComponentActivity(){
 
                 is BaseResponse.Content -> {
                     parkingDetails = it.data?.get(0)
+                    SessionManager.saveString(this, "destLatLng", it.data?.get(0)?.latitude.toString() + "," + it.data?.get(0)?.longitude.toString())
                     stopLoading()
                 }
 
@@ -176,6 +184,7 @@ fun ParkingDetailsView(
 
     Column(
         modifier = Modifier
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
         Header(navigateBack = { navigateBack() })
@@ -422,102 +431,128 @@ fun ParkingSpaces(
     parkingPlaceSelected: ParkingPlaceResponse?,
     navigateToBooking: () -> Unit) {
 
-    val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
+    //val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
+
+    val sortedParkingPlaces = parkingPlaces.sortedWith(compareBy(
+        { it.name[0] }, // Sortiraj po slovnom delu
+        { it.name.substring(1).toInt() } // Sortiraj po numeričkom delu
+    ))
 
     Column(
         modifier = Modifier
+            .fillMaxSize()
     ){
-        Text(
-            "Ulaz",
-            modifier = Modifier
-                .fillMaxWidth(),
-            textAlign = TextAlign.Center,
-            style = TextStyle(
-                color = Gray30
-            )
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 25.dp
-                ),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(
+        if(parkingPlaces.isNotEmpty())
+        {
+            Text(
+                "Ulaz",
                 modifier = Modifier
+                    .fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = TextStyle(
+                    color = Gray30
+                )
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
                     .padding(
-                        top = 20.dp
+                        horizontal = 25.dp
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(
+                            top = 20.dp
+                        )
+                ){
+                    sortedParkingPlaces
+                        .drop(currentFloor * 10)
+                        .take(5)
+                        .forEach { parkingPlace ->
+                            ParkingSpace(
+                                name = parkingPlace.name,
+                                status = parkingPlace.status,
+                                numOfStars = parkingPlace.rate,
+                                onSelect = { onSelect(parkingPlace) }
+                            )
+                        }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .width(50.dp)
+                        .height(450.dp)
+                ) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        onDraw = {
+                            val canvasWidth = size.width
+                            val canvasHeight = size.height
+
+                            drawLine(
+                                start = Offset(x = canvasWidth / 2, y = 0.dp.toPx()),
+                                end = Offset(x = canvasWidth / 2, y = 500.dp.toPx()),
+                                color = Gray30,
+                                strokeWidth = 3.dp.toPx(), // instead of 5.dp.toPx() , you can also pass 5f
+                                cap = StrokeCap.Round
+                            )
+                        }
                     )
-            ){
-                sortedParkingPlaces
-                    .drop(currentFloor * 10)
-                    .take(5)
-                    .forEach { parkingPlace ->
-                    ParkingSpace(
-                        name = parkingPlace.name,
-                        status = parkingPlace.status,
-                        numOfStars = parkingPlace.rate,
-                        onSelect = { onSelect(parkingPlace) }
-                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .padding(
+                            top = 20.dp
+                        )
+                ) {
+                    sortedParkingPlaces
+                        .drop(currentFloor * 10 + 5)
+                        .take(5)
+                        .forEach { parkingPlace ->
+                            ParkingSpace(
+                                name = parkingPlace.name,
+                                status = parkingPlace.status,
+                                numOfStars = parkingPlace.rate,
+                                onSelect = { onSelect(parkingPlace) }
+                            )
+                        }
                 }
             }
 
-            Column(
+            Text(
+                "Izlaz",
                 modifier = Modifier
-                    .width(50.dp)
-                    .height(450.dp)
-            ) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    onDraw = {
-                        val canvasWidth = size.width
-                        val canvasHeight = size.height
-
-                        drawLine(
-                            start = Offset(x = canvasWidth / 2, y = 0.dp.toPx()),
-                            end = Offset(x = canvasWidth / 2, y = 500.dp.toPx()),
-                            color = Gray30,
-                            strokeWidth = 3.dp.toPx(), // instead of 5.dp.toPx() , you can also pass 5f
-                            cap = StrokeCap.Round
-                        )
-                    }
+                    .fillMaxWidth()
+                    .padding(top = 10.dp),
+                textAlign = TextAlign.Center,
+                style = TextStyle(
+                    color = Gray30
                 )
-            }
-
-            Column(
-                modifier = Modifier
-                    .padding(
-                        top = 20.dp
-                    )
-            ) {
-                sortedParkingPlaces
-                    .drop(currentFloor * 10 + 5)
-                    .take(5)
-                    .forEach { parkingPlace ->
-                        ParkingSpace(
-                            name = parkingPlace.name,
-                            status = parkingPlace.status,
-                            numOfStars = parkingPlace.rate,
-                            onSelect = { onSelect(parkingPlace) }
-                        )
-                    }
-            }
-        }
-
-        Text(
-            "Izlaz",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            textAlign = TextAlign.Center,
-            style = TextStyle(
-                color = Gray30
             )
-        )
+        }
+        else
+        {
+            Text(
+                "Nema parking mesta za prikaz.",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp),
+                textAlign = TextAlign.Center,
+                style = TextStyle(
+                    color = Gray30
+                )
+            )
+
+            Spacer(
+                modifier = Modifier.height(330.dp)
+            )
+        }
 
         Spacer(
             modifier = Modifier.height(20.dp)
@@ -591,6 +626,7 @@ fun ParkingSpace(
 
     Button(
         onClick = onSelect,
+        enabled = status.id == Availability.FREE.value,
         modifier = Modifier
             .width(140.dp)
             .height(90.dp)
@@ -664,3 +700,31 @@ fun StarRatingBar(
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    ParkFinderTheme {
+        var parkingDetails = ParkingFullResponse(
+            name = "Javna garaža",
+            parkingPlaces = emptyList(),
+            openingTime = Date(),
+            closingTime = Date(),
+            address = "Kneza Milosa 3, Kragujevac",
+            latitude = 1.2,
+            imageUrl = "",
+            longitude =  4.3,
+            numberOfFloors = 5,
+            numberOfFreePlaces = 2
+        )
+
+        var parkingPlace = ParkingPlaceResponse(id = 1, name = "A1", floorNumber =  0, rate = 3.0, status = ParkingPlaceStatusResponse(id = 1, name = "FREE"))
+
+        ParkingDetailsView(
+            parkingDetails = parkingDetails,
+            onSelect = { },
+            parkingPlaceSelected = parkingPlace,
+            navigateToBooking = { },
+            navigateBack = { }
+        )
+    }
+}
