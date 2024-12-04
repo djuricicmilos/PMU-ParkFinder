@@ -94,7 +94,7 @@ class CarListActivity : ComponentActivity() {
         setContent {
 
             ParkFinderTheme {
-                Header(navigateBack = { navigateToHome() })
+                Header(navigateBack = { /*navigateToHome()*/ })
                 VehicleScreen(
                     vehicles = vehiclesList.value,
                     onDelete = {
@@ -106,12 +106,12 @@ class CarListActivity : ComponentActivity() {
         }
     }
 
-    private fun navigateToHome() {
-        val intent = Intent(this, HomeActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
+//    private fun navigateToHome() {
+//        val intent = Intent(this, HomeActivity::class.java)
+//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+//        startActivity(intent)
+//    }
 
     private fun navigateToAddCar() {
         val intent = Intent(this, AddNewCarActivity::class.java)

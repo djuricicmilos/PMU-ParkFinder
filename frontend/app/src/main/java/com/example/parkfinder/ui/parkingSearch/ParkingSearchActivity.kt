@@ -189,7 +189,7 @@ class ParkingSearchActivity : ComponentActivity(){
 
                 currentLocation?.let {
                     Init(
-                        navigateBack = { navigateBack() },
+                        navigateBack = { /*navigateBack()*/ },
                         onSearch = { text -> onSearch(text) },
                         locate = {
                             locateUser( shouldGetNearest = true )
@@ -322,12 +322,12 @@ class ParkingSearchActivity : ComponentActivity(){
         viewModel.getNearestParkings(lat, lng)
     }
 
-    private fun navigateBack() {
-        val intent = Intent(this, HomeActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
+//    private fun navigateBack() {
+//        val intent = Intent(this, HomeActivity::class.java)
+//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+//        startActivity(intent)
+//    }
 
     fun onSearch(address: String)
     {

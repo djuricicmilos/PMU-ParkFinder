@@ -1,15 +1,14 @@
 package com.example.parkfinder
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
+import com.example.parkfinder.ui.home.HomeActivity
+import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
 import com.example.parkfinder.ui.login.LoginViewModel
 import com.example.parkfinder.ui.registration.RegistrationActivity
@@ -18,8 +17,6 @@ import com.example.parkfinder.ui.startUp.StartUpActivity
 import com.example.parkfinder.ui.verification.VerificationActivity
 import com.example.parkfinder.ui.verification.VerificationViewModel
 import com.example.parkfinder.util.SessionManager
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 
 
 @Composable
@@ -66,6 +63,26 @@ fun AppNavHost(
                 verifyResult = viewModel.verifyResult,
                 userEmail = userEmail,
                 doVerify = { email, code -> viewModel.verify(email, code) }
+            )
+        }
+
+        composable( route = NavTarget.HomeActivity.label) {
+            val viewModel = viewModel<HomeViewModel>()
+
+            val token = SessionManager.getToken(LocalContext.current)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if(userId != 0L) {
+                viewModel.getUser(userId)
+                viewModel.getCarList(userId)
+                viewModel.getReservationList(userId)
+            }
+
+            HomeActivity(
+                navigator = navController,
+                reservationResult = viewModel.reservationResult,
+                profileResult = viewModel.profileResult,
+                carListResult = viewModel.carResult
             )
         }
     }

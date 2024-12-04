@@ -1,12 +1,10 @@
 package com.example.parkfinder.ui.home
 
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
 import android.util.Log
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,199 +42,176 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
 import coil.compose.rememberImagePainter
 import com.example.parkfinder.MainActivity
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
+import com.example.parkfinder.data.DTO.responses.reservation.ReservationDTO
+import com.example.parkfinder.data.DTO.responses.reservation.ReservationsByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
-import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
-import com.example.parkfinder.ui.carList.CarListActivity
-import com.example.parkfinder.ui.carList.CarListViewModel
-import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
-import com.example.parkfinder.ui.reservationList.ReservationListActivity
-import com.example.parkfinder.ui.reservationList.ReservationListViewModel
+import com.example.parkfinder.data.models.Car
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
-import com.example.parkfinder.ui.user.ProfileActivity
-import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.util.SessionManager
 import kotlinx.coroutines.launch
 
+@Composable
+fun HomeActivity(
+    navigator: NavHostController,
+    reservationResult: MutableLiveData<BaseResponse<ReservationsByUserIdResponse>> ,
+    profileResult: MutableLiveData<BaseResponse<ProfileResponse>>,
+    carListResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>>
+) {
+    val vehiclesList = remember { mutableStateOf(mutableListOf<Car>()) }
+    val reservationList = remember { mutableStateOf(mutableListOf<ReservationDTO>()) }
 
-class HomeActivity : ComponentActivity(){
-    data class Reservation(val reservationId: Long, val parkingAdress: String, val parkingName: String, val imageUrl: String, val numOfFreePlaces: Long)
-    data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String,val id:Long )
+    val context = LocalContext.current
+    val reservationState by reservationResult.observeAsState(initial = null)
+    val carListState by carListResult.observeAsState(initial = null)
 
-    val vehiclesList = mutableStateOf(mutableListOf<Vehicle>())
-    val reservationList = mutableStateOf(mutableListOf<Reservation>())
+    LaunchedEffect(carListState) {
+        when (val state = carListState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-
-    private val viewModel by viewModels<ProfileViewModel>()
-    private val viewModelReservation by viewModels<ReservationListViewModel>()
-    private val viewModelCar by viewModels<CarListViewModel>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        val token = SessionManager.getToken(this)
-        val userId = SessionManager.getUserIdFromToken(token)
-
-        if(userId != 0L) {
-            viewModel.profile(userId)
-            viewModelCar.carsAll(userId)
-            viewModelReservation.reservationAll(userId)
-        }
-        viewModelCar.carResult.observe(this) { result ->
-            when (result) {
-                is BaseResponse.Content -> {
-                    var counter=0
-                    result.data?.let { carList ->
-                        for (car in carList) {
-                            vehiclesList.value = vehiclesList.value.toMutableList().apply {
-                                add(
-                                    Vehicle(
-                                        car.brand,
-                                        car.plateNumber,
-                                        car.imageUrl,
-                                        car.id
-                                    )
+            is BaseResponse.Content -> {
+                stopLoading()
+                var counter=0
+                state.data?.let { carList ->
+                    for (car in carList) {
+                        vehiclesList.value = vehiclesList.value.toMutableList().apply {
+                            add(
+                                Car(
+                                    brand = car.brand,
+                                    plateNumber = car.plateNumber,
+                                    imageUrl = car.imageUrl,
+                                    id = car.id
                                 )
-                                counter++
-                            }
-                            if (counter == 2) break
+                            )
+                            counter++
                         }
+                        if (counter == 2) break
                     }
                 }
-                is BaseResponse.Error -> {
-                    println("Error: ${result.message}")
-                }
+            }
 
-                is BaseResponse.Loading -> {
-                    println("Loading...")
-                }
+            is BaseResponse.Error -> {
+                stopLoading()
+                processError(state.message, context)
+            }
+
+            else -> {
+                stopLoading()
             }
         }
-        viewModelReservation.reservationResult.observe(this) { result ->
-            when (result) {
-                is BaseResponse.Content -> {
-                    Log.d("TAGDA",result.data.toString())
-                    var counter=0
-                    result.data?.let { resList ->
-                        for (reservation in resList) {
-                            reservationList.value = reservationList.value.toMutableList().apply {
-                                add(
-                                    Reservation(
-                                        reservationId = reservation.reservationId,
-                                        parkingAdress = reservation.parkingAdress,
-                                        parkingName = reservation.parkingName,
-                                        imageUrl = reservation.imageUrl,
-                                        numOfFreePlaces = reservation.numOfFreePlaces
-                                    )
+    }
+
+    LaunchedEffect(reservationState) {
+        when (val state = reservationState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
+
+            is BaseResponse.Content -> {
+                stopLoading()
+                Log.d("TAGDA",state.data.toString())
+                var counter=0
+                state.data?.let { resList ->
+                    for (reservation in resList) {
+                        reservationList.value = reservationList.value.toMutableList().apply {
+                            add(
+                                ReservationDTO(
+                                    reservationId = reservation.reservationId,
+                                    parkingAdress = reservation.parkingAdress,
+                                    parkingName = reservation.parkingName,
+                                    imageUrl = reservation.imageUrl,
+                                    numOfFreePlaces = reservation.numOfFreePlaces
                                 )
-                                counter++;
-                            }
-                            if (counter == 2) break
+                            )
+                            counter++;
                         }
+                        if (counter == 2) break
                     }
                 }
-
-                is BaseResponse.Error -> {
-                    // Handle error
-                    println("Error: ${result.message}")
-                }
-                is BaseResponse.Loading -> {
-                    // Handle loading state if necessary
-                    println("Loading...")
-                }
             }
-        }
-        setContent {
-            ParkFinderTheme {
-                MenuPage(
-                    profileResult = viewModel.profileResult,
-                    navigateToMap = { navigateToMap() },
-                    navigateToReservations = { navigateToReservations()},
-                    navigateToVehicle = {navigateToVehicle()},
-                    navigateToProfile = {navigateToProfile()},
-                    addNewVehicle = {navigateToAddVehicle()},
-                    logout = {logout()},
 
-                )
+            is BaseResponse.Error -> {
+                stopLoading()
+                processError(state.message, context)
+            }
+
+            else -> {
+                stopLoading()
             }
         }
     }
 
-    private fun navigateToProfile() {
-        val intent = Intent(this, ProfileActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
+    ParkFinderTheme {
+        MenuPage(
+            profileResult = profileResult,
+            reservationList = reservationList.value,
+            vehiclesList = vehiclesList.value,
+            navigator = navigator,
+            logout = { logout(context, navigator) }
+        )
     }
+}
 
-    private fun navigateToMap() {
-        val intent = Intent(this, ParkingSearchActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
+private fun logout(context: Context, navigator: NavHostController) {
+    SessionManager.clearData(context)
+    navigator.navigate(NavTarget.StartUpActivity.label)
+}
 
-    private fun navigateToVehicle() {
-        val intent = Intent(this, CarListActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-    private fun navigateToReservations() {
-        val intent = Intent(this, ReservationListActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-    private fun navigateToAddVehicle() {
-        val intent = Intent(this, AddNewCarActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-    private fun logout() {
-        SessionManager.clearData(this)
+private fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
 
-        val intent = Intent(this, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
+private fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
 
+private fun processError(msg: String?, context: Context) {
+    showToast("Error:" + msg, context)
+}
 
+private fun showToast(msg: String, context: Context) {
+    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    Log.d("ERROR: ", msg)
+}
 
 @Composable
 fun MenuPage(
-    navigateToMap: () -> Unit,
-    navigateToReservations: () -> Unit,
-    navigateToVehicle: () -> Unit,
-    navigateToProfile: () -> Unit,
-    addNewVehicle: () -> Unit,
+    navigator: NavHostController,
     logout: () -> Unit,
-    profileResult: LiveData<BaseResponse<ProfileResponse>>
+    reservationList: List<ReservationDTO>,
+    vehiclesList: List<Car>,
+    profileResult: MutableLiveData<BaseResponse<ProfileResponse>>
 ) {
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -272,22 +247,22 @@ fun MenuPage(
                 NavigationDrawerItem(
                     label = { Text("Mapa") },
                     selected = false,
-                    onClick = { navigateToMap() }
+                    onClick = { navigator.navigate(NavTarget.ParkingSearchActivity.label) }
                 )
                 NavigationDrawerItem(
                     label = { Text("Vozila") },
                     selected = false,
-                    onClick = { navigateToVehicle() }
+                    onClick = { navigator.navigate(NavTarget.CarListActivity.label) }
                 )
                 NavigationDrawerItem(
                     label = { Text("Profil") },
                     selected = false,
-                    onClick = { navigateToProfile() }
+                    onClick = { navigator.navigate(NavTarget.ProfileActivity.label) }
                 )
                 NavigationDrawerItem(
                     label = { Text("Rezervacije") },
                     selected = false,
-                    onClick = { navigateToReservations() }
+                    onClick = { navigator.navigate(NavTarget.ReservationListActivity.label) }
                 )
                 NavigationDrawerItem(
                     label = { Text("Odjavi se") },
@@ -300,7 +275,8 @@ fun MenuPage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)                .verticalScroll(rememberScrollState()) // Add vertical scrolling
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()) // Add vertical scrolling
 
         ) {
             // Menu Button
@@ -363,7 +339,7 @@ fun MenuPage(
                                                     modifier = Modifier
                                                         .size(35.dp)
                                                         .clickable {
-                                                            navigateToProfile()
+                                                            navigator.navigate(NavTarget.ProfileActivity.label)
                                                         },
                                                     tint = Color.White // Optional: Icon color
                                                 )
@@ -404,7 +380,7 @@ fun MenuPage(
                     .height(300.dp) // Increased height
                     .background(Color.LightGray)
                     .clickable {
-                        navigateToMap()
+                        navigator.navigate(NavTarget.ParkingSearchActivity.label)
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -425,7 +401,7 @@ fun MenuPage(
                 title = "Sačuvane rezervacije",
                 items = reservationList,
                 buttonText = "Vidi još",
-                onButtonClick = { navigateToReservations() }
+                onButtonClick = { navigator.navigate(NavTarget.ReservationListActivity.label) }
             )
 
             Spacer(modifier = Modifier.height(26.dp))
@@ -437,20 +413,21 @@ fun MenuPage(
                 title = "Vozila",
                 items = vehiclesList,
                 buttonText = "Vidi još",
-                onButtonClick = { navigateToVehicle() }
+                onButtonClick = { navigator.navigate(NavTarget.CarListActivity.label) }
             )
             Spacer(modifier = Modifier.height(42.dp))
 
-            Button(onClick = { addNewVehicle()}) {
+            Button(onClick = { navigator.navigate(NavTarget.AddNewCarActivity.label) }) {
                 Text("+ Dodaj novo vozilo")
             }
         }
     }
 }
+
 @Composable
 fun SectionWithItemsVehicle(
     title: String,
-    items: MutableState<MutableList<Vehicle>>,
+    items: List<Car>,
     buttonText: String,
     onButtonClick: () -> Unit
 ) {
@@ -469,148 +446,149 @@ fun SectionWithItemsVehicle(
                 Text(buttonText)
             }
         }
-        items.value.forEach { vehicle ->
+        items.forEach { vehicle ->
             VehicleItem(vehicle)
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
-    @Composable
-    fun SectionWithItemsReservations(
-        title: String,
-        items:  MutableState<MutableList<Reservation>>,
-        buttonText: String,
-        onButtonClick: () -> Unit
+
+@Composable
+fun SectionWithItemsReservations(
+    title: String,
+    items:  List<ReservationDTO>,
+    buttonText: String,
+    onButtonClick: () -> Unit
+) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 23.sp,
+                // modifier = Modifier.padding(16.dp)
+            )
+            Button(onClick = onButtonClick) {
+                Text(buttonText)
+            }
+        }
+        items.forEach { reservation ->
+            ReservationItem(reservation)
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+fun VehicleItem(vehicle: Car) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(title,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 23.sp,
-                    // modifier = Modifier.padding(16.dp)
-                )
-                Button(onClick = onButtonClick) {
-                    Text(buttonText)
-                }
-            }
-            items.value.forEach { reservation ->
-                ReservationItem(reservation)
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-        }
-    }
-    @Composable
-    fun VehicleItem(vehicle: Vehicle) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            shape = MaterialTheme.shapes.medium,
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(8.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(8.dp)
-            ) {
-                Image(
-                    painter = rememberAsyncImagePainter(vehicle.imageUrl),
-                    contentDescription = "Profile Image",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .padding(4.dp)
-                        .background(
-                            Color.Gray.copy(alpha = 0.1f),
-                            shape = RoundedCornerShape(24.dp)
-                        )
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(text = vehicle.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(text = vehicle.licensePlate, color = Color.Gray)
-                }
-
-            }
-        }
-    }
-    @Composable fun ReservationItem(reservation: Reservation) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            shape = MaterialTheme.shapes.medium,
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(8.dp)
-            ) {
-                Image(
-                    painter = rememberAsyncImagePainter(reservation.imageUrl),
-                    contentDescription = "Profile Image",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .padding(4.dp)
-                        .background(
-                            Color.Gray.copy(alpha = 0.1f),
-                            shape = RoundedCornerShape(24.dp)
-                        )
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = reservation.parkingName,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
+            Image(
+                painter = rememberAsyncImagePainter(vehicle.imageUrl),
+                contentDescription = "Profile Image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .padding(4.dp)
+                    .background(
+                        Color.Gray.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(24.dp)
                     )
-                    Text(text = reservation.parkingAdress, color = Color.Gray)
-                    if (reservation.numOfFreePlaces.toInt() == 0) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 3.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
-                                contentDescription = "Reservation icon",
-                                tint = Color.Red, // Red color when no free places
-                                modifier = Modifier.size(24.dp).padding(end = 8.dp)
-                            )
-                            Text(
-                                text = "Nema slobodnih mesta",
-                                color = Color.Red
-                            )
-                        }
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 3.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
-                                contentDescription = "Reservation icon",
-                                tint = Color(0xFF006400), // Dark green color when there are free places
-                                modifier = Modifier.size(24.dp).padding(end = 8.dp)
-                            )
-                            Text(
-                                text = "${reservation.numOfFreePlaces} slobodnih mesta",
-                                color = Color(0xFF006400)
-                            )
-                        }
-                    }
-
-
-                }
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = vehicle.brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(text = vehicle.plateNumber, color = Color.Gray)
             }
 
         }
     }
+}
+
+@Composable fun ReservationItem(reservation: ReservationDTO) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(8.dp)
+        ) {
+            Image(
+                painter = rememberAsyncImagePainter(reservation.imageUrl),
+                contentDescription = "Profile Image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .padding(4.dp)
+                    .background(
+                        Color.Gray.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(24.dp)
+                    )
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = reservation.parkingName,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(text = reservation.parkingAdress, color = Color.Gray)
+                if (reservation.numOfFreePlaces.toInt() == 0) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(top = 3.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
+                            contentDescription = "Reservation icon",
+                            tint = Color.Red, // Red color when no free places
+                            modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                        )
+                        Text(
+                            text = "Nema slobodnih mesta",
+                            color = Color.Red
+                        )
+                    }
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(top = 3.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
+                            contentDescription = "Reservation icon",
+                            tint = Color(0xFF006400), // Dark green color when there are free places
+                            modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                        )
+                        Text(
+                            text = "${reservation.numOfFreePlaces} slobodnih mesta",
+                            color = Color(0xFF006400)
+                        )
+                    }
+                }
 
 
+            }
+        }
+
+    }
+}
 
 @Preview(showBackground = true)
 @Composable
@@ -626,5 +604,4 @@ fun MenuPagePreview() {
         )*/
     }
 
-}
 }

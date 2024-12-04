@@ -77,7 +77,7 @@ class ProfileActivity : ComponentActivity(){
 
         setContent{
             ParkFinderTheme {
-                Header(navigateBack = { navigateToHome() })
+                Header(navigateBack = { /*navigateToHome()*/ })
                 UserInfo(
                     profileResult = viewModel.profileResult,
                     goToUpdate = { goToUpdate() }
@@ -90,19 +90,19 @@ class ProfileActivity : ComponentActivity(){
     @Preview(showBackground = true)
     @Composable
     fun ProfilePreview() {
-        Header(navigateBack = { navigateToHome() })
+        Header(navigateBack = { /*navigateToHome()*/ })
         UserInfo(
             profileResult = viewModel.profileResult,
             goToUpdate = { goToUpdate() }
         )
     }
 
-    private fun navigateToHome() {
-        val intent = Intent(this, HomeActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
+//    private fun navigateToHome() {
+//        val intent = Intent(this, HomeActivity::class.java)
+//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+//        startActivity(intent)
+//    }
     private fun goToUpdate() {
         val intent = Intent(this, UpdateProfileActivity::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
