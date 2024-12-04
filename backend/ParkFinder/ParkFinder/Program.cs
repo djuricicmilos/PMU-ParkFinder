@@ -65,6 +65,8 @@ namespace ParkFinder
             builder.Services.AddScoped<IParkingPlaceService, ParkingPlaceService>();
             builder.Services.AddScoped<IReservationService, ReservationService>();
 
+            builder.Services.AddHostedService<ReservationExpirationService>();
+
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
