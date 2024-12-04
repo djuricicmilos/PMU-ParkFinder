@@ -1,13 +1,8 @@
 package com.example.parkfinder.ui.verification
 
-import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
+import android.content.Context
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +23,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -45,92 +43,80 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.ui.login.LoginActivity
-import com.example.parkfinder.ui.registration.RegistrationActivity
+import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
 
-class VerificationActivity : ComponentActivity() {
-    private val viewModel by viewModels<VerificationViewModel>()
+@Composable
+fun VerificationActivity(
+    navigator: NavHostController,
+    verifyResult: MutableLiveData<BaseResponse<LoginResponse>>,
+    userEmail: String?,
+    doVerify: (String, String) -> Unit
+) {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    val context = LocalContext.current
+    val verifyState by verifyResult.observeAsState(initial = null)
 
-        viewModel.verifyResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
+    LaunchedEffect(verifyState) {
+        when (val state = verifyState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-                is BaseResponse.Content -> {
-                    stopLoading()
-                    processVerify(it.message)
-                }
-
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-
-                else -> {
-                    stopLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
+                state.data?.let {
+                    processVerify(it[0].toString(), context, navigator)
                 }
             }
-        }
 
-        setContent {
-            ParkFinderTheme {
-                Header(navigateBack = { navigateBack() }, intent.getStringExtra("userEmail") ?: "")
-                VerifyForm(doVerify = { creds -> doVerify(creds)})
+            is BaseResponse.Error -> {
+                stopLoading()
+                processError(state.message, context)
+            }
+
+            else -> {
+                stopLoading()
             }
         }
     }
 
-    fun doVerify(creds: Credentials)
-    {
-        val email = intent.getStringExtra("userEmail") ?: ""
-        viewModel.verify(email, creds.code1 + creds.code2 + creds.code3 + creds.code4)
-    }
-
-    private fun navigateBack() {
-        val intent = Intent(this, RegistrationActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-
-    private fun navigateToLogin() {
-        val intent = Intent(this, LoginActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-
-    fun showLoading() {
-        //vidljivost progress bar-a = View.VISIBLE
-    }
-
-    fun stopLoading() {
-        //vidljivost progress bar-a = View.GONE
-    }
-
-    fun processVerify(string: String?) {
-        showToast("Success:" + string)
-        navigateToLogin()
-    }
-
-    fun processError(msg: String?) {
-        showToast("Error:" + msg)
-    }
-
-    fun showToast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        Log.d("ERROR: ", msg)
+    ParkFinderTheme {
+        Header(navigator = navigator, userEmail ?: "")
+        VerifyForm(userEmail = userEmail, doVerify = { email, code -> doVerify( email, code )} )
     }
 }
+
+private fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
+
+private fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
+
+private fun processVerify(string: String?, context: Context, navigator: NavHostController) {
+    showToast("Success:" + string, context)
+    navigator.navigate(NavTarget.LoginActivity.label)
+}
+
+private fun processError(msg: String?, context: Context) {
+    showToast("Error:" + msg, context)
+}
+
+private fun showToast(msg: String, context: Context) {
+    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    Log.d("ERROR: ", msg)
+}
+
 
 data class Credentials(
     var code1: String = "",
@@ -144,9 +130,9 @@ data class Credentials(
 }
 
 @Composable
-private fun Header(navigateBack: () -> Unit, email: String) {
+private fun Header(navigator: NavHostController, email: String) {
     Column(){
-        IconButton( onClick = { navigateBack() }) {
+        IconButton( onClick = { navigator.navigate(NavTarget.RegistrationActivity.label) }) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "")
@@ -217,7 +203,7 @@ private fun Header(navigateBack: () -> Unit, email: String) {
 }
 
 @Composable
-private fun VerifyForm(doVerify: (Credentials) -> Unit) {
+private fun VerifyForm(userEmail: String?, doVerify: (String, String) -> Unit) {
     // Fokus kontroleri za svako polje
     val (focusRequester1, focusRequester2, focusRequester3, focusRequester4) = remember { FocusRequester.createRefs() }
 
@@ -312,7 +298,11 @@ private fun VerifyForm(doVerify: (Credentials) -> Unit) {
         )
 
         Button(
-            onClick = { doVerify(credentials) },
+            onClick = {
+                if (userEmail != null) {
+                    doVerify(userEmail, credentials.code1 + credentials.code2 + credentials.code3 + credentials.code4)
+                }
+            },
             enabled = credentials.isNotEmpty(),
             modifier = Modifier
                 .fillMaxWidth()
@@ -359,7 +349,7 @@ private fun Input(
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        Header(navigateBack = {}, "27-2021@pmf.kg.ac.rs")
-        VerifyForm({ creds -> {} })
+        Header(navigator = NavHostController(LocalContext.current), "27-2021@pmf.kg.ac.rs")
+        VerifyForm("27-2021@pmf.kg.ac.rs", { email, code -> {} })
     }
 }

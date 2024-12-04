@@ -1,25 +1,24 @@
 package com.example.parkfinder.ui.login
 
-import android.app.Application
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.parkfinder.data.DTO.requests.auth.LoginRequest
-import com.example.parkfinder.data.DTO.responses.BaseApiResponse
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
 import com.example.parkfinder.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
+class LoginViewModel(savedStateHandle: SavedStateHandle) : ViewModel()  {
 
     val authRepository = AuthRepository()
-    val loginResult: MutableLiveData<BaseResponse<LoginResponse>> = MutableLiveData()
+    val _loginResult: MutableLiveData<BaseResponse<LoginResponse>> = MutableLiveData()
 
     fun login(email: String, password: String) {
 
-        loginResult.value = BaseResponse.Loading()
+        _loginResult.value = BaseResponse.Loading()
         viewModelScope.launch {
             try {
 
@@ -31,19 +30,19 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 val response = authRepository.login(loginRequest = loginRequest)
 
                 if (response?.body()!!.isSuccess) {
-                    loginResult.value = BaseResponse.Content<LoginResponse> (
+                    _loginResult.value = BaseResponse.Content<LoginResponse> (
                         isSuccess = response.body()!!.isSuccess,
                         message = response.body()!!.message,
                         data = response.body()!!.data
                     )
 
-                    Log.d("response.body()?.isSuccess", loginResult.value.toString())
+                    Log.d("response.body()?.isSuccess", _loginResult.value.toString())
                 } else {
-                    loginResult.value = BaseResponse.Error(response.body()?.message)
+                    _loginResult.value = BaseResponse.Error(response.body()?.message)
                 }
 
             } catch (ex: Exception) {
-                loginResult.value = BaseResponse.Error(ex.message)
+                _loginResult.value = BaseResponse.Error(ex.message)
             }
         }
     }

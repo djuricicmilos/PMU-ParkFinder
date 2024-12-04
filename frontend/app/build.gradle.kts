@@ -125,6 +125,9 @@ dependencies {
 
     //GIFs
     implementation("com.airbnb.android:lottie-compose:6.6.0")
+
+    //Navigation Controller
+    implementation("androidx.navigation:navigation-compose:2.8.4")
 }
 
 secrets {

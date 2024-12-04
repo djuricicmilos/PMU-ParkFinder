@@ -1,12 +1,6 @@
 package com.example.parkfinder.ui.login
-import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
+import android.content.Context
 import android.util.Log
-import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,13 +23,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -43,122 +42,88 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.parkfinder.MainActivity
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.LoginResponse
-import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
-import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.SessionManager
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
-class LoginActivity : ComponentActivity(){
+@Composable
+fun LoginActivity(
+    navigator: NavHostController,
+    doLogin: (String, String) -> Unit,
+    loginResult: MutableLiveData<BaseResponse<LoginResponse>>
+) {
+    val context = LocalContext.current
+    val loginState by loginResult.observeAsState(initial = null)
 
-    private val viewModel by viewModels<LoginViewModel>()
+    LaunchedEffect(loginState) {
+        when (val state = loginState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        val token = SessionManager.getToken(this)
-
-        /*
-        if (!token.isNullOrBlank()) {
-            navigateToHome()
-        }
-        */
-
-        viewModel.loginResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
-
-                is BaseResponse.Content -> {
-                    stopLoading()
-
-                    if(it.data != null)
-                    {
-                        processLogin(it.data[0])
-                    }
-                }
-
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-                else -> {
-                    stopLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
+                state.data?.let {
+                    processLogin(navigator, it[0], context)
                 }
             }
-        }
 
-        setContent{
-            ParkFinderTheme {
-                Header(navigateBack = { navigateBack() })
-                LoginForm(doLogin = { email, password -> doLogin(email, password) })
+            is BaseResponse.Error -> {
+                stopLoading()
+                processError(state.message)
+            }
+
+            else -> {
+                stopLoading()
             }
         }
     }
 
-    fun doLogin(email: String = "", password: String = "")
-    {
-        viewModel.login(email, password)
-    }
-
-    private fun navigateBack() {
-        val intent = Intent(this, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-
-    private fun navigateToHome() {
-        val intent = Intent(this, HomeActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-
-    fun showLoading() {
-        //vidljivost progress bar-a = View.VISIBLE
-    }
-
-    fun stopLoading() {
-        //vidljivost progress bar-a = View.GONE
-    }
-
-    fun processLogin(data: LoginResponse?) {
-        if (!data?.token.isNullOrEmpty()) {
-            data?.token?.let { SessionManager.saveAuthToken(this, it) }
-            navigateToHome()
-        }
-    }
-
-    fun processError(msg: String?) {
-        showToast("Error:" + msg)
-    }
-
-    fun showToast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        Log.d("ERROR: ", msg)
+    ParkFinderTheme {
+        Header(navigator = navigator)
+        LoginForm(doLogin = { email, password -> doLogin(email, password) })
     }
 }
 
-data class Credentials(
-    var email: String = "",
-    var password: String = ""
-) {
-    fun isNotEmpty(): Boolean {
-        return email.isNotEmpty() && password.isNotEmpty()
+private fun processLogin(navigator: NavHostController, data: LoginResponse?, context: Context) {
+    if (!data?.token.isNullOrEmpty()) {
+        data?.token?.let { SessionManager.saveAuthToken(context, it) }
+        //navigator.navigateTo(Navigator.NavTarget.HomeActivity.label)
     }
+}
+
+private fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
+
+private fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
+
+private fun processError(msg: String?) {
+    showToast("Error:" + msg)
+}
+
+private fun showToast(msg: String) {
+    //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    Log.d("ERROR: ", msg)
 }
 
 @Composable
-private fun Header(navigateBack: () -> Unit) {
+private fun Header(navigator: NavHostController) {
     Column(){
-        IconButton( onClick = { navigateBack() }) {
+        IconButton( onClick = { navigator.navigate(NavTarget.StartUpActivity.label) } ) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "")
@@ -335,11 +300,20 @@ private fun PasswordInput(
     )
 }
 
+data class Credentials(
+    var email: String = "",
+    var password: String = ""
+) {
+    fun isNotEmpty(): Boolean {
+        return email.isNotEmpty() && password.isNotEmpty()
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        Header(navigateBack = {})
+        Header(navigator = NavHostController(LocalContext.current))
         LoginForm(doLogin = { email, password -> {} })
     }
 }
