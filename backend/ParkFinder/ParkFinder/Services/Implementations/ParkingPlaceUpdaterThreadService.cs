@@ -10,7 +10,7 @@ namespace ParkFinder.Services.Implementations
 public class ParkingPlaceUpdaterThreadService : BackgroundService
     {
         private readonly IServiceScopeFactory _serviceScopeFactory;
-
+        private int counter = 0;
         public ParkingPlaceUpdaterThreadService(IServiceScopeFactory serviceScopeFactory)
         {
             _serviceScopeFactory = serviceScopeFactory;
@@ -22,23 +22,35 @@ public class ParkingPlaceUpdaterThreadService : BackgroundService
             {
                 using var scope = _serviceScopeFactory.CreateScope();
                 var parkingPlaceRepository = scope.ServiceProvider.GetRequiredService<IParkingPlaceRepository>();
-                System.Console.WriteLine("DA");
                 var random = new Random();
 
                 // Fetch all parking places with StatusId = 1
-                var availableParkingPlaces = await parkingPlaceRepository.GetParkingPlacesByStatusId(1);
+                var availableParkingPlacesForReserving = await parkingPlaceRepository.GetParkingPlacesByStatusId(1);
+                var availableParkingPlacesForDeReserving = await parkingPlaceRepository.GetParkingPlacesByStatusId(4);
 
-                if (availableParkingPlaces.Any())
+                if (availableParkingPlacesForReserving.Any())
                 {
                     // Select a random parking place
-                    var parkingPlace = availableParkingPlaces[random.Next(availableParkingPlaces.Count)];
+                    var parkingPlace = availableParkingPlacesForReserving[random.Next(availableParkingPlacesForReserving.Count)];
 
                     // Update its status
-                    parkingPlace.StatusId = 2;
+                    parkingPlace.StatusId = 4;
                     await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
-                }
+                    Console.WriteLine("Automatski rezervisano");
 
-                // Wait for 1 minute
+                }
+                if (availableParkingPlacesForDeReserving.Any() && (counter%2==0 || !availableParkingPlacesForReserving.Any()))
+                {
+                    var parkingPlace = availableParkingPlacesForDeReserving[random.Next(availableParkingPlacesForDeReserving.Count)];
+
+                    // Update its status
+                    parkingPlace.StatusId = 1;
+                    await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
+                    Console.WriteLine("Automatski odRezervisano");
+
+                }
+                counter++;
+
                 await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
             }
         }
