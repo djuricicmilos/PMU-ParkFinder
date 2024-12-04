@@ -53,9 +53,6 @@ import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.SessionManager
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 
 @Composable
 fun LoginActivity(
@@ -99,7 +96,7 @@ fun LoginActivity(
 private fun processLogin(navigator: NavHostController, data: LoginResponse?, context: Context) {
     if (!data?.token.isNullOrEmpty()) {
         data?.token?.let { SessionManager.saveAuthToken(context, it) }
-        //navigator.navigateTo(Navigator.NavTarget.HomeActivity.label)
+        navigator.navigate(NavTarget.HomeActivity.label)
     }
 }
 
