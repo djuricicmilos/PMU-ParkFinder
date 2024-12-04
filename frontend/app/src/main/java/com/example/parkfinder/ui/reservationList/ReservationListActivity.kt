@@ -34,6 +34,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -215,16 +217,43 @@ class ReservationListActivity: ComponentActivity() {
         val coroutineScope = rememberCoroutineScope() // Move here
 
         var searchQuery by remember { mutableStateOf("") }
+        var showInactive by remember { mutableStateOf(false) }
+
         val filteredVehicles = vehicles.filter {
             it.parkingName.contains(searchQuery, ignoreCase = true) ||
                     it.parkingAdress.contains(searchQuery, ignoreCase = true)
+        }.filter {
+            if (showInactive) !it.isActive else it.isActive // Show inactive or active based on toggle
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Spacer(modifier = Modifier.height(66.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Vaše rezervacije", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+            Row(verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = if (showInactive) "Neaktivne rezervacije" else "Aktivne rezervacije",
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold ,
+                    modifier = Modifier.align(Alignment.CenterVertically) // Ensures the text stays aligned
+
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(horizontalAlignment = Alignment.End)
+                {
+                    Switch(
+
+                        checked = showInactive,
+                        onCheckedChange = { showInactive = it },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.Gray, // Fully green thumb when active
+                            uncheckedThumbColor = Color.Gray, // Gray thumb when inactive
+                            checkedTrackColor = Color.LightGray ,// Green track when active
+                            uncheckedTrackColor = Color.Green // Light gray track when inactive
+                        ),
+                    )
+                }
+
             }
             Spacer(modifier = Modifier.height(16.dp))
 

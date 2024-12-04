@@ -83,8 +83,8 @@ import kotlinx.coroutines.launch
 
 
 class HomeActivity : ComponentActivity(){
-    data class Reservation(val reservationId: Long, val parkingAdress: String, val parkingName: String, val imageUrl: String, val numOfFreePlaces: Long)
-    data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String,val id:Long )
+    data class Reservation(val reservationId: Long, val parkingAdress: String, val parkingName: String, val imageUrl: String, val numOfFreePlaces: Long, val isActive:Boolean )
+    data class Vehicle(val name: String, val licensePlate: String,val imageUrl:String,val id:Long)
 
     val vehiclesList = mutableStateOf(mutableListOf<Vehicle>())
     val reservationList = mutableStateOf(mutableListOf<Reservation>())
@@ -142,6 +142,7 @@ class HomeActivity : ComponentActivity(){
                     var counter=0
                     result.data?.let { resList ->
                         for (reservation in resList) {
+                            if(!reservation.isActive) continue
                             reservationList.value = reservationList.value.toMutableList().apply {
                                 add(
                                     Reservation(
@@ -149,7 +150,8 @@ class HomeActivity : ComponentActivity(){
                                         parkingAdress = reservation.parkingAdress,
                                         parkingName = reservation.parkingName,
                                         imageUrl = reservation.imageUrl,
-                                        numOfFreePlaces = reservation.numOfFreePlaces
+                                        numOfFreePlaces = reservation.numOfFreePlaces,
+                                        isActive = reservation.isActive
                                     )
                                 )
                                 counter++;
