@@ -71,6 +71,10 @@ import com.example.parkfinder.util.SessionManager
 import com.google.android.gms.tasks.Tasks.await
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Date
 
 data class Reservation(
@@ -117,7 +121,9 @@ class ReservationListActivity: ComponentActivity() {
                             )
                             sortByDescending { it.isActive }
                         }
-                        Log.d("PRVO", "2222")
+                        reservationList.value = reservationList.value.sortedByDescending {
+                            it.startTime
+                        }.toMutableList()
                     }
                 }
 
@@ -345,6 +351,14 @@ class ReservationListActivity: ComponentActivity() {
 
 
     @Composable fun ReservationItem(reservation: Reservation, onDelete: (Reservation) -> Unit) {
+
+        val remainingTime = remember { mutableStateOf(calculateRemainingTime(reservation.endTime)) }
+        LaunchedEffect(reservation.endTime) {
+            while (true) {
+                remainingTime.value = calculateRemainingTime(reservation.endTime)
+                delay(1000L) // Update every second
+            }
+        }
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -409,6 +423,22 @@ class ReservationListActivity: ComponentActivity() {
 
 
                 }
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.padding(end = 8.dp)
+                ) {
+                    Text(
+                        text = "Time Left:",
+                        fontSize = 12.sp,
+                        color = Color.Gray
+                    )
+                    Text(
+                        text = formatTime(remainingTime.value),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Blue
+                    )
+                }
                 IconButton(onClick = { onDelete(reservation) }) {
                     Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
                 }
@@ -423,7 +453,23 @@ class ReservationListActivity: ComponentActivity() {
 
 
 }
+fun calculateRemainingTime(endTime: String): Long {
+    val formatter = DateTimeFormatter.ISO_DATE_TIME
+    val endDateTime = LocalDateTime.parse(endTime, formatter)
+        .atZone(ZoneId.systemDefault())
+        .toInstant()
+        .toEpochMilli()
+    val currentTime = System.currentTimeMillis()
+    return maxOf(endDateTime - currentTime, 0) // Remaining time in milliseconds
+}
 
+fun formatTime(millis: Long): String {
+    val seconds = (millis / 1000) % 60
+    val minutes = (millis / (1000 * 60)) % 60
+    val hours = (millis / (1000 * 60 * 60)) % 24
+    val days = millis / (1000 * 60 * 60 * 24)
+    return "${days}d ${hours}h ${minutes}m ${seconds}s"
+}
 @Preview(showBackground = true)
 @Composable
 fun CarListPreview() {
