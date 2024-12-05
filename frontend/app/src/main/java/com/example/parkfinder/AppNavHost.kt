@@ -11,6 +11,8 @@ import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
 import com.example.parkfinder.ui.login.LoginViewModel
+import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
+import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.registration.RegistrationViewModel
 import com.example.parkfinder.ui.startUp.StartUpActivity
@@ -83,6 +85,19 @@ fun AppNavHost(
                 reservationResult = viewModel.reservationResult,
                 profileResult = viewModel.profileResult,
                 carListResult = viewModel.carResult
+            )
+        }
+
+        composable( route = NavTarget.ParkingSearchActivity.label) {
+            val viewModel = viewModel<ParkingSearchViewModel>()
+
+            ParkingSearchActivity(
+                navigator = navController,
+                geocodingResult = viewModel.geocodingResult,
+                getNearestParkingsResult = viewModel.getNearestParkingsResult,
+                setLocation = { pair -> viewModel.setCurrentLocation(pair) },
+                getNearestParkings = { lat, lng -> viewModel.getNearestParkings(lat, lng) },
+                onSearch = { address -> viewModel.search(address) },
             )
         }
     }

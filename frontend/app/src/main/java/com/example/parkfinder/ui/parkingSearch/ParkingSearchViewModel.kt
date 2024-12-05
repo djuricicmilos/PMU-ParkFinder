@@ -2,6 +2,8 @@ package com.example.parkfinder.ui.parkingSearch
 
 import android.app.Application
 import android.util.Log
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -29,6 +31,21 @@ class ParkingSearchViewModel(application: Application) : AndroidViewModel(applic
 
     val geocodingResult: MutableLiveData<BaseResponse<GeocodingResult>> = MutableLiveData()
     val getNearestParkingsResult: MutableLiveData<BaseResponse<ParkingResponse>> = MutableLiveData()
+
+    var currentLocation:  MutableLiveData<Pair<Double, Double>?> = MutableLiveData(null)
+    var showDialog:  MutableLiveData<Boolean> = MutableLiveData(false)
+
+    fun setCurrentLocation(value: Pair<Double, Double>) {
+        currentLocation.value = value
+    }
+
+    fun getCurrentLocation(): Pair<Double, Double>? {
+        return currentLocation.value
+    }
+
+    fun getShowDialog(): Boolean? {
+        return showDialog.value
+    }
 
     fun search(address: String)
     {
@@ -80,6 +97,15 @@ class ParkingSearchViewModel(application: Application) : AndroidViewModel(applic
                         message = response.body()!!.message,
                         data = response.body()!!.data
                     )
+
+                    if(response.body()!!.data!!.isEmpty())
+                    {
+                        showDialog.value = true
+                    }
+                    else
+                    {
+                        showDialog.value = false
+                    }
 
                     Log.d("response.body()?.isSuccess", getNearestParkingsResult.value.toString())
                 } else {

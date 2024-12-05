@@ -4,17 +4,11 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.content.pm.PackageManager
 import android.location.LocationManager
-import android.media.audiofx.BassBoost
-import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +29,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocationSearching
 import androidx.compose.material.icons.filled.Search
@@ -43,19 +36,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CardElevation
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,7 +50,7 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -82,13 +69,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingResult
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
-import com.example.parkfinder.ui.home.HomeActivity
-import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
+import com.example.parkfinder.data.DTO.responses.reservation.ReservationDTO
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
@@ -96,7 +86,6 @@ import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
-import com.example.parkfinder.ui.verification.VerificationActivity
 import com.example.parkfinder.util.SessionManager
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -113,214 +102,230 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
-import kotlinx.coroutines.launch
 
-class ParkingSearchActivity : ComponentActivity(){
+@Composable
+fun ParkingSearchActivity(
+    navigator: NavHostController,
+    geocodingResult: MutableLiveData<BaseResponse<GeocodingResult>>,
+    getNearestParkingsResult: MutableLiveData<BaseResponse<ParkingResponse>>,
+    setLocation: (Pair<Double, Double>) -> Unit,
+    getNearestParkings: (Double, Double) -> Unit,
+    onSearch: (String) -> Unit,
+    currentLocation: MutableLiveData<Pair<Double, Double>>,
+    showDialog: MutableLiveData<Boolean>,
+) {
+    val context = LocalContext.current
 
-    private val viewModel by viewModels<ParkingSearchViewModel>()
-    private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
-    private var parkingsList by mutableStateOf<List<ParkingResponse>>(emptyList())
-    var currentLocation by mutableStateOf<Pair<Double, Double>?>(null)
-    var showDialog by mutableStateOf<Boolean>(false)
+    val geocodingState by geocodingResult.observeAsState(initial = null)
+    val nearestParkingsState by getNearestParkingsResult.observeAsState(initial = null)
+    val currentLocationState by currentLocation.observeAsState(initial = null)
+    val showDialogState by showDialog.observeAsState(initial = false)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    val nearestParkingsList = remember { mutableStateOf(listOf<ParkingResponse>()) }
 
-        viewModel.getNearestParkingsResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
+    Log.d("SEARCHHHHHHHHHHHH", "121313")
 
-                is BaseResponse.Content -> {
-                    stopLoading()
+    LaunchedEffect(geocodingState) {
+        when (val state = geocodingState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-                    if(it.data != null)
-                    {
-                        parkingsList = emptyList()
-                        Log.d("LISTAAAAAAAA", it.data.toString())
-                        parkingsList = it.data
+            is BaseResponse.Content -> {
+                //stopLoading()
 
-                        if(parkingsList.isEmpty())
-                        {
-                            showDialog = true
-                        }
-                    }
-                }
-
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-                else -> {
-                    stopLoading()
+                if(state.data != null)
+                {
+                    getNearestParkings(state.data.get(0).geometry.location.lat, state.data.get(0).geometry.location.lng)
+                    Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", state.data.get(0).geometry.location.lat.toString() + state.data.get(0).geometry.location.lng.toString())
+                    setLocation(Pair(state.data.get(0).geometry.location.lat, state.data.get(0).geometry.location.lng))
                 }
             }
-        }
 
-        viewModel.geocodingResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
-
-                is BaseResponse.Content -> {
-                    stopLoading()
-
-                    if(it.data != null)
-                    {
-                        getNearestParkings(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng)
-                        Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", it.data.get(0).geometry.location.lat.toString() + it.data.get(0).geometry.location.lng.toString())
-                        setLocation(Pair(it.data.get(0).geometry.location.lat, it.data.get(0).geometry.location.lng))
-                    }
-                }
-
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-                else -> {
-                    stopLoading()
-                }
+            is BaseResponse.Error -> {
+                processError(state.message)
             }
-        }
-
-        setContent{
-            ParkFinderTheme {
-                locateUser(shouldGetNearest = false)
-
-                currentLocation?.let {
-                    Init(
-                        navigateBack = { /*navigateBack()*/ },
-                        onSearch = { text -> onSearch(text) },
-                        locate = {
-                            locateUser( shouldGetNearest = true )
-                        },
-                        parkingsList = parkingsList,
-                        navigateToParkingDetails = { parkingId -> navigateToParkingDetails(parkingId) },
-                        currentLocation = it,
-                        showDialog = showDialog,
-                        dismissDialog = { showDialog = false }
-                    )
-                }
+            else -> {
+                stopLoading()
             }
         }
     }
 
-    fun navigateToParkingDetails(parkingId: Long)
-    {
-        val intent: Intent = Intent(this, ParkingDetailsActivity::class.java)
-        intent.putExtra("parkingId", parkingId)
-        startActivity(intent)
-    }
+    LaunchedEffect(nearestParkingsState) {
+        when (val state = nearestParkingsState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-    fun setLocation(location: Pair<Double, Double>)
-    {
-        Log.d("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", location.toString())
-        currentLocation = location
-    }
+            is BaseResponse.Content -> {
+                stopLoading()
 
-    @Composable
-    fun ShowEnableLocationDialog(
-        onEnable: () -> Unit,
-        onCancel: () -> Unit
-    ) {
-        AlertDialog(
-            onDismissRequest = { onCancel() },
-            title = { Text(text = "Location Required") },
-            text = { Text(text = "Your location is turned off. Please enable it to use this feature.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onEnable()
-                }) {
-                    Text(text = "Enable")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    onCancel()
-                }) {
-                    Text(text = "Cancel")
+                if(state.data != null)
+                {
+                    nearestParkingsList.value = state.data
+                    Log.d("LISTAAAAAAAA", state.data.toString())
                 }
             }
-        )
-    }
 
-    private fun isLocationEnabled(context: Context): Boolean {
-        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
-                locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-    }
-
-    @Composable
-    fun locateUser(shouldGetNearest: Boolean) {
-        var locationText by remember { mutableStateOf("No location obtained :(") }
-        var showPermissionResultText by remember { mutableStateOf(false) }
-        var permissionResultText by remember { mutableStateOf("Permission Granted...") }
-        var isDialogVisible by remember { mutableStateOf(false) }
-
-        val locationEnabled = isLocationEnabled(this)
-        if (!locationEnabled) {
-            isDialogVisible = true // Ako lokacija nije uključena, prikaži dijalog
+            is BaseResponse.Error -> {
+                processError(state.message)
+            }
+            else -> {
+                stopLoading()
+            }
         }
+    }
 
-        if (isDialogVisible) {
-            ShowEnableLocationDialog(
-                onEnable = {
-                    this.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-                    isDialogVisible = false // Zatvara dijalog
+    ParkFinderTheme {
+        locateUser(shouldGetNearest = false, setLocation = setLocation, getNearestParkings = getNearestParkings, context = context)
+
+        if(currentLocationState != null)
+        {
+            Log.d("PRE INITTTTTTT", currentLocation.value.toString())
+            Init(
+                navigateBack = { /*navigateBack()*/ },
+                onSearch = { text -> onSearch(text) },
+                locate = {
+                    locateUser( shouldGetNearest = true, setLocation = setLocation, getNearestParkings = getNearestParkings, context = context )
                 },
-                onCancel = {
-                    isDialogVisible = false // Zatvara dijalog
-                }
+                parkingsList = nearestParkingsList.value,
+                navigateToParkingDetails = { parkingId -> navigateToParkingDetails(navigator, parkingId) },
+                currentLocation = it,
+                showDialog = showDialog.value,
+                dismissDialog = { showDialog.value = false }
             )
         }
+    }
+}
 
-        RequestLocationPermission(
-            onPermissionGranted = {
-                // Callback when permission is granted
-                showPermissionResultText = true
-                permissionResultText = "Permission Granted..."
-                // Attempt to get the last known user location
-                getCurrentLocation(
-                    onGetCurrentLocationSuccess = { location ->
-                        locationText =
-                            "Location using CURRENT-LOCATION: LATITUDE: ${location.first}, LONGITUDE: ${location.second}"
+//    fun setLocation(location: Pair<Double, Double>)
+//    {
+//        Log.d("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", location.toString())
+//        currentLocation.value = location
+//    }
 
-                        SessionManager.saveString(this, "orgLatLng", location.first.toString() + "," + location.second.toString())
+@Composable
+fun ShowEnableLocationDialog(
+    onEnable: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { onCancel() },
+        title = { Text(text = "Location Required") },
+        text = { Text(text = "Your location is turned off. Please enable it to use this feature.") },
+        confirmButton = {
+            TextButton(onClick = {
+                onEnable()
+            }) {
+                Text(text = "Enable")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                onCancel()
+            }) {
+                Text(text = "Cancel")
+            }
+        }
+    )
+}
 
-                        if(shouldGetNearest)
-                        {
-                            getNearestParkings(location.first, location.second)
-                        }
+private fun isLocationEnabled(context: Context): Boolean {
+    val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+            locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+}
 
-                        setLocation(location)
-                    },
-                    onGetCurrentLocationFailed = {
-                        showPermissionResultText = true
-                        locationText =
-                            it.localizedMessage
-                                ?: "Error Getting Current Location"
-                    }
-                )
+@Composable
+fun locateUser(
+    shouldGetNearest: Boolean,
+    setLocation: (Pair<Double, Double>) -> Unit,
+    getNearestParkings: (Double, Double) -> Unit,
+    context: Context
+) {
+    var locationText by remember { mutableStateOf("No location obtained :(") }
+    var showPermissionResultText by remember { mutableStateOf(false) }
+    var permissionResultText by remember { mutableStateOf("Permission Granted...") }
+    var isDialogVisible by remember { mutableStateOf(false) }
+
+    var fusedLocationProviderClient by remember {
+        mutableStateOf(LocationServices.getFusedLocationProviderClient(context))
+    }
+
+    val locationEnabled = isLocationEnabled(LocalContext.current)
+    if (!locationEnabled) {
+        isDialogVisible = true // Ako lokacija nije uključena, prikaži dijalog
+    }
+
+    if (isDialogVisible) {
+        ShowEnableLocationDialog(
+            onEnable = {
+                context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                isDialogVisible = false // Zatvara dijalog
             },
-            onPermissionDenied = {
-                // Callback when permission is denied
-                showPermissionResultText = true
-                permissionResultText = "Permission Denied :("
-            },
-            onPermissionsRevoked = {
-                // Callback when permission is revoked
-                showPermissionResultText = true
-                permissionResultText = "Permission Revoked :("
+            onCancel = {
+                isDialogVisible = false // Zatvara dijalog
             }
         )
     }
 
-    fun getNearestParkings(lat: Double, lng: Double)
-    {
-        Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lat.toString())
-        Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lng.toString())
-        viewModel.getNearestParkings(lat, lng)
-    }
+    RequestLocationPermission(
+        onPermissionGranted = {
+            // Callback when permission is granted
+            showPermissionResultText = true
+            permissionResultText = "Permission Granted..."
+
+            fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context) ////////???
+
+            // Attempt to get the last known user location
+            getCurrentLocation(
+                onGetCurrentLocationSuccess = { location ->
+                    locationText =
+                        "Location using CURRENT-LOCATION: LATITUDE: ${location.first}, LONGITUDE: ${location.second}"
+
+                    SessionManager.saveString(context, "orgLatLng", location.first.toString() + "," + location.second.toString())
+
+                    if(shouldGetNearest)
+                    {
+                        getNearestParkings(location.first, location.second)
+                    }
+
+                    setLocation(location)
+                },
+                onGetCurrentLocationFailed = {
+                    showPermissionResultText = true
+                    locationText =
+                        it.localizedMessage
+                            ?: "Error Getting Current Location"
+                },
+                context = context,
+                fusedLocationProviderClient = fusedLocationProviderClient
+            )
+        },
+        onPermissionDenied = {
+            // Callback when permission is denied
+            showPermissionResultText = true
+            permissionResultText = "Permission Denied :("
+        },
+        onPermissionsRevoked = {
+            // Callback when permission is revoked
+            showPermissionResultText = true
+            permissionResultText = "Permission Revoked :("
+        }
+    )
+}
+
+//fun getNearestParkings(lat: Double, lng: Double)
+//{
+//    Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lat.toString())
+//    Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lng.toString())
+//    viewModel.getNearestParkings(lat, lng)
+//}
+
+fun navigateToParkingDetails(navigator: NavHostController, parkingId: Long)
+{
+    navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + parkingId)
+}
 
 //    private fun navigateBack() {
 //        val intent = Intent(this, HomeActivity::class.java)
@@ -329,129 +334,130 @@ class ParkingSearchActivity : ComponentActivity(){
 //        startActivity(intent)
 //    }
 
-    fun onSearch(address: String)
-    {
-        this.viewModel.search(address)
-    }
+//    fun onSearch(address: String)
+//    {
+//        this.viewModel.search(address)
+//    }
 
-    fun showLoading() {
-        //vidljivost progress bar-a = View.VISIBLE
-    }
+fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
 
-    fun stopLoading() {
-        //vidljivost progress bar-a = View.GONE
-    }
+fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
 
-    fun processError(msg: String?) {
-        showToast("Error:" + msg)
-    }
+fun processError(msg: String?) {
+    showToast("Error:" + msg)
+}
 
-    fun showToast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        Log.d("ERROR: ", msg)
-    }
+fun showToast(msg: String) {
+//    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+//    Log.d("ERROR: ", msg)
+}
 
-    /**
-     * Composable function to request location permissions and handle different scenarios.
-     *
-     * @param onPermissionGranted Callback to be executed when all requested permissions are granted.
-     * @param onPermissionDenied Callback to be executed when any requested permission is denied.
-     * @param onPermissionsRevoked Callback to be executed when previously granted permissions are revoked.
-     */
-    @OptIn(ExperimentalPermissionsApi::class)
-    @Composable
-    fun RequestLocationPermission(
-        onPermissionGranted: () -> Unit,
-        onPermissionDenied: () -> Unit,
-        onPermissionsRevoked: () -> Unit
-    ) {
-        // Initialize the state for managing multiple location permissions.
-//It takes a list of permissions as input and a lambda function as a callback.
-        val permissionState = rememberMultiplePermissionsState(
-            listOf(
-                Manifest.permission.ACCESS_COARSE_LOCATION,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-            )
-        ){ permissionsMap ->
-            val arePermissionsGranted = permissionsMap.values.reduce { acc, next ->
-                acc && next
-            }
-
-            if (arePermissionsGranted) { onPermissionGranted.invoke() } else { onPermissionDenied.invoke() }
+/**
+ * Composable function to request location permissions and handle different scenarios.
+ *
+ * @param onPermissionGranted Callback to be executed when all requested permissions are granted.
+ * @param onPermissionDenied Callback to be executed when any requested permission is denied.
+ * @param onPermissionsRevoked Callback to be executed when previously granted permissions are revoked.
+ */
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun RequestLocationPermission(
+    onPermissionGranted: () -> Unit,
+    onPermissionDenied: () -> Unit,
+    onPermissionsRevoked: () -> Unit
+) {
+    // Initialize the state for managing multiple location permissions.
+    //It takes a list of permissions as input and a lambda function as a callback.
+    val permissionState = rememberMultiplePermissionsState(
+        listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        )
+    ){ permissionsMap ->
+        val arePermissionsGranted = permissionsMap.values.reduce { acc, next ->
+            acc && next
         }
 
-        // Use LaunchedEffect to handle permissions logic when the composition is launched.
-        LaunchedEffect(key1 = permissionState) {
-            // Check if all previously granted permissions are revoked.
-            val allPermissionsRevoked =
-                permissionState.permissions.size == permissionState.revokedPermissions.size
+        if (arePermissionsGranted) { onPermissionGranted.invoke() } else { onPermissionDenied.invoke() }
+    }
 
-            // Filter permissions that need to be requested.
-            val permissionsToRequest = permissionState.permissions.filter {
-                !it.status.isGranted
-            }
+    // Use LaunchedEffect to handle permissions logic when the composition is launched.
+    LaunchedEffect(key1 = permissionState) {
+        // Check if all previously granted permissions are revoked.
+        val allPermissionsRevoked =
+            permissionState.permissions.size == permissionState.revokedPermissions.size
 
-            // If there are permissions to request, launch the permission request.
-            if (permissionsToRequest.isNotEmpty()) permissionState.launchMultiplePermissionRequest()
+        // Filter permissions that need to be requested.
+        val permissionsToRequest = permissionState.permissions.filter {
+            !it.status.isGranted
+        }
 
-            // Execute callbacks based on permission status.
-            if (allPermissionsRevoked) {
-                onPermissionsRevoked()
+        // If there are permissions to request, launch the permission request.
+        if (permissionsToRequest.isNotEmpty()) permissionState.launchMultiplePermissionRequest()
+
+        // Execute callbacks based on permission status.
+        if (allPermissionsRevoked) {
+            onPermissionsRevoked()
+        } else {
+            if (permissionState.allPermissionsGranted) {
+                onPermissionGranted()
             } else {
-                if (permissionState.allPermissionsGranted) {
-                    onPermissionGranted()
-                } else {
-                    onPermissionDenied()
-                }
+                onPermissionDenied()
             }
         }
     }
+}
 
-    @SuppressLint("MissingPermission")
-    private fun getCurrentLocation(
-        onGetCurrentLocationSuccess: (Pair<Double, Double>) -> Unit,
-        onGetCurrentLocationFailed: (Exception) -> Unit,
-        priority: Boolean = true
-    ) {
-        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this)
+@SuppressLint("MissingPermission")
+private fun getCurrentLocation(
+    onGetCurrentLocationSuccess: (Pair<Double, Double>) -> Unit,
+    onGetCurrentLocationFailed: (Exception) -> Unit,
+    priority: Boolean = true,
+    context: Context,
+    fusedLocationProviderClient: FusedLocationProviderClient
+) {
+    // Determine the accuracy priority based on the 'priority' parameter
+    val accuracy = if (priority) Priority.PRIORITY_HIGH_ACCURACY
+    else Priority.PRIORITY_BALANCED_POWER_ACCURACY
 
-        // Determine the accuracy priority based on the 'priority' parameter
-        val accuracy = if (priority) Priority.PRIORITY_HIGH_ACCURACY
-        else Priority.PRIORITY_BALANCED_POWER_ACCURACY
-
-        // Check if location permissions are granted
-        if (areLocationPermissionsGranted()) {
-            // Retrieve the current location asynchronously
-            fusedLocationProviderClient.getCurrentLocation(
-                accuracy, CancellationTokenSource().token,
-            ).addOnSuccessListener { location ->
-                location?.let {
-                    // If location is not null, invoke the success callback with latitude and longitude
-                    onGetCurrentLocationSuccess(Pair(it.latitude, it.longitude))
-                }
-            }.addOnFailureListener { exception ->
-                // If an error occurs, invoke the failure callback with the exception
-                onGetCurrentLocationFailed(exception)
+    // Check if location permissions are granted
+    if (areLocationPermissionsGranted(
+            context = context
+        )) {
+        // Retrieve the current location asynchronously
+        fusedLocationProviderClient.getCurrentLocation(
+            accuracy, CancellationTokenSource().token,
+        ).addOnSuccessListener { location ->
+            location?.let {
+                // If location is not null, invoke the success callback with latitude and longitude
+                onGetCurrentLocationSuccess(Pair(it.latitude, it.longitude))
             }
-        }
-        else
-        {
-            Toast.makeText(
-                this,
-                "Lokacijske dozvole su odbijene. Aplikacija ne može da pristupi lokaciji.",
-                Toast.LENGTH_LONG
-            ).show()
+        }.addOnFailureListener { exception ->
+            // If an error occurs, invoke the failure callback with the exception
+            onGetCurrentLocationFailed(exception)
         }
     }
+    else
+    {
+        Toast.makeText(
+            context,
+            "Lokacijske dozvole su odbijene. Aplikacija ne može da pristupi lokaciji.",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+}
 
-    private fun areLocationPermissionsGranted(): Boolean {
-        return (ActivityCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED &&
-                ActivityCompat.checkSelfPermission(
-                    this, Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED)
-    }
+private fun areLocationPermissionsGranted(context: Context): Boolean {
+    return (ActivityCompat.checkSelfPermission(
+        context, Manifest.permission.ACCESS_FINE_LOCATION
+    ) == PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED)
 }
 
 @Composable
@@ -605,7 +611,6 @@ fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: (Boolea
                 .height(35.dp))
         }
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -856,7 +861,9 @@ fun CustomMapMarker(
                     Image(
                         painter = painter,
                         contentDescription = "Parking Image",
-                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.Crop
                     )
                 } else {
@@ -864,7 +871,10 @@ fun CustomMapMarker(
                         Image(
                             painter = painter,
                             contentDescription = "Parking Image",
-                            modifier = Modifier.fillMaxSize().weight(1f).clip(RoundedCornerShape(16.dp)),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .weight(1f)
+                                .clip(RoundedCornerShape(16.dp)),
                             contentScale = ContentScale.Crop
                         )
                         Text(

@@ -130,7 +130,7 @@ class ParkingDetailsActivity : ComponentActivity(){
                     onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
                     parkingPlaceSelected = selectedParkingPlace,
                     navigateToBooking = { navigateToBooking() },
-                    navigateBack = { navigateBack() }
+                    navigateBack = { /* navigateBack() */ }
                 ) }
             }
         }
@@ -144,12 +144,12 @@ class ParkingDetailsActivity : ComponentActivity(){
         startActivity(intent)
     }
 
-    private fun navigateBack() {
-        val intent = Intent(this, ParkingSearchActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
+//    private fun navigateBack() {
+//        val intent = Intent(this, ParkingSearchActivity::class.java)
+//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+//        startActivity(intent)
+//    }
 
     fun showLoading() {
         //vidljivost progress bar-a = View.VISIBLE
