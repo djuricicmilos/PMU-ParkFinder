@@ -1,0 +1,97 @@
+package com.example.parkfinder.ui.updateCar
+
+import android.app.Application
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.example.parkfinder.data.DTO.requests.car.GetCarByUserIdRequest
+import com.example.parkfinder.data.DTO.requests.user.ProfileRequest
+import com.example.parkfinder.data.DTO.requests.user.UpdateProfileRequest
+import com.example.parkfinder.data.DTO.requests.user.VerifyPasswordRequest
+import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
+import com.example.parkfinder.data.DTO.responses.image.ImageResponse
+import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
+import com.example.parkfinder.data.DTO.responses.user.UpdateProfileResponse
+import com.example.parkfinder.data.DTO.responses.user.VerifyPasswordRespone
+import com.example.parkfinder.data.repository.CarRepository
+import com.example.parkfinder.data.repository.ImageRepository
+import com.example.parkfinder.data.repository.UserRepository
+import kotlinx.coroutines.launch
+
+class UpdateCarViewModel(application: Application) : AndroidViewModel(application)  {
+
+    val carRepository = CarRepository()
+    val carResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>> = MutableLiveData()
+
+    fun getCar(id: Long) {
+
+        carResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val getCarByUserIdRequest = GetCarByUserIdRequest(
+                    id = id,
+                )
+
+                val response = carRepository.GetCar(getCarByUserIdRequest)
+
+                if (response?.body()!!.isSuccess) {
+                    carResult.value = BaseResponse.Content<GetCarByUserIdResponse> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d("response.body()?.isSuccess", carResult.value.toString())
+                } else {
+                    carResult.value = BaseResponse.Error(response.body()?.message)
+                }
+
+            } catch (ex: Exception) {
+                carResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
+
+    fun updateCar(id: Long,name: String,lastName: String,password: String, phoneNumber:String) {
+/*
+        updateResult.value = BaseResponse.Loading()
+        viewModelScope.launch {
+            try {
+
+                val updateProfileRequest = UpdateProfileRequest(
+                    id = id,
+                    name = name,
+                    lastName = lastName,
+                    password = password,
+                    phoneNumber = phoneNumber
+                )
+
+                val response = userRepository.UpdateUserInfo(updateProfileRequest = updateProfileRequest)
+
+                if (response?.body()!!.isSuccess) {
+                    updateResult.value = BaseResponse.Content<UpdateProfileResponse> (
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()!!.data
+                    )
+
+                    Log.d("response.body()?.isSuccess", updateResult.value.toString())
+                } else {
+                    updateResult.value = BaseResponse.Error(response.body()?.message)
+                }
+
+            } catch (ex: Exception) {
+                updateResult.value = BaseResponse.Error(ex.message)
+            }
+        }*/
+    }
+
+
+
+
+}

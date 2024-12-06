@@ -21,4 +21,7 @@ class CarRepository {
     suspend fun DeleteCar(request: GetCarByUserIdRequest): Response<BaseApiResponse<GetCarByUserIdResponse>>? {
         return CarApi.getApi()?.DeleteCarById(CarId = request.id)
     }
+    suspend fun GetCar(request: GetCarByUserIdRequest): Response<BaseApiResponse<GetCarByUserIdResponse>>? {
+        return CarApi.getApi()?.GetCarById(Id = request.id)
+    }
 }

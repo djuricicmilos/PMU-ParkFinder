@@ -353,10 +353,12 @@ class ReservationListActivity: ComponentActivity() {
     @Composable fun ReservationItem(reservation: Reservation, onDelete: (Reservation) -> Unit) {
 
         val remainingTime = remember { mutableStateOf(calculateRemainingTime(reservation.endTime)) }
-        LaunchedEffect(reservation.endTime) {
-            while (true) {
-                remainingTime.value = calculateRemainingTime(reservation.endTime)
-                delay(1000L) // Update every second
+        LaunchedEffect(reservation.startTime, reservation.endTime, reservation.isActive) {
+            if (reservation.isActive && !isFutureDate(reservation.startTime)) {
+                while (true) {
+                    remainingTime.value = calculateRemainingTime(reservation.endTime)
+                    delay(1000L) // Update every second
+                }
             }
         }
         Card(
@@ -423,25 +425,31 @@ class ReservationListActivity: ComponentActivity() {
 
 
                 }
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    modifier = Modifier.padding(end = 8.dp)
-                ) {
-                    Text(
-                        text = "Time Left:",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
-                    Text(
-                        text = formatTime(remainingTime.value),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Blue
-                    )
+
+                if (reservation.isActive && !isFutureDate(reservation.startTime)) {
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Text(
+                            text = "Time Left:",
+                            fontSize = 12.sp,
+                            color = Color.Gray
+                        )
+                        Text(
+                            text = formatTime(remainingTime.value),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Blue
+                        )
+                    }
                 }
-                IconButton(onClick = { onDelete(reservation) }) {
-                    Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
+                else{
+                    IconButton(onClick = { onDelete(reservation) }) {
+                        Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
+                    }
                 }
+
             }
         }
     }
@@ -453,6 +461,12 @@ class ReservationListActivity: ComponentActivity() {
 
 
 }
+fun isFutureDate(date: String): Boolean {
+    val formatter = DateTimeFormatter.ISO_DATE_TIME
+    val parsedDate = LocalDateTime.parse(date, formatter)
+    return parsedDate.isAfter(LocalDateTime.now())
+}
+
 fun calculateRemainingTime(endTime: String): Long {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val endDateTime = LocalDateTime.parse(endTime, formatter)

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -44,6 +45,7 @@ import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
+import com.example.parkfinder.ui.updateCar.UpdateCarActivity
 import com.example.parkfinder.ui.user.ProfileActivity
 import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.util.SessionManager
@@ -119,7 +121,14 @@ class CarListActivity : ComponentActivity() {
         intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
         startActivity(intent)
     }
-
+    private fun navigateToUpdateCar(Id:Long) {
+        val intent = Intent(this, UpdateCarActivity::class.java).apply {
+            putExtra("vehicle_id", Id) // Pass the Vehicle.Id
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+        startActivity(intent)
+    }
 
     @Composable
     private fun Header(navigateBack: () -> Unit) {
@@ -218,10 +227,14 @@ class CarListActivity : ComponentActivity() {
                     .fillMaxWidth()
             ) {
                 items(filteredVehicles) { vehicle ->
-                    VehicleItem(vehicle = vehicle, onDelete = {
-                        selectedVehicle = vehicle
-                        showDialog = true
-                    })
+                    VehicleItem(
+                        vehicle = vehicle,
+                        onDelete = {
+                            selectedVehicle = vehicle
+                            showDialog = true
+                        },
+
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
                 }
                 item {
@@ -282,12 +295,17 @@ class CarListActivity : ComponentActivity() {
     }
 
     @Composable
-    fun VehicleItem(vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
+    fun VehicleItem(
+        vehicle: Vehicle,
+        onDelete: (Vehicle) -> Unit,
+    ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            shape = MaterialTheme.shapes.medium,
+                .padding(vertical = 4.dp)
+                .clickable { navigateToUpdateCar(vehicle.id) }, // Set the click action on the Card
+
+        shape = MaterialTheme.shapes.medium,
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Row(

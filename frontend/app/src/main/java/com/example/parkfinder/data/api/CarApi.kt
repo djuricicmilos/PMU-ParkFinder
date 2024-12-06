@@ -28,7 +28,10 @@ interface CarApi {
     suspend fun DeleteCarById(
         @Query("Id") CarId: Long // Pass the ID as a query parameter
     ) : Response<BaseApiResponse<GetCarByUserIdResponse>>
-
+    @GET("Car/GetCarById")
+    suspend fun GetCarById(
+        @Query("Id") Id: Long // Pass the ID as a query parameter
+    ) : Response<BaseApiResponse<GetCarByUserIdResponse>>
 
     companion object {
         fun getApi(): CarApi? {
