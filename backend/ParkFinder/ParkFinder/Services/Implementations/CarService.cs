@@ -132,6 +132,35 @@ namespace ParkFinder.Services.Implementations
                 };
             }
         }
-        
+
+        public async Task<BaseResponse<GetCarsByUserIdResponse>> GetCarById(GetCarsByUserIdRequest request)
+        {
+            var response = new BaseResponse<GetCarsByUserIdResponse>();
+            try
+            {
+                // Fetch cars from the repository
+                var car = await carRepository.GetCarById(request.Id);
+                var carResponse = new GetCarsByUserIdResponse
+                {
+                    Id = car.Id,
+                    PlateNumber = car.PlateNumber,
+                    Brand = car.Brand,
+                    ImageUrl = car.ImageUrl,
+                    UserId = car.UserId
+                };
+
+                response.IsSuccess = true;
+                response.Message = "Vracena su kola.";
+                response.Data = [carResponse];
+            }
+
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = $"Desila se greska";
+                response.Data = null;
+            }
+            return response;
+        }
     }
 }
