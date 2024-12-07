@@ -12,7 +12,9 @@ namespace ParkFinder.Services.Interfaces
 
         Task<BaseResponse<GetCarsByUserIdResponse>> DeleteCar(GetCarsByUserIdRequest request);
         Task<BaseResponse<GetCarsByUserIdResponse>> GetCarById(GetCarsByUserIdRequest request);
+        Task<BaseResponse<GetCarResponse>> UpdateCar(AddCarRequest request);
 
         
+
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Xml.Linq;
+using Org.BouncyCastle.Asn1.Ocsp;
 using ParkFinder.DTOs.Requests.Car;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Auth;
@@ -147,6 +148,36 @@ namespace ParkFinder.Services.Implementations
                     Brand = car.Brand,
                     ImageUrl = car.ImageUrl,
                     UserId = car.UserId
+                };
+
+                response.IsSuccess = true;
+                response.Message = "Vracena su kola.";
+                response.Data = [carResponse];
+            }
+
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = $"Desila se greska";
+                response.Data = null;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponse<GetCarResponse>> UpdateCar(AddCarRequest request)
+        {
+            var response = new BaseResponse<GetCarResponse>();
+            try
+            {
+                var car = await carRepository.GetCarById(request.UserId);
+                car.Brand = request.Brand;
+                car.PlateNumber = request.PlateNumber;
+
+
+                var car2 = await carRepository.UpdateCar(car);
+                var carResponse = new GetCarResponse
+                {
+                    Id = car.Id,
                 };
 
                 response.IsSuccess = true;

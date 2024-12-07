@@ -49,5 +49,12 @@ namespace ParkFinder.Controllers
         {
             return await carService.DeleteCar(request);
         }
+        [Authorize]
+        [HttpPut("UpdateCar")]
+        public async Task<BaseResponse<GetCarResponse>> UpdateCar([FromBody] AddCarRequest request)
+        {
+            return await carService.UpdateCar(request);
+        }
+
     }
 }
