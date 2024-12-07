@@ -39,6 +39,11 @@ class ParkingSearchViewModel(application: Application) : AndroidViewModel(applic
         currentLocation.value = value
     }
 
+    fun setShowDialog(item: Boolean)
+    {
+        showDialog.value = item
+    }
+
     fun getCurrentLocation(): Pair<Double, Double>? {
         return currentLocation.value
     }

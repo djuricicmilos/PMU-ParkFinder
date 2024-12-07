@@ -51,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -111,8 +112,9 @@ fun ParkingSearchActivity(
     setLocation: (Pair<Double, Double>) -> Unit,
     getNearestParkings: (Double, Double) -> Unit,
     onSearch: (String) -> Unit,
-    currentLocation: MutableLiveData<Pair<Double, Double>>,
+    currentLocation: MutableLiveData<Pair<Double, Double>?>,
     showDialog: MutableLiveData<Boolean>,
+    setShowDialog: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -121,7 +123,7 @@ fun ParkingSearchActivity(
     val currentLocationState by currentLocation.observeAsState(initial = null)
     val showDialogState by showDialog.observeAsState(initial = false)
 
-    val nearestParkingsList = remember { mutableStateOf(listOf<ParkingResponse>()) }
+    var nearestParkingsList by remember { mutableStateOf<List<ParkingResponse>>(emptyList()) }
 
     Log.d("SEARCHHHHHHHHHHHH", "121313")
 
@@ -162,7 +164,7 @@ fun ParkingSearchActivity(
 
                 if(state.data != null)
                 {
-                    nearestParkingsList.value = state.data
+                    nearestParkingsList = (nearestParkingsState as BaseResponse.Content<ParkingResponse>).data!!
                     Log.d("LISTAAAAAAAA", state.data.toString())
                 }
             }
@@ -183,26 +185,20 @@ fun ParkingSearchActivity(
         {
             Log.d("PRE INITTTTTTT", currentLocation.value.toString())
             Init(
-                navigateBack = { /*navigateBack()*/ },
+                navigator,
                 onSearch = { text -> onSearch(text) },
                 locate = {
                     locateUser( shouldGetNearest = true, setLocation = setLocation, getNearestParkings = getNearestParkings, context = context )
                 },
-                parkingsList = nearestParkingsList.value,
+                parkingsList = nearestParkingsList,
                 navigateToParkingDetails = { parkingId -> navigateToParkingDetails(navigator, parkingId) },
-                currentLocation = it,
-                showDialog = showDialog.value,
-                dismissDialog = { showDialog.value = false }
+                currentLocation = currentLocationState!!,
+                showDialog = showDialogState,
+                dismissDialog = { setShowDialog(false) }
             )
         }
     }
 }
-
-//    fun setLocation(location: Pair<Double, Double>)
-//    {
-//        Log.d("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", location.toString())
-//        currentLocation.value = location
-//    }
 
 @Composable
 fun ShowEnableLocationDialog(
@@ -315,29 +311,10 @@ fun locateUser(
     )
 }
 
-//fun getNearestParkings(lat: Double, lng: Double)
-//{
-//    Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lat.toString())
-//    Log.d("USPESNOOOOOOOOOOOOOOOOOOOOOOOOOOOOO", lng.toString())
-//    viewModel.getNearestParkings(lat, lng)
-//}
-
 fun navigateToParkingDetails(navigator: NavHostController, parkingId: Long)
 {
     navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + parkingId)
 }
-
-//    private fun navigateBack() {
-//        val intent = Intent(this, HomeActivity::class.java)
-//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-//        startActivity(intent)
-//    }
-
-//    fun onSearch(address: String)
-//    {
-//        this.viewModel.search(address)
-//    }
 
 fun showLoading() {
     //vidljivost progress bar-a = View.VISIBLE
@@ -462,7 +439,7 @@ private fun areLocationPermissionsGranted(context: Context): Boolean {
 
 @Composable
 private fun Init(
-    navigateBack: () -> Unit,
+    navigator: NavHostController,
     onSearch: (String) -> Unit,
     locate: @Composable (Boolean) -> Unit,
     parkingsList: List<ParkingResponse>,
@@ -481,7 +458,7 @@ private fun Init(
 
     NearestParkingsBottomSheet(
         currentLocation,
-        navigateBack = navigateBack,
+        navigator = navigator,
         onSearch = onSearch,
         locate = { shouldLocate -> shouldLocateVar = shouldLocate },
         parkingsList = parkingsList,
@@ -575,7 +552,7 @@ fun SearchBar(onSearch: (String) -> Unit) {
 }
 
 @Composable
-fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: (Boolean) -> Unit) {
+fun Header(navigator: NavHostController, onSearch: (String) -> Unit, locate: (Boolean) -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -584,7 +561,7 @@ fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: (Boolea
             .padding(top = 15.dp, end = 5.dp)
     )
     {
-        IconButton( onClick = { navigateBack() }) {
+        IconButton( onClick = { navigator.navigate(NavTarget.HomeActivity.label) }) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "")
@@ -617,7 +594,7 @@ fun Header(navigateBack: () -> Unit, onSearch: (String) -> Unit, locate: (Boolea
 @Composable
 fun NearestParkingsBottomSheet(
     currentLocation: Pair<Double, Double>?,
-    navigateBack: () -> Unit,
+    navigator: NavHostController,
     onSearch: (String) -> Unit,
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
@@ -705,7 +682,7 @@ fun NearestParkingsBottomSheet(
         ) {
             Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
             LoadMap(currentLocation, parkingsList)
-            Header( navigateBack = navigateBack, onSearch = onSearch, locate = locate)
+            Header( navigator = navigator, onSearch = onSearch, locate = locate)
         }
     }
 }

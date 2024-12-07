@@ -1,6 +1,9 @@
 package com.example.parkfinder
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -71,13 +74,19 @@ fun AppNavHost(
         composable( route = NavTarget.HomeActivity.label) {
             val viewModel = viewModel<HomeViewModel>()
 
-            val token = SessionManager.getToken(LocalContext.current)
-            val userId = SessionManager.getUserIdFromToken(token)
+            val context = LocalContext.current
+            val token = remember { SessionManager.getToken(context) }
+            val userId = remember { SessionManager.getUserIdFromToken(token) }
 
-            if(userId != 0L) {
-                viewModel.getUser(userId)
-                viewModel.getCarList(userId)
-                viewModel.getReservationList(userId)
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    viewModel.getUser(userId)
+                    viewModel.getCarList(userId)
+                    viewModel.getReservationList(userId)
+                    isDataLoaded.value = true
+                }
             }
 
             HomeActivity(
@@ -97,7 +106,10 @@ fun AppNavHost(
                 getNearestParkingsResult = viewModel.getNearestParkingsResult,
                 setLocation = { pair -> viewModel.setCurrentLocation(pair) },
                 getNearestParkings = { lat, lng -> viewModel.getNearestParkings(lat, lng) },
+                currentLocation = viewModel.currentLocation,
                 onSearch = { address -> viewModel.search(address) },
+                showDialog = viewModel.showDialog,
+                setShowDialog = { item -> viewModel.setShowDialog( item ) }
             )
         }
     }
