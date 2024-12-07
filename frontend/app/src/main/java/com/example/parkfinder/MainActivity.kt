@@ -9,6 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.example.parkfinder.ui.theme.ParkFinderTheme
+import com.example.parkfinder.util.SessionManager
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,12 +17,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
+            val token = SessionManager.getToken(this)
+            var startDestination: String = NavTarget.StartUpActivity.label
+
+            if(!token.isNullOrEmpty())
+            {
+                startDestination = NavTarget.HomeActivity.label
+                SessionManager.updateApiClient(this)
+            }
 
             ParkFinderTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    AppNavHost( navController = navController )
+                    AppNavHost( navController = navController, startDestination = startDestination )
                 }
             }
         }

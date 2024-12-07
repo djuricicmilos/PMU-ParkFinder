@@ -1,5 +1,6 @@
 package com.example.parkfinder
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -27,13 +28,14 @@ import com.example.parkfinder.util.SessionManager
 @Composable
 fun AppNavHost(
     modifier: Modifier = Modifier,
-    navController: NavHostController
+    navController: NavHostController,
+    startDestination: String
 ) {
 
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = NavTarget.StartUpActivity.label
+        startDestination = startDestination
     ) {
         composable(route = NavTarget.StartUpActivity.label) {
             StartUpActivity(
@@ -75,8 +77,13 @@ fun AppNavHost(
             val viewModel = viewModel<HomeViewModel>()
 
             val context = LocalContext.current
-            val token = remember { SessionManager.getToken(context) }
-            val userId = remember { SessionManager.getUserIdFromToken(token) }
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
 
             val isDataLoaded = remember { mutableStateOf(false) }
 
