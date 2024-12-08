@@ -15,6 +15,8 @@ import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
 import com.example.parkfinder.ui.login.LoginViewModel
+import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
+import com.example.parkfinder.ui.parkingDetails.ParkingDetailsViewModel
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.registration.RegistrationActivity
@@ -117,6 +119,28 @@ fun AppNavHost(
                 onSearch = { address -> viewModel.search(address) },
                 showDialog = viewModel.showDialog,
                 setShowDialog = { item -> viewModel.setShowDialog( item ) }
+            )
+        }
+
+        composable( route = NavTarget.ParkingDetailsActivity.label + "/{parkingId}") { backStackEntry ->
+            val viewModel = viewModel<ParkingDetailsViewModel>()
+            val parkingIdString = backStackEntry.arguments?.getString("parkingId")
+            val parkingId = parkingIdString?.toLongOrNull()
+
+            Log.d("PARKINGID", parkingId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(parkingId) {
+                if (parkingId != null && parkingId != 0L && !isDataLoaded.value) {
+                        viewModel.getFullDataAboutParking(parkingId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            ParkingDetailsActivity(
+                navigator = navController,
+                getFullDataAboutParkingResult = viewModel.getFullDataAboutParkingResult,
             )
         }
     }
