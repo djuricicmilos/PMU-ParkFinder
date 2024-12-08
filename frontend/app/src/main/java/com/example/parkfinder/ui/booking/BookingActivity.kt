@@ -103,7 +103,8 @@ fun BookingActivity(
     geocodingReverseResult: MutableLiveData<BaseResponse<GeocodingReverseResult>>,
     doReservation: () -> Unit,
     saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
-    isSelectedCar: () -> Boolean
+    isSelectedCar: () -> Boolean,
+    parkingId: Long
 ) {
     val googleMapsState by googleMapsResult.observeAsState(initial = null)
     val parkingPlaceState by parkingPlaceResult.observeAsState(initial = null)
@@ -210,7 +211,8 @@ fun BookingActivity(
                 isSelectedCar = { isSelectedCar() },
                 doReservation = { doReservation() },
                 choosenParkingPlace = chosenParkingPlace,
-                distanceMatrixValue = distanceMatrixValue
+                distanceMatrixValue = distanceMatrixValue,
+                parkingId = parkingId
             )
         }
     }
@@ -241,10 +243,11 @@ fun BookingView(
     isSelectedCar: () -> Boolean,
     doReservation: () -> Unit,
     choosenParkingPlace: ParkingPlaceResponse?,
-    distanceMatrixValue: DistanceMatrix?
+    distanceMatrixValue: DistanceMatrix?,
+    parkingId: Long
 ) {
     Column {
-        Header(navigator = navigator)
+        Header(navigator = navigator, parkingId)
 
         ReservationDetails(
             carsList,
@@ -258,7 +261,7 @@ fun BookingView(
 }
 
 @Composable
-fun Header(navigator: NavHostController) {
+fun Header(navigator: NavHostController, parkingId: Long) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -271,7 +274,7 @@ fun Header(navigator: NavHostController) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { navigator.navigate(NavTarget.ParkingDetailsActivity.label) }) {
+            IconButton(onClick = { navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + parkingId) }) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = ""
@@ -693,7 +696,8 @@ fun GreetingPreview() {
             isSelectedCar = fun(): Boolean{ return false },
             doReservation = {},
             choosenParkingPlace = ParkingPlaceResponse(id = 1, name = "A1", floorNumber =  0, rate = 3.0, status = ParkingPlaceStatusResponse(id = 1, name = "FREE")),
-            distanceMatrixValue = DistanceMatrix(distance = Distance(text = "33 km", value = 33000), duration = Duration(text = "2 hours", value = 120), status = "OK")
+            distanceMatrixValue = DistanceMatrix(distance = Distance(text = "33 km", value = 33000), duration = Duration(text = "2 hours", value = 120), status = "OK"),
+            parkingId = 1
         )
     }
 }

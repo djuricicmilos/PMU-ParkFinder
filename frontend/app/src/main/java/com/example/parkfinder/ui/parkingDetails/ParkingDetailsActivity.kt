@@ -88,7 +88,8 @@ import java.util.Date
 @Composable
 fun ParkingDetailsActivity(
     navigator: NavHostController,
-    getFullDataAboutParkingResult: MutableLiveData<BaseResponse<ParkingFullResponse>>
+    getFullDataAboutParkingResult: MutableLiveData<BaseResponse<ParkingFullResponse>>,
+    parkingId: Long?
 ) {
     val getFullDataAboutParkingState by getFullDataAboutParkingResult.observeAsState(initial = null)
 
@@ -123,6 +124,7 @@ fun ParkingDetailsActivity(
             parkingDetails = it,
             onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
             parkingPlaceSelected = selectedParkingPlace,
+            parkingId = parkingId,
             navigator = navigator
         ) }
     }
@@ -150,6 +152,7 @@ fun ParkingDetailsView(
     parkingDetails: ParkingFullResponse,
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
+    parkingId: Long?,
     navigator: NavHostController
 ) {
 
@@ -175,6 +178,7 @@ fun ParkingDetailsView(
             currentFloor = floorPosition.value,
             onSelect = onSelect,
             parkingPlaceSelected = parkingPlaceSelected,
+            parkingId = parkingId,
             navigator = navigator)
     }
 }
@@ -404,6 +408,7 @@ fun ParkingSpaces(
     currentFloor: Int,
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
+    parkingId: Long?,
     navigator: NavHostController) {
 
     //val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
@@ -541,7 +546,7 @@ fun ParkingSpaces(
                 )
         ) {
             Button(
-                onClick = { navigator.navigate(NavTarget.BookingActivity.label + "/" + parkingPlaceSelected?.id) },
+                onClick = { navigator.navigate(NavTarget.BookingActivity.label + "/" + parkingPlaceSelected?.id + "/" + parkingId) },
                 enabled = parkingPlaceSelected != null,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -698,7 +703,8 @@ fun GreetingPreview() {
             parkingDetails = parkingDetails,
             onSelect = { },
             parkingPlaceSelected = parkingPlace,
-            navigator = NavHostController(LocalContext.current)
+            navigator = NavHostController(LocalContext.current),
+            parkingId = 1
         )
     }
 }
