@@ -88,6 +88,8 @@ class UpdateCarActivity : ComponentActivity() {
     var imagURL: Uri = Uri.EMPTY
     var newCarId:Long = 0
     private val viewModel by viewModels<UpdateCarViewModel>()
+    private val viewModel2 by viewModels<AddNewCarViewModel>()
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -245,7 +247,7 @@ class UpdateCarActivity : ComponentActivity() {
                                     .clickable { imagePickerLauncher.launch("image/*") },
                                 contentAlignment = Alignment.Center // Center content inside the Box
                             ) {
-                                if (selectedImageUri != null) {
+                                if (!it.imageUrl.isNullOrEmpty()) {
                                     // Show selected image
                                     Image(
                                         painter = rememberImagePainter(selectedImageUri),
@@ -400,6 +402,12 @@ class UpdateCarActivity : ComponentActivity() {
                             Button(
                                 onClick = {
                                     viewModel.updateCar(carId,credentials.city+credentials.number+credentials.identity,credentials.brand,credentials.imageUrl)
+
+
+                                    selectedImageUri?.let { uri ->
+                                        viewModel2.updateImage(carId, uri, context = this@UpdateCarActivity)
+                                    }
+                                    //navigateToHome()
 
                                 },
                                 enabled = credentials.isNotEmpty(),
