@@ -399,8 +399,7 @@ class UpdateCarActivity : ComponentActivity() {
 
                             Button(
                                 onClick = {
-
-
+                                    viewModel.updateCar(carId,credentials.city+credentials.number+credentials.identity,credentials.brand,credentials.imageUrl)
 
                                 },
                                 enabled = credentials.isNotEmpty(),

@@ -349,7 +349,8 @@ fun MenuPage(
                                                 modifier = Modifier
                                                     .size(35.dp)
                                                     .clip(CircleShape)
-                                                    .border(2.dp, Color.Gray, CircleShape),
+                                                    .border(2.dp, Color.Gray, CircleShape)
+                                                    .clickable {navigateToProfile()},
                                                 contentScale = ContentScale.Crop
                                             )}
                                         else {

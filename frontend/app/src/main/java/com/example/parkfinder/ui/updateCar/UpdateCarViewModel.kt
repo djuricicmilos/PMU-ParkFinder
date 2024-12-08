@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.parkfinder.data.DTO.requests.car.AddCarRequest
 import com.example.parkfinder.data.DTO.requests.car.GetCarByUserIdRequest
 import com.example.parkfinder.data.DTO.requests.user.ProfileRequest
 import com.example.parkfinder.data.DTO.requests.user.UpdateProfileRequest
@@ -26,6 +27,7 @@ class UpdateCarViewModel(application: Application) : AndroidViewModel(applicatio
 
     val carRepository = CarRepository()
     val carResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>> = MutableLiveData()
+    val updateResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>> = MutableLiveData()
 
     fun getCar(id: Long) {
 
@@ -57,24 +59,23 @@ class UpdateCarViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun updateCar(id: Long,name: String,lastName: String,password: String, phoneNumber:String) {
-/*
+    fun updateCar(id: Long,plateNumber: String,brand: String,imageUrl: String) {
+
         updateResult.value = BaseResponse.Loading()
         viewModelScope.launch {
             try {
 
-                val updateProfileRequest = UpdateProfileRequest(
-                    id = id,
-                    name = name,
-                    lastName = lastName,
-                    password = password,
-                    phoneNumber = phoneNumber
+                val updateRequest = AddCarRequest(
+                    userId = id,
+                    plateNumber = plateNumber,
+                    brand = brand,
+                    imageUrl = imageUrl,
                 )
 
-                val response = userRepository.UpdateUserInfo(updateProfileRequest = updateProfileRequest)
+                val response = carRepository.updateCar(updateRequest)
 
                 if (response?.body()!!.isSuccess) {
-                    updateResult.value = BaseResponse.Content<UpdateProfileResponse> (
+                    updateResult.value = BaseResponse.Content<GetCarByUserIdResponse> (
                         isSuccess = response.body()!!.isSuccess,
                         message = response.body()!!.message,
                         data = response.body()!!.data
@@ -88,7 +89,7 @@ class UpdateCarViewModel(application: Application) : AndroidViewModel(applicatio
             } catch (ex: Exception) {
                 updateResult.value = BaseResponse.Error(ex.message)
             }
-        }*/
+        }
     }
 
 
