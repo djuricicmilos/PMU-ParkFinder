@@ -541,7 +541,7 @@ fun ParkingSpaces(
                 )
         ) {
             Button(
-                onClick = { navigator.navigate(NavTarget.BookingActivity.label) },
+                onClick = { navigator.navigate(NavTarget.BookingActivity.label + "/" + parkingPlaceSelected?.id) },
                 enabled = parkingPlaceSelected != null,
                 modifier = Modifier
                     .fillMaxWidth()

@@ -11,6 +11,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.parkfinder.ui.booking.BookingActivity
+import com.example.parkfinder.ui.booking.BookingViewModel
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
@@ -141,6 +143,55 @@ fun AppNavHost(
             ParkingDetailsActivity(
                 navigator = navController,
                 getFullDataAboutParkingResult = viewModel.getFullDataAboutParkingResult,
+            )
+        }
+
+        composable( route = NavTarget.BookingActivity.label + "/{parkingPlaceId}") { backStackEntry ->
+            val context = LocalContext.current
+
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            val viewModel = viewModel<BookingViewModel>()
+            val parkingPlaceIdString = backStackEntry.arguments?.getString("parkingPlaceId")
+            val parkingPlaceId = parkingPlaceIdString?.toLongOrNull()
+            val destLatLng = SessionManager.getValue(context, "destLatLng")
+            val orgLatLng = SessionManager.getValue(context, "orgLatLng")
+
+            Log.d("PARKING PLACE ID", parkingPlaceId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(parkingPlaceId, destLatLng, orgLatLng, userId) {
+                if (parkingPlaceId != null && parkingPlaceId != 0L
+                    && destLatLng != null && orgLatLng != null
+                    && userId != -1L
+                    && !isDataLoaded.value
+                    ) {
+                    viewModel.getParkingPlace(parkingPlaceId)
+                    viewModel.getPlaceId(destLatLng)
+                    viewModel.getDistanceBetweenPlaces(destLatLng, orgLatLng)
+                    viewModel.getCarList(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            BookingActivity(
+                navigator = navController,
+                googleMapsResult = viewModel.googleMapsResult,
+                parkingPlaceResult = viewModel.parkingPlaceResult,
+                reservationResult = viewModel.reservationResult,
+                carResult = viewModel.carResult,
+                geocodingReverseResult = viewModel.geocodingReverseResult,
+                doReservation = {
+                    if (parkingPlaceId != null) {
+                        viewModel.doReservation(userId, parkingPlaceId)
+                    }
+                },
+                saveSelectedCar = {
+                    car -> viewModel.selectedCarItem.value = car;
+                },
+                isSelectedCar = { viewModel.selectedCarItem.value != null }
             )
         }
     }

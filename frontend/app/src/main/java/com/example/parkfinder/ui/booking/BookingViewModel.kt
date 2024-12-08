@@ -28,6 +28,7 @@ import com.example.parkfinder.data.repository.GoogleMapsRepository
 import com.example.parkfinder.data.repository.ParkingPlaceRepository
 import com.example.parkfinder.data.repository.ReservationRepository
 import kotlinx.coroutines.launch
+import kotlin.math.min
 
 class BookingViewModel (application: Application) : AndroidViewModel(application)
 {
@@ -90,6 +91,8 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
                         data = response.body()!!.results
                     )
 
+                    setPlaceId((geocodingReverseResult.value as BaseResponse.Content<GeocodingReverseResult>).data?.get(0)?.place_id)
+
                     Log.d("response.body()?.isSuccess", geocodingReverseResult.value.toString())
                 } else {
                     geocodingReverseResult.value = BaseResponse.Error("Nije moguce pronaci place id")
@@ -123,6 +126,11 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
                         data = response.body()!!.rows[0].elements
                     )
 
+                    (googleMapsResult.value as BaseResponse.Content<DistanceMatrix>).data?.let {
+                        setDistanceMatrix(
+                            it.get(0))
+                    }
+
                     Log.d("response.body()?.isSuccess", googleMapsResult.value.toString())
                 } else {
                     googleMapsResult.value = BaseResponse.Error("Nije moguce izracunati distanca")
@@ -149,6 +157,8 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
                         data = response.body()!!.data
                     )
 
+                    setChosenParkingPlace((parkingPlaceResult.value as BaseResponse.Content<ParkingPlaceResponse>).data?.get(0))
+
                     Log.d(
                         "response.body()?.isSuccess",
                         parkingPlaceResult.value.toString()
@@ -164,7 +174,14 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
         }
     }
 
-    fun doReservation(userId: Long, parkingPlaceId: Long, minutes: Long) {
+    fun doReservation(userId: Long, parkingPlaceId: Long) {
+
+        var minutes = distanceMatrix.value?.duration?.value?.div(60)
+
+        if(minutes == null)
+        {
+            minutes = 0
+        }
 
         reservationResult.value = BaseResponse.Loading()
         viewModelScope.launch {
@@ -218,6 +235,8 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
                         message = response.body()!!.message,
                         data = response.body()!!.data
                     )
+
+                    (carResult.value as BaseResponse.Content<GetCarByUserIdResponse>).data?.let { setCarsList(it) }
 
                     Log.d(
                         "response.body()?.isSuccess",
