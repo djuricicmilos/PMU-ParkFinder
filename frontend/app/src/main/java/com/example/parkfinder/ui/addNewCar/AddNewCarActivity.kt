@@ -84,33 +84,15 @@ class AddNewCarActivity : ComponentActivity() {
     private val viewModel by viewModels<AddNewCarViewModel>()
     var imagURL: Uri=Uri.EMPTY
     var newCarId:Long = 0
+    var imageChange = 0;
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val token = SessionManager.getToken(this)
         val userId = SessionManager.getUserIdFromToken(token)
 
-        viewModel.addCarResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
 
-                is BaseResponse.Content -> {
-                    stopLoading()
-                    Log.d("BBBBBBBBBBBBBBBBBBBBBBB", it.data.toString())
-                    processAddCar(it.data?.get(0))
-                }
-
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-
-                else -> {
-                    stopLoading()
-                }
-            }
-        }
 
         setContent {
             ParkFinderTheme {
@@ -236,6 +218,8 @@ class AddNewCarActivity : ComponentActivity() {
         val keyboardController = LocalSoftwareKeyboardController.current
 
         var credentials by remember { mutableStateOf(Credentials()) }
+
+
 
         Column(
             modifier = Modifier
@@ -420,18 +404,18 @@ class AddNewCarActivity : ComponentActivity() {
                     addNewCar(userId, credentials)
 
                     lifecycleScope.launch {
-
                         delay(1000) // 4000 milliseconds = 4 seconds
                         selectedImageUri?.let { uri ->
+                            imageChange=1
                             viewModel.updateImage(newCarId, uri, context = this@AddNewCarActivity)
                         }
                         delay(1000)
-                        navigateToHome()
+                        navigateToHome();
                     }
 
 
                 },
-                enabled = credentials.isNotEmpty(),
+                enabled = credentials.isNotEmpty() && credentials.city.length==2 && credentials.number.length==3 && credentials.identity.length==2,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)

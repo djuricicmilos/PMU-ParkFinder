@@ -64,12 +64,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import coil.compose.rememberImagePainter
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.CarResponse
 import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
+import com.example.parkfinder.data.DTO.responses.user.UpdateProfileResponse
 import com.example.parkfinder.ui.addNewCar.AddNewCarViewModel
 import com.example.parkfinder.ui.carList.CarListActivity
 import com.example.parkfinder.ui.theme.Accent100
@@ -89,7 +91,7 @@ class UpdateCarActivity : ComponentActivity() {
     var newCarId:Long = 0
     private val viewModel by viewModels<UpdateCarViewModel>()
     private val viewModel2 by viewModels<AddNewCarViewModel>()
-
+    var imageChange = 0;
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +109,7 @@ class UpdateCarActivity : ComponentActivity() {
                 CarDetails(
                     carId = carId,
                     carResult = viewModel.carResult,
+                    updateResult = viewModel2.updateResult
                 )
             }
         }
@@ -180,7 +183,9 @@ class UpdateCarActivity : ComponentActivity() {
     @Composable
     private fun CarDetails(
         carId:Long,
-        carResult: LiveData<BaseResponse<GetCarByUserIdResponse>>
+        carResult: LiveData<BaseResponse<GetCarByUserIdResponse>>,
+        updateResult: MutableLiveData<BaseResponse<UpdateProfileResponse>> = MutableLiveData()
+
     ) {
         val (focusRequester1, focusRequester2, focusRequester3) = remember { FocusRequester.createRefs() }
         var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
@@ -198,7 +203,37 @@ class UpdateCarActivity : ComponentActivity() {
 
         var credentials by remember { mutableStateOf(Credentials()) }
         var isDataLoaded by remember { mutableStateOf(false) } // To prevent overwriting during recomposition
+        viewModel.updateResult.observe(this@UpdateCarActivity) { response ->
+            when (response) {
+                is BaseResponse.Content -> {
+                    if(imageChange==1)
+                        viewModel.updateResult.observe(this@UpdateCarActivity) { response ->
+                            when (response) {
+                                is BaseResponse.Content -> {
+                                    lifecycleScope.launch {
+                                        delay(1000)
+                                        navigateToHome()
+                                    }
 
+
+                                }
+                                is BaseResponse.Error -> {
+
+                                }
+                                is BaseResponse.Loading -> {
+                                }
+                            }
+                        }
+                    else{   navigateToHome()  }
+
+                }
+                is BaseResponse.Error -> {
+
+                }
+                is BaseResponse.Loading -> {
+                }
+            }
+        }
         carData?.let { response ->
             when (response) {
                 is BaseResponse.Content -> {
@@ -401,16 +436,18 @@ class UpdateCarActivity : ComponentActivity() {
 
                             Button(
                                 onClick = {
+
+                                    selectedImageUri?.let { uri ->
+                                        imageChange=1
+                                        viewModel2.updateImage(carId, uri, context = this@UpdateCarActivity)
+                                    }
                                     viewModel.updateCar(carId,credentials.city+credentials.number+credentials.identity,credentials.brand,credentials.imageUrl)
 
 
-                                    selectedImageUri?.let { uri ->
-                                        viewModel2.updateImage(carId, uri, context = this@UpdateCarActivity)
-                                    }
                                     //navigateToHome()
 
                                 },
-                                enabled = credentials.isNotEmpty(),
+                                enabled = credentials.isNotEmpty() && credentials.city.length==2 && credentials.number.length==3 && credentials.identity.length==2,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(50.dp)
