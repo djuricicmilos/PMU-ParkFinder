@@ -11,6 +11,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
+import com.example.parkfinder.ui.addNewCar.AddNewCarViewModel
 import com.example.parkfinder.ui.booking.BookingActivity
 import com.example.parkfinder.ui.booking.BookingViewModel
 import com.example.parkfinder.ui.carList.CarListActivity
@@ -228,6 +230,35 @@ fun AppNavHost(
                 navigator = navController,
                 carResult = viewModel.carResult,
                 deleteCar = { carId -> viewModel.deleteCar(carId) }
+            )
+        }
+
+        composable( route = NavTarget.AddNewCarActivity.label) {
+            val viewModel = viewModel<AddNewCarViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    isDataLoaded.value = true
+                }
+            }
+
+            AddNewCarActivity(
+                navigator = navController,
+                addCarResult = viewModel.addCarResult,
+                updateResult = viewModel.updateResult,
+                addCar = { plateNumber, brand, imageUrl -> viewModel.addCar(userId = userId, plateNumber = plateNumber, brand = brand, imageUrl = imageUrl) },
+                updateImage = { newCarId, uri -> viewModel.updateImage(newCarId, uri, context) }
             )
         }
     }
