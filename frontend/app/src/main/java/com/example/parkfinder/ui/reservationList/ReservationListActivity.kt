@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,7 +86,7 @@ data class Reservation(
     val numOfFreePlaces: Long,
     val startTime:String,
     val endTime:String,
-    val isActive:Boolean
+    var isActive:Boolean
 )
 class ReservationListActivity: ComponentActivity() {
 
@@ -121,9 +122,16 @@ class ReservationListActivity: ComponentActivity() {
                             )
                             sortByDescending { it.isActive }
                         }
-                        reservationList.value = reservationList.value.sortedByDescending {
-                            it.startTime
-                        }.toMutableList()
+                        reservationList.value = reservationList.value.toMutableList().apply {
+                            forEach {
+                                if (!isFutureDate(it.endTime)) {
+                                    it.isActive = false // Move to inactive if endTime has passed
+                                }
+                            }
+                            sortWith(compareByDescending<Reservation> { it.isActive }
+                                .thenByDescending { calculateRemainingTime(it.endTime) > 0 } // Active counters first
+                                .thenByDescending { it.startTime }) // Sort by start time as a fallback
+                        }
                     }
                 }
 
@@ -253,9 +261,9 @@ class ReservationListActivity: ComponentActivity() {
                         onCheckedChange = { showInactive = it },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.Gray, // Fully green thumb when active
-                            uncheckedThumbColor = Color.Gray, // Gray thumb when inactive
+                            uncheckedThumbColor = Color.White, // Gray thumb when inactive
                             checkedTrackColor = Color.LightGray ,// Green track when active
-                            uncheckedTrackColor = Color.Green // Light gray track when inactive
+                            uncheckedTrackColor = Color(0xFF478707)// Light gray track when inactive
                         ),
                     )
                 }
@@ -356,7 +364,12 @@ class ReservationListActivity: ComponentActivity() {
         LaunchedEffect(reservation.startTime, reservation.endTime, reservation.isActive) {
             if (reservation.isActive && !isFutureDate(reservation.startTime)) {
                 while (true) {
-                    remainingTime.value = calculateRemainingTime(reservation.endTime)
+                    val remaining = calculateRemainingTime(reservation.endTime)
+                    remainingTime.value = remaining
+                    if (remaining <= 0) {
+                        reservation.isActive = false // Mark as inactive when time runs out
+                        break // Exit loop when inactive
+                    }
                     delay(1000L) // Update every second
                 }
             }
@@ -367,7 +380,8 @@ class ReservationListActivity: ComponentActivity() {
                 .padding(vertical = 4.dp)
                 .alpha(if (reservation.isActive) 1f else 0.5f),
             shape = MaterialTheme.shapes.medium,
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -429,10 +443,11 @@ class ReservationListActivity: ComponentActivity() {
                 if (reservation.isActive && !isFutureDate(reservation.startTime)) {
                     Column(
                         horizontalAlignment = Alignment.End,
-                        modifier = Modifier.padding(end = 8.dp)
+                        modifier = Modifier
+                            .padding(end = 8.dp)
                     ) {
                         Text(
-                            text = "Time Left:",
+                            text = "Ostalo vreme:",
                             fontSize = 12.sp,
                             color = Color.Gray
                         )
@@ -445,9 +460,17 @@ class ReservationListActivity: ComponentActivity() {
                     }
                 }
                 else{
+                    if(reservation.isActive)
+                        Text(
+                            text = formatDateTime(reservation.startTime),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
                     IconButton(onClick = { onDelete(reservation) }) {
                         Icon(Icons.Default.Close, contentDescription = "Delete", tint = Color.Red)
                     }
+
                 }
 
             }
@@ -460,6 +483,15 @@ class ReservationListActivity: ComponentActivity() {
     }
 
 
+}
+fun formatDateTime(input: String): String {
+    // Parse the input string into a LocalDateTime object
+    val inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+    val dateTime = LocalDateTime.parse(input, inputFormatter)
+
+    // Format the LocalDateTime object into the desired output format
+    val outputFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy - HH:mm")
+    return dateTime.format(outputFormatter)
 }
 fun isFutureDate(date: String): Boolean {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
