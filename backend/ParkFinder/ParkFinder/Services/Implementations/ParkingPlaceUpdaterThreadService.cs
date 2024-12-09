@@ -28,6 +28,23 @@ public class ParkingPlaceUpdaterThreadService : BackgroundService
                 var availableParkingPlacesForReserving = await parkingPlaceRepository.GetParkingPlacesByStatusId(1);
                 var availableParkingPlacesForDeReserving = await parkingPlaceRepository.GetParkingPlacesByStatusId(4);
 
+                if (availableParkingPlacesForReserving.Count < 2)
+                {
+                    // Determine how many additional places need to be changed to StatusId = 1
+                    int placesToConvert = availableParkingPlacesForDeReserving.Count / 2;
+
+                    for (int i = 0; i < placesToConvert; i++)
+                    {
+                        // Randomly select a parking place
+                        var parkingPlace = availableParkingPlacesForDeReserving[random.Next(availableParkingPlacesForDeReserving.Count)];
+
+                        // Update its status
+                        parkingPlace.StatusId = 1;
+                        await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
+                        availableParkingPlacesForDeReserving.Remove(parkingPlace); // Avoid selecting the same place
+                        Console.WriteLine("Automatski odRezervisano na zahtev za balans");
+                    }
+                }
                 if (availableParkingPlacesForReserving.Any())
                 {
                     // Select a random parking place
