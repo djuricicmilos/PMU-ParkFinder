@@ -13,6 +13,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.parkfinder.ui.booking.BookingActivity
 import com.example.parkfinder.ui.booking.BookingViewModel
+import com.example.parkfinder.ui.carList.CarListActivity
+import com.example.parkfinder.ui.carList.CarListViewModel
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
@@ -199,6 +201,34 @@ fun AppNavHost(
                     parkingId = parkingId
                 )
             }
+        }
+
+        composable( route = NavTarget.CarListActivity.label) {
+            val viewModel = viewModel<CarListViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    viewModel.carsAll(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            CarListActivity(
+                navigator = navController,
+                carResult = viewModel.carResult,
+                deleteCar = { carId -> viewModel.deleteCar(carId) }
+            )
         }
     }
 }

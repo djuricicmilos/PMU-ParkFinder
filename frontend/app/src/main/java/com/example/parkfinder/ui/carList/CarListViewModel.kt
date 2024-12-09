@@ -42,29 +42,54 @@ class CarListViewModel(application: Application) : AndroidViewModel(application)
             }
         }
     }
-    suspend fun deleteCar(id: Long) {
+
+    fun deleteCar(id: Long) {
         carResult.value = BaseResponse.Loading() // Ensure parentheses here
 
-        return try {
-            val carRequest = GetCarByUserIdRequest(id = id)
+        viewModelScope.launch {
+            try {
+                val carRequest = GetCarByUserIdRequest(id = id)
 
-            val response = carRepository.DeleteCar(request = carRequest)
+                val response = carRepository.DeleteCar(request = carRequest)
 
-            if (response?.body()?.isSuccess == true) {
-                carResult.value = BaseResponse.Content(
-                    isSuccess = response.body()!!.isSuccess,
-                    message = response.body()!!.message,
-                    data = response.body()?.data ?: emptyList()
-                )
-            } else {
-                carResult.value = BaseResponse.Error("poruka greska")
+                if (response?.body()?.isSuccess == true) {
+                    carResult.value = BaseResponse.Content(
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()?.data ?: emptyList()
+                    )
+
+                    Log.d("CarListViewModel", "Updated car list: " + response.body()?.data.toString())
+                } else {
+                    carResult.value = BaseResponse.Error("poruka greska")
+                }
+            } catch (ex: Exception) {
+                carResult.value = BaseResponse.Error(ex.message)
+
             }
-        } catch (ex: Exception) {
-            carResult.value = BaseResponse.Error(ex.message)
-
         }
     }
 
-
-
+    //    suspend fun deleteCar(id: Long) {
+//        carResult.value = BaseResponse.Loading() // Ensure parentheses here
+//
+//        return try {
+//            val carRequest = GetCarByUserIdRequest(id = id)
+//
+//            val response = carRepository.DeleteCar(request = carRequest)
+//
+//            if (response?.body()?.isSuccess == true) {
+//                carResult.value = BaseResponse.Content(
+//                    isSuccess = response.body()!!.isSuccess,
+//                    message = response.body()!!.message,
+//                    data = response.body()?.data ?: emptyList()
+//                )
+//            } else {
+//                carResult.value = BaseResponse.Error("poruka greska")
+//            }
+//        } catch (ex: Exception) {
+//            carResult.value = BaseResponse.Error(ex.message)
+//
+//        }
+//    }
 }
