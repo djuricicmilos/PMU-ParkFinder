@@ -28,6 +28,8 @@ import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.registration.RegistrationViewModel
 import com.example.parkfinder.ui.startUp.StartUpActivity
+import com.example.parkfinder.ui.user.ProfileActivity
+import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.ui.verification.VerificationActivity
 import com.example.parkfinder.ui.verification.VerificationViewModel
 import com.example.parkfinder.util.SessionManager
@@ -259,6 +261,33 @@ fun AppNavHost(
                 updateResult = viewModel.updateResult,
                 addCar = { plateNumber, brand, imageUrl -> viewModel.addCar(userId = userId, plateNumber = plateNumber, brand = brand, imageUrl = imageUrl) },
                 updateImage = { newCarId, uri -> viewModel.updateImage(newCarId, uri, context) }
+            )
+        }
+
+        composable( route = NavTarget.ProfileActivity.label) {
+            val viewModel = viewModel<ProfileViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    viewModel.profile(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            ProfileActivity(
+                navigator = navController,
+                profileResult = viewModel.profileResult
             )
         }
     }

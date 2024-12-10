@@ -111,10 +111,10 @@ class UpdateProfileActivity : ComponentActivity() {
     }
 
     private fun navigateToHome() {
-        val intent = Intent(this, ProfileActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
+//        val intent = Intent(this, ProfileActivity::class.java)
+//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
+//        startActivity(intent)
     }
     private fun goToPasswordUpdate() {
         Log.d("@@@@","OVO")

@@ -1,12 +1,5 @@
 package com.example.parkfinder.ui.user
 
-import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
-import android.util.Log
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,71 +43,34 @@ import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
-import com.example.parkfinder.ui.updateUser.UpdateProfileActivity
-import com.example.parkfinder.util.SessionManager
 import coil.compose.rememberImagePainter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Divider
 import androidx.compose.ui.layout.ContentScale
-import com.example.parkfinder.ui.home.HomeActivity
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
+import com.example.parkfinder.NavTarget
 
-
-class ProfileActivity : ComponentActivity(){
-
-    private val viewModel by viewModels<ProfileViewModel>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        val token = SessionManager.getToken(this)
-        val userId = SessionManager.getUserIdFromToken(token)
-
-        if(userId != 0L) {
-            viewModel.profile(userId)
-        }
-
-        setContent{
-            ParkFinderTheme {
-                Header(navigateBack = { /*navigateToHome()*/ })
-                UserInfo(
-                    profileResult = viewModel.profileResult,
-                    goToUpdate = { goToUpdate() }
-                )
-            }
-        }
-
-    }
-    
-    @Preview(showBackground = true)
-    @Composable
-    fun ProfilePreview() {
-        Header(navigateBack = { /*navigateToHome()*/ })
+@Composable
+fun ProfileActivity(
+    navigator: NavHostController,
+    profileResult: MutableLiveData<BaseResponse<ProfileResponse>>
+){
+    ParkFinderTheme {
+        Header(navigator = navigator)
         UserInfo(
-            profileResult = viewModel.profileResult,
-            goToUpdate = { goToUpdate() }
+            profileResult = profileResult,
+            navigator = navigator
         )
-    }
-
-//    private fun navigateToHome() {
-//        val intent = Intent(this, HomeActivity::class.java)
-//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-//        startActivity(intent)
-//    }
-    private fun goToUpdate() {
-        val intent = Intent(this, UpdateProfileActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
     }
 }
 
 @Composable
-private fun Header(navigateBack: () -> Unit) {
+private fun Header(navigator: NavHostController) {
     Column(){
-        IconButton( onClick = { navigateBack() }) {
+        IconButton( onClick = { navigator.navigate(NavTarget.HomeActivity.label) }) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "")
@@ -144,12 +100,13 @@ private fun Header(navigateBack: () -> Unit) {
             )
         }
     }
-
-
 }
 
 @Composable
-private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goToUpdate: () -> Unit) {
+private fun UserInfo(
+    profileResult: LiveData<BaseResponse<ProfileResponse>>,
+    navigator: NavHostController
+){
     val profileData by profileResult.observeAsState()
 
     Column(
@@ -157,7 +114,6 @@ private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goT
             .fillMaxSize()
             .padding(horizontal = 30.dp)
     ) {
-
         Spacer(modifier = Modifier.height(86.dp))
         // Account Information Header
         Text(
@@ -169,9 +125,6 @@ private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goT
             ),
             modifier = Modifier.padding(bottom = 54.dp)
         )
-
-
-
 
         profileData?.let { response ->
             when (response) {
@@ -239,7 +192,7 @@ private fun UserInfo(profileResult: LiveData<BaseResponse<ProfileResponse>>, goT
         // Edit Button
         Button(
             onClick = {
-                goToUpdate()
+                navigator.navigate(NavTarget.UpdateProfileActivity.label)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -283,6 +236,12 @@ private fun InfoField(icon: ImageVector, label: String, value: String) {
     }
 }
 
-
-
-
+@Preview(showBackground = true)
+@Composable
+fun ProfilePreview() {
+//    Header(navigateBack = { /*navigateToHome()*/ })
+//    UserInfo(
+//        profileResult = viewModel.profileResult,
+//        navigator = NavHostController(LocalContext.current)
+//    )
+}
