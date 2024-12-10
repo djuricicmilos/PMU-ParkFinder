@@ -26,7 +26,7 @@ namespace ParkFinder.Services.Implementations
                 {
                     new Claim(ClaimTypes.NameIdentifier, userId.ToString())
                 }),
-                Expires = DateTime.UtcNow.AddHours(3),
+                Expires = DateTime.UtcNow.AddMonths(6),
                 SigningCredentials = credentials,
                 Issuer = AppSettings["JwtSettings:Issuer"],
                 Audience = AppSettings["JwtSettings:Audience"]

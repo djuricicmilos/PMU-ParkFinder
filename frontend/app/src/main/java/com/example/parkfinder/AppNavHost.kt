@@ -1,0 +1,265 @@
+package com.example.parkfinder
+
+import android.util.Log
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
+import com.example.parkfinder.ui.addNewCar.AddNewCarViewModel
+import com.example.parkfinder.ui.booking.BookingActivity
+import com.example.parkfinder.ui.booking.BookingViewModel
+import com.example.parkfinder.ui.carList.CarListActivity
+import com.example.parkfinder.ui.carList.CarListViewModel
+import com.example.parkfinder.ui.home.HomeActivity
+import com.example.parkfinder.ui.home.HomeViewModel
+import com.example.parkfinder.ui.login.LoginActivity
+import com.example.parkfinder.ui.login.LoginViewModel
+import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
+import com.example.parkfinder.ui.parkingDetails.ParkingDetailsViewModel
+import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
+import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
+import com.example.parkfinder.ui.registration.RegistrationActivity
+import com.example.parkfinder.ui.registration.RegistrationViewModel
+import com.example.parkfinder.ui.startUp.StartUpActivity
+import com.example.parkfinder.ui.verification.VerificationActivity
+import com.example.parkfinder.ui.verification.VerificationViewModel
+import com.example.parkfinder.util.SessionManager
+
+
+@Composable
+fun AppNavHost(
+    modifier: Modifier = Modifier,
+    navController: NavHostController,
+    startDestination: String
+) {
+
+    NavHost(
+        modifier = modifier,
+        navController = navController,
+        startDestination = startDestination
+    ) {
+        composable(route = NavTarget.StartUpActivity.label) {
+            StartUpActivity(
+                navigator = navController
+            )
+        }
+
+        composable(route = NavTarget.LoginActivity.label) {
+            val viewModel = viewModel<LoginViewModel>()
+            LoginActivity(
+                navigator = navController,
+                doLogin = { email, password -> viewModel.login( email, password ) },
+                loginResult = viewModel._loginResult
+            )
+        }
+
+        composable(route = NavTarget.RegistrationActivity.label) {
+            val viewModel = viewModel<RegistrationViewModel>()
+            RegistrationActivity(
+                navigator = navController,
+                doRegister = { firstName, lastName, email, password -> viewModel.register( firstName, lastName, email, password ) },
+                registerResult = viewModel.registerResult
+            )
+        }
+
+        composable( route = NavTarget.VerificationActivity.label + "/{userEmail}") { backStackEntry ->
+            val viewModel = viewModel<VerificationViewModel>()
+            val userEmail = backStackEntry.arguments?.getString("userEmail")
+
+            VerificationActivity(
+                navigator = navController,
+                verifyResult = viewModel.verifyResult,
+                userEmail = userEmail,
+                doVerify = { email, code -> viewModel.verify(email, code) }
+            )
+        }
+
+        composable( route = NavTarget.HomeActivity.label) {
+            val viewModel = viewModel<HomeViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    viewModel.getUser(userId)
+                    viewModel.getCarList(userId)
+                    viewModel.getReservationList(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            HomeActivity(
+                navigator = navController,
+                reservationResult = viewModel.reservationResult,
+                profileResult = viewModel.profileResult,
+                carListResult = viewModel.carResult
+            )
+        }
+
+        composable( route = NavTarget.ParkingSearchActivity.label) {
+            val viewModel = viewModel<ParkingSearchViewModel>()
+
+            ParkingSearchActivity(
+                navigator = navController,
+                geocodingResult = viewModel.geocodingResult,
+                getNearestParkingsResult = viewModel.getNearestParkingsResult,
+                setLocation = { pair -> viewModel.setCurrentLocation(pair) },
+                getNearestParkings = { lat, lng -> viewModel.getNearestParkings(lat, lng) },
+                currentLocation = viewModel.currentLocation,
+                onSearch = { address -> viewModel.search(address) },
+                showDialog = viewModel.showDialog,
+                setShowDialog = { item -> viewModel.setShowDialog( item ) }
+            )
+        }
+
+        composable( route = NavTarget.ParkingDetailsActivity.label + "/{parkingId}") { backStackEntry ->
+            val viewModel = viewModel<ParkingDetailsViewModel>()
+            val parkingIdString = backStackEntry.arguments?.getString("parkingId")
+            val parkingId = parkingIdString?.toLongOrNull()
+
+            Log.d("PARKINGID", parkingId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(parkingId) {
+                if (parkingId != null && parkingId != 0L && !isDataLoaded.value) {
+                        viewModel.getFullDataAboutParking(parkingId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            ParkingDetailsActivity(
+                navigator = navController,
+                getFullDataAboutParkingResult = viewModel.getFullDataAboutParkingResult,
+                parkingId = parkingId
+            )
+        }
+
+        composable( route = NavTarget.BookingActivity.label + "/{parkingPlaceId}/{parkingId}") { backStackEntry ->
+            val context = LocalContext.current
+
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            val viewModel = viewModel<BookingViewModel>()
+            val parkingPlaceIdString = backStackEntry.arguments?.getString("parkingPlaceId")
+            val parkingPlaceId = parkingPlaceIdString?.toLongOrNull()
+            val destLatLng = SessionManager.getValue(context, "destLatLng")
+            val orgLatLng = SessionManager.getValue(context, "orgLatLng")
+            val parkingIdString = backStackEntry.arguments?.getString("parkingId")
+            val parkingId = parkingIdString?.toLongOrNull()
+
+            Log.d("PARKING PLACE ID", parkingPlaceId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(parkingPlaceId, destLatLng, orgLatLng, userId) {
+                if (parkingPlaceId != null && parkingPlaceId != 0L
+                    && destLatLng != null && orgLatLng != null
+                    && userId != -1L
+                    && !isDataLoaded.value
+                    ) {
+                    viewModel.getParkingPlace(parkingPlaceId)
+                    viewModel.getPlaceId(destLatLng)
+                    viewModel.getDistanceBetweenPlaces(destLatLng, orgLatLng)
+                    viewModel.getCarList(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            if (parkingId != null) {
+                BookingActivity(
+                    navigator = navController,
+                    googleMapsResult = viewModel.googleMapsResult,
+                    parkingPlaceResult = viewModel.parkingPlaceResult,
+                    reservationResult = viewModel.reservationResult,
+                    carResult = viewModel.carResult,
+                    geocodingReverseResult = viewModel.geocodingReverseResult,
+                    doReservation = {
+                        if (parkingPlaceId != null) {
+                            viewModel.doReservation(userId, parkingPlaceId)
+                        }
+                    },
+                    saveSelectedCar = {
+                            car -> viewModel.selectedCarItem.value = car;
+                    },
+                    isSelectedCar = { viewModel.selectedCarItem.value != null },
+                    parkingId = parkingId
+                )
+            }
+        }
+
+        composable( route = NavTarget.CarListActivity.label) {
+            val viewModel = viewModel<CarListViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    viewModel.carsAll(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            CarListActivity(
+                navigator = navController,
+                carResult = viewModel.carResult,
+                deleteCar = { carId -> viewModel.deleteCar(carId) }
+            )
+        }
+
+        composable( route = NavTarget.AddNewCarActivity.label) {
+            val viewModel = viewModel<AddNewCarViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    isDataLoaded.value = true
+                }
+            }
+
+            AddNewCarActivity(
+                navigator = navController,
+                addCarResult = viewModel.addCarResult,
+                updateResult = viewModel.updateResult,
+                addCar = { plateNumber, brand, imageUrl -> viewModel.addCar(userId = userId, plateNumber = plateNumber, brand = brand, imageUrl = imageUrl) },
+                updateImage = { newCarId, uri -> viewModel.updateImage(newCarId, uri, context) }
+            )
+        }
+    }
+}

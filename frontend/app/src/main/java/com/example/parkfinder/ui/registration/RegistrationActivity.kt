@@ -1,13 +1,8 @@
 package com.example.parkfinder.ui.registration
 
-import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
+import android.content.Context
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,13 +26,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -45,7 +43,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.parkfinder.MainActivity
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.auth.RegisterResponse
 import com.example.parkfinder.ui.theme.Accent100
@@ -53,99 +53,72 @@ import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
-import com.example.parkfinder.ui.verification.VerificationActivity
+import com.example.parkfinder.util.SessionManager
 
-class RegistrationActivity : ComponentActivity(){
+@Composable
+fun RegistrationActivity(
+    navigator: NavHostController,
+    doRegister: ( String, String, String, String ) -> Unit,
+    registerResult: MutableLiveData<BaseResponse<RegisterResponse>>
+) {
+    val context = LocalContext.current
+    val registerState by registerResult.observeAsState(initial = null)
 
-    private val viewModel by viewModels<RegistrationViewModel>()
+    LaunchedEffect(registerState) {
+        when (val state = registerState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        viewModel.registerResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
-
-                is BaseResponse.Content -> {
-                    stopLoading()
-                    Log.d("BBBBBBBBBBBBBBBBBBBBBBB", it.data.toString())
-                    processRegister(it.data?.get(0))
-                }
-
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-                else -> {
-                    stopLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
+                state.data?.let {
+                    processRegister(navigator, it[0])
                 }
             }
-        }
 
-        setContent{
-            ParkFinderTheme {
-                Header(navigateBack = { navigateToHome() })
-                RegisterForm(doRegister = { firstName, lastName, email, password -> doRegister(firstName, lastName, email, password) })
+            is BaseResponse.Error -> {
+                stopLoading()
+                processError(state.message, context)
+            }
+
+            else -> {
+                stopLoading()
             }
         }
     }
 
-    fun doRegister(firstName: String = "", lastName: String = "", email: String = "", password: String = "")
-    {
-        viewModel.register(firstName, lastName, email, password)
-
-        ///
-    }
-
-    private fun navigateToHome() {
-        val intent = Intent(this, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-
-    fun showLoading() {
-        //vidljivost progress bar-a = View.VISIBLE
-    }
-
-    fun stopLoading() {
-        //vidljivost progress bar-a = View.GONE
-    }
-
-    fun processRegister(data: RegisterResponse?) {
-        // navigate to verify
-        Log.d("CCCCCCCCCCCCCCCC", data?.email.toString())
-        val intent: Intent = Intent(this, VerificationActivity::class.java)
-        intent.putExtra("userEmail", data?.email) // Prosleđuješ email kao dodatni podatak
-        startActivity(intent)
-    }
-
-    fun processError(msg: String?) {
-        showToast("Error:" + msg)
-    }
-
-    fun showToast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        Log.d("ERROR: ", msg)
+    ParkFinderTheme {
+        Header( navigator = navigator )
+        RegisterForm(doRegister = { firstName, lastName, email, password -> doRegister(firstName, lastName, email, password) })
     }
 }
 
-data class Credentials(
-    var firstName: String = "",
-    var lastName: String = "",
-    var email: String = "",
-    var password: String = ""
-) {
-    fun isNotEmpty(): Boolean {
-        return email.isNotEmpty() && password.isNotEmpty() && firstName.isNotEmpty() && lastName.isNotEmpty()
-    }
+private fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
+
+private fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
+
+private fun processRegister(navigator: NavHostController, data: RegisterResponse) {
+    navigator.navigate(NavTarget.VerificationActivity.label + "/" + data.email)
+}
+
+private fun processError(msg: String?, context: Context) {
+    showToast("Error:" + msg, context)
+}
+
+private fun showToast(msg: String, context: Context) {
+    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    Log.d("ERROR: ", msg)
 }
 
 @Composable
-private fun Header(navigateBack: () -> Unit) {
+private fun Header(navigator: NavHostController) {
     Column(){
-        IconButton( onClick = { navigateBack() }) {
+        IconButton( onClick = { navigator.navigate(NavTarget.StartUpActivity.label) }) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "")
@@ -350,11 +323,22 @@ private fun PasswordInput(
     )
 }
 
+data class Credentials(
+    var firstName: String = "",
+    var lastName: String = "",
+    var email: String = "",
+    var password: String = ""
+) {
+    fun isNotEmpty(): Boolean {
+        return email.isNotEmpty() && password.isNotEmpty() && firstName.isNotEmpty() && lastName.isNotEmpty()
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-        Header(navigateBack = {})
+        Header(navigator = NavHostController(LocalContext.current))
         RegisterForm({ firstName, lastName, email, password -> {} })
     }
 }

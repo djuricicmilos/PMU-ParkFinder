@@ -1,0 +1,9 @@
+package com.example.parkfinder.data.DTO.responses.reservation
+
+data class ReservationDTO(
+    val reservationId: Long,
+    val parkingAdress: String,
+    val parkingName: String,
+    val imageUrl: String,
+    val numOfFreePlaces: Long
+)

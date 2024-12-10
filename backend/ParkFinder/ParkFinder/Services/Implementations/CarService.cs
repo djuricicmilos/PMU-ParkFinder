@@ -115,21 +115,15 @@ namespace ParkFinder.Services.Implementations
             else
             {
                 await carRepository.DeleteCar(request.Id);
-                var carResponse = new GetCarsByUserIdResponse
+
+                var getCarsRequest = new GetCarsByUserIdRequest
                 {
-                    Id = car.Id,
-                    PlateNumber = car.PlateNumber,
-                    Brand = car.Brand,
-                    ImageUrl = car.ImageUrl,
-                    UserId = car.UserId
+                    Id = car.UserId
                 };
 
-                return new BaseResponse<GetCarsByUserIdResponse>
-                {
-                    IsSuccess = true,
-                    Message = "Kola su uspešno izbrisana.",
-                    Data = [carResponse]
-                };
+                var response = await GetCarsByUserId(getCarsRequest);
+
+                return response;
             }
         }
         

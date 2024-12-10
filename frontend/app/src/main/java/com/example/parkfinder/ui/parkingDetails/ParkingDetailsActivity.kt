@@ -1,13 +1,8 @@
 package com.example.parkfinder.ui.parkingDetails
 
-import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
+import android.content.Context
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,7 +37,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -60,18 +57,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.googleMaps.Distance
-import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
-import com.example.parkfinder.data.DTO.responses.googleMaps.Duration
 import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
-import com.example.parkfinder.ui.booking.BookingActivity
-import com.example.parkfinder.ui.booking.BookingView
-import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
-import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Error100
@@ -92,81 +85,66 @@ import com.example.parkfinder.util.Availability
 import com.example.parkfinder.util.SessionManager
 import java.util.Date
 
-class ParkingDetailsActivity : ComponentActivity(){
-    private val viewModel by viewModels<ParkingDetailsViewModel>()
-    private var parkingDetails by mutableStateOf<ParkingFullResponse?>(null)
-    private var selectedParkingPlace by mutableStateOf<ParkingPlaceResponse?>(null)
+@Composable
+fun ParkingDetailsActivity(
+    navigator: NavHostController,
+    getFullDataAboutParkingResult: MutableLiveData<BaseResponse<ParkingFullResponse>>,
+    parkingId: Long?
+) {
+    val getFullDataAboutParkingState by getFullDataAboutParkingResult.observeAsState(initial = null)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    var parkingDetails by remember { mutableStateOf<ParkingFullResponse?>(null) }
+    var selectedParkingPlace by remember { mutableStateOf<ParkingPlaceResponse?>(null) }
 
-        this.viewModel.getFullDataAboutParking(intent.getLongExtra("parkingId", -1L))
+    val context = LocalContext.current
 
-        viewModel.getFullDataAboutParkingResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
-
-                is BaseResponse.Content -> {
-                    parkingDetails = it.data?.get(0)
-                    SessionManager.saveString(this, "destLatLng", it.data?.get(0)?.latitude.toString() + "," + it.data?.get(0)?.longitude.toString())
-                    stopLoading()
-                }
-
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-                else -> {
-                    stopLoading()
-                }
+    LaunchedEffect(getFullDataAboutParkingState) {
+        when (val state = getFullDataAboutParkingState) {
+            is BaseResponse.Loading -> {
+                showLoading()
             }
-        }
 
-        setContent{
-            ParkFinderTheme {
-                parkingDetails?.let { ParkingDetailsView(
-                    parkingDetails = it,
-                    onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
-                    parkingPlaceSelected = selectedParkingPlace,
-                    navigateToBooking = { navigateToBooking() },
-                    navigateBack = { navigateBack() }
-                ) }
+            is BaseResponse.Content -> {
+                parkingDetails = state.data?.get(0)
+                SessionManager.saveString(context, "destLatLng", state.data?.get(0)?.latitude.toString() + "," + state.data?.get(0)?.longitude.toString())
+                stopLoading()
+            }
+
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
             }
         }
     }
 
-    private fun navigateToBooking() {
-        val intent = Intent(this, BookingActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        selectedParkingPlace?.let { intent.putExtra("parkingPlaceId", it.id as Long) }
-        startActivity(intent)
+    ParkFinderTheme {
+        parkingDetails?.let { ParkingDetailsView(
+            parkingDetails = it,
+            onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
+            parkingPlaceSelected = selectedParkingPlace,
+            parkingId = parkingId,
+            navigator = navigator
+        ) }
     }
+}
 
-    private fun navigateBack() {
-        val intent = Intent(this, ParkingSearchActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
+private fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
 
-    fun showLoading() {
-        //vidljivost progress bar-a = View.VISIBLE
-    }
+private fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
 
-    fun stopLoading() {
-        //vidljivost progress bar-a = View.GONE
-    }
+private fun processError(msg: String?, context: Context) {
+    showToast("Error:" + msg, context)
+}
 
-    fun processError(msg: String?) {
-        showToast("Error:" + msg)
-    }
-
-    fun showToast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        Log.d("ERROR: ", msg)
-    }
+private fun showToast(msg: String, context: Context) {
+    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    Log.d("ERROR: ", msg)
 }
 
 @Composable
@@ -174,8 +152,8 @@ fun ParkingDetailsView(
     parkingDetails: ParkingFullResponse,
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
-    navigateToBooking: () -> Unit,
-    navigateBack: () -> Unit
+    parkingId: Long?,
+    navigator: NavHostController
 ) {
 
     val floorPosition = remember {
@@ -187,7 +165,7 @@ fun ParkingDetailsView(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        Header(navigateBack = { navigateBack() })
+        Header(navigateBack = { navigator.navigate(NavTarget.ParkingSearchActivity.label) })
 
         Details(
             parkingDetails = parkingDetails,
@@ -200,7 +178,8 @@ fun ParkingDetailsView(
             currentFloor = floorPosition.value,
             onSelect = onSelect,
             parkingPlaceSelected = parkingPlaceSelected,
-            navigateToBooking = navigateToBooking)
+            parkingId = parkingId,
+            navigator = navigator)
     }
 }
 
@@ -429,7 +408,8 @@ fun ParkingSpaces(
     currentFloor: Int,
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
-    navigateToBooking: () -> Unit) {
+    parkingId: Long?,
+    navigator: NavHostController) {
 
     //val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
 
@@ -566,7 +546,7 @@ fun ParkingSpaces(
                 )
         ) {
             Button(
-                onClick = navigateToBooking,
+                onClick = { navigator.navigate(NavTarget.BookingActivity.label + "/" + parkingPlaceSelected?.id + "/" + parkingId) },
                 enabled = parkingPlaceSelected != null,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -723,8 +703,8 @@ fun GreetingPreview() {
             parkingDetails = parkingDetails,
             onSelect = { },
             parkingPlaceSelected = parkingPlace,
-            navigateToBooking = { },
-            navigateBack = { }
+            navigator = NavHostController(LocalContext.current),
+            parkingId = 1
         )
     }
 }

@@ -19,6 +19,10 @@ object SessionManager {
         ApiClient.init(token)
     }
 
+    fun updateApiClient(context: Context) {
+        getToken(context)?.let { ApiClient.init(it) }
+    }
+
     /**
      * Function to fetch auth token
      */

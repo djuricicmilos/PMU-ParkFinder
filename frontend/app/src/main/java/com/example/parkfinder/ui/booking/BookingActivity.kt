@@ -1,5 +1,6 @@
 package com.example.parkfinder.ui.booking
 
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.os.Bundle
@@ -41,31 +42,42 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
 import coil.compose.ImagePainter
 import coil.compose.rememberAsyncImagePainter
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.Distance
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
 import com.example.parkfinder.data.DTO.responses.googleMaps.Duration
+import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingReverseResult
+import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.data.models.Reservation
 import com.example.parkfinder.ui.navigation.NavigationActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingSpace
@@ -81,184 +93,161 @@ import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.SessionManager
 import java.util.Calendar
 
-class BookingActivity : ComponentActivity() {
-    private val viewModel by viewModels<BookingViewModel>()
+@Composable
+fun BookingActivity(
+    navigator: NavHostController,
+    googleMapsResult: MutableLiveData<BaseResponse<DistanceMatrix>>,
+    parkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>,
+    reservationResult: MutableLiveData<BaseResponse<Reservation>>,
+    carResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>>,
+    geocodingReverseResult: MutableLiveData<BaseResponse<GeocodingReverseResult>>,
+    doReservation: () -> Unit,
+    saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
+    isSelectedCar: () -> Boolean,
+    parkingId: Long
+) {
+    val googleMapsState by googleMapsResult.observeAsState(initial = null)
+    val parkingPlaceState by parkingPlaceResult.observeAsState(initial = null)
+    val reservationState by reservationResult.observeAsState(initial = null)
+    val carState by carResult.observeAsState(initial = null)
+    val geocodingReverseState by geocodingReverseResult.observeAsState(initial = null)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    var carsList by remember { mutableStateOf<List<GetCarByUserIdResponse>?>(null) }
+    var chosenParkingPlace by remember { mutableStateOf<ParkingPlaceResponse?>(null) }
+    var distanceMatrixValue by remember { mutableStateOf<DistanceMatrix?>(null) }
 
-        val parkingPlaceId = intent.getLongExtra("parkingPlaceId", -1L)
-        this.viewModel.getParkingPlace(parkingPlaceId)
-        SessionManager.getValue(this, "destLatLng")
-            ?.let { SessionManager.getValue(this, "orgLatLng")
-                ?.let { it1 -> this.viewModel.getDistanceBetweenPlaces(it, it1) } }
+    val context = LocalContext.current
 
-        SessionManager.getValue(this, "destLatLng")?.let { viewModel.getPlaceId(it) }
+    LaunchedEffect(googleMapsState) {
+        when (val state = googleMapsState) {
+            is BaseResponse.Loading -> showLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
 
-        val token = SessionManager.getToken(this)
-        val userId = SessionManager.getUserIdFromToken(token)
-
-        if (userId != -1L) {
-            this.viewModel.getCarList(userId)
-        }
-
-        viewModel.googleMapsResult.observe(this) {
-            it?.let { result ->
-                when (result) {
-                    is BaseResponse.Loading -> showLoading()
-                    is BaseResponse.Content -> {
-                        stopLoading()
-                        result.data?.get(0)?.let { it1 -> viewModel.setDistanceMatrix(it1) }
-                    }
-                    is BaseResponse.Error -> processError(result.message)
-                }
+                distanceMatrixValue = state.data?.get(0)
             }
-        }
-
-        viewModel.geocodingReverseResult.observe(this) {
-            it?.let { result ->
-                when (result) {
-                    is BaseResponse.Loading -> showLoading()
-                    is BaseResponse.Content -> {
-                        stopLoading()
-
-                        result.data?.get(0)?.place_id?.let { it -> viewModel.setPlaceId(it) }
-
-                        viewModel.placeId.value?.let { it ->
-                            SessionManager.saveString(this, "placeId", it )
-                        }
-                    }
-                    is BaseResponse.Error -> processError(result.message)
-                }
+            is BaseResponse.Error -> {
+                processError(state.message, context)
             }
-        }
-
-        viewModel.parkingPlaceResult.observe(this) {
-            it?.let { result ->
-                when (result) {
-                    is BaseResponse.Loading -> showLoading()
-                    is BaseResponse.Content -> {
-                        stopLoading()
-                        viewModel.setChosenParkingPlace(result.data?.get(0))
-                    }
-                    is BaseResponse.Error -> processError(result.message)
-                }
-            }
-        }
-
-        viewModel.reservationResult.observe(this) {
-            it?.let { result ->
-                when (result) {
-                    is BaseResponse.Loading -> showLoading()
-                    is BaseResponse.Content -> {
-                        stopLoading()
-                        showToast("Uspesno kreirana rezervacija")
-                        navigateToNavigationActivity()
-                    }
-                    is BaseResponse.Error -> processError(result.message)
-                }
-            }
-        }
-
-        viewModel.carResult.observe(this) {
-            it?.let { result ->
-                when (result) {
-                    is BaseResponse.Loading -> showLoading()
-                    is BaseResponse.Content -> {
-                        stopLoading()
-                        result.data?.let { it1 -> viewModel.setCarsList(it1) }
-                    }
-                    is BaseResponse.Error -> processError(result.message)
-                }
-            }
-        }
-
-        setContent{
-            ParkFinderTheme {
-                BookingView(
-                    navigateBack = { navigateBack() },
-                    carsList = viewModel.carsList.value,
-                    saveSelectedCar = { car -> saveSelectedCar (car) },
-                    isSelectedCar = { isSelectedCar() },
-                    doReservation = { doReservation() },
-                    choosenParkingPlace = viewModel.choosenParkingPlace.value,
-                    distanceMatrixValue = viewModel.distanceMatrix.value
-                )
+            else -> {
+                stopLoading()
             }
         }
     }
 
-    private fun navigateBack() {
-        val intent = Intent(this, ParkingDetailsActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        viewModel.choosenParkingPlace.value?.let { intent.putExtra("parkingId", it.id) }
-        startActivity(intent)
-    }
+    LaunchedEffect(geocodingReverseState) {
+        when (val state = geocodingReverseState) {
+            is BaseResponse.Loading -> showLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
 
-    private fun navigateToNavigationActivity() {
-        val intent = Intent(this, NavigationActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
-    }
-
-    fun doReservation() {
-        val parkingPlaceId = intent.getLongExtra("parkingPlaceId", -1L)
-        val token = SessionManager.getToken(this)
-        val userId = SessionManager.getUserIdFromToken(token)
-        val seconds = viewModel.distanceMatrix.value?.duration?.value
-
-        if (parkingPlaceId != -1L && userId != -1L && seconds != null) {
-            viewModel.doReservation(userId, parkingPlaceId, seconds / 60)
+                //mozda ce biti potrebno za navigaciju
+                //SessionManager.saveString(LocalContext.current, "placeId", it )
+            }
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
+            }
         }
     }
 
-    fun saveSelectedCar(car: GetCarByUserIdResponse)
-    {
-        viewModel.selectedCarItem.value = car;
-    }
-
-    fun isSelectedCar(): Boolean
-    {
-        if(viewModel.selectedCarItem.value != null)
-        {
-            return true
+    LaunchedEffect(parkingPlaceState) {
+        when (val state = parkingPlaceState) {
+            is BaseResponse.Loading -> showLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
+                chosenParkingPlace = state.data?.get(0)
+            }
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
+            }
         }
-
-        return false
     }
 
-    fun showLoading() {
-        //vidljivost progress bar-a = View.VISIBLE
+    LaunchedEffect(reservationState) {
+        when (val state = reservationState) {
+            is BaseResponse.Loading -> showLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
+                showToast("Uspesno kreirana rezervacija", context)
+                navigator.navigate(NavTarget.NavigationActivity.label)
+            }
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
+            }
+        }
     }
 
-    fun stopLoading() {
-        //vidljivost progress bar-a = View.GONE
+    LaunchedEffect(carState) {
+        when (val state = carState) {
+            is BaseResponse.Loading -> showLoading()
+            is BaseResponse.Content -> {
+                stopLoading()
+                carsList = state.data
+            }
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
+            }
+        }
     }
 
-    fun processError(msg: String?) {
-        showToast("Error:" + msg)
+    ParkFinderTheme {
+        carsList?.let {
+            BookingView(
+                navigator = navigator,
+                carsList = it,
+                saveSelectedCar = { car -> saveSelectedCar (car) },
+                isSelectedCar = { isSelectedCar() },
+                doReservation = { doReservation() },
+                choosenParkingPlace = chosenParkingPlace,
+                distanceMatrixValue = distanceMatrixValue,
+                parkingId = parkingId
+            )
+        }
     }
+}
 
-    fun showToast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        Log.d("ERROR: ", msg)
-    }
+fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
+
+fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
+
+fun processError(msg: String?, context: Context) {
+    showToast("Error:" + msg, context)
+}
+
+fun showToast(msg: String, context: Context) {
+    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    Log.d("ERROR: ", msg)
 }
 
 @Composable
 fun BookingView(
-    navigateBack: () -> Unit,
+    navigator: NavHostController,
     carsList: List<GetCarByUserIdResponse>,
     saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
     isSelectedCar: () -> Boolean,
     doReservation: () -> Unit,
     choosenParkingPlace: ParkingPlaceResponse?,
-    distanceMatrixValue: DistanceMatrix?
+    distanceMatrixValue: DistanceMatrix?,
+    parkingId: Long
 ) {
     Column {
-        Header(navigateBack = navigateBack)
+        Header(navigator = navigator, parkingId)
 
         ReservationDetails(
             carsList,
@@ -272,7 +261,7 @@ fun BookingView(
 }
 
 @Composable
-fun Header(navigateBack: () -> Unit) {
+fun Header(navigator: NavHostController, parkingId: Long) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -285,7 +274,7 @@ fun Header(navigateBack: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { navigateBack() }) {
+            IconButton(onClick = { navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + parkingId) }) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = ""
@@ -630,7 +619,8 @@ fun CarItem(
             modifier = Modifier
                 .padding(
                     horizontal = 15.dp,
-                    vertical = 15.dp)
+                    vertical = 15.dp
+                )
                 .fillMaxSize()
         ){
             Box(
@@ -652,7 +642,8 @@ fun CarItem(
                     .fillMaxHeight()
                     .padding(
                         vertical = 15.dp,
-                        horizontal = 15.dp)
+                        horizontal = 15.dp
+                    )
                     .width(160.dp)
             ) {
                 Text(
@@ -699,13 +690,14 @@ fun CarItem(
 fun GreetingPreview() {
     ParkFinderTheme {
         BookingView(
-            navigateBack = {},
+            navigator = NavHostController(LocalContext.current),
             carsList = emptyList(),
             saveSelectedCar = {},
             isSelectedCar = fun(): Boolean{ return false },
             doReservation = {},
             choosenParkingPlace = ParkingPlaceResponse(id = 1, name = "A1", floorNumber =  0, rate = 3.0, status = ParkingPlaceStatusResponse(id = 1, name = "FREE")),
-            distanceMatrixValue = DistanceMatrix(distance = Distance(text = "33 km", value = 33000), duration = Duration(text = "2 hours", value = 120), status = "OK")
+            distanceMatrixValue = DistanceMatrix(distance = Distance(text = "33 km", value = 33000), duration = Duration(text = "2 hours", value = 120), status = "OK"),
+            parkingId = 1
         )
     }
 }
