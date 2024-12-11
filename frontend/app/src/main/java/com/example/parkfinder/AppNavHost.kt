@@ -28,6 +28,8 @@ import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
 import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.registration.RegistrationViewModel
 import com.example.parkfinder.ui.startUp.StartUpActivity
+import com.example.parkfinder.ui.updateUser.UpdateProfileActivity
+import com.example.parkfinder.ui.updateUser.UpdateProfileViewModel
 import com.example.parkfinder.ui.user.ProfileActivity
 import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.ui.verification.VerificationActivity
@@ -288,6 +290,50 @@ fun AppNavHost(
             ProfileActivity(
                 navigator = navController,
                 profileResult = viewModel.profileResult
+            )
+        }
+
+        composable( route = NavTarget.UpdateProfileActivity.label) {
+            val viewModel = viewModel<UpdateProfileViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    viewModel.profile(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            UpdateProfileActivity(
+                navigator = navController,
+                profileResult = viewModel.profileResult,
+                updateProfile = { id, name, lastName, password, number ->
+                    viewModel.updateProfile(
+                        id = id,
+                        name = name,
+                        lastName = lastName,
+                        password = password,
+                        phoneNumber = number
+                    )
+                },
+                updateImage = { id, uri, context ->
+                    viewModel.updateImage(
+                        id = id,
+                        fileUri = uri,
+                        context = context
+                    )
+                },
+                userId = userId
             )
         }
     }
