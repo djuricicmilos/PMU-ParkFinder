@@ -10,6 +10,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Query
 
 interface CarApi {
@@ -28,8 +29,15 @@ interface CarApi {
     suspend fun DeleteCarById(
         @Query("Id") CarId: Long // Pass the ID as a query parameter
     ) : Response<BaseApiResponse<GetCarByUserIdResponse>>
+    @GET("Car/GetCarById")
+    suspend fun GetCarById(
+        @Query("Id") Id: Long // Pass the ID as a query parameter
+    ) : Response<BaseApiResponse<GetCarByUserIdResponse>>
 
-
+    @PUT("Car/UpdateCar")
+    suspend fun UpdateCar(
+        @Body updateRequest: AddCarRequest
+    ) : Response<BaseApiResponse<GetCarByUserIdResponse>>
     companion object {
         fun getApi(): CarApi? {
             return ApiClient.client?.create(CarApi::class.java)
