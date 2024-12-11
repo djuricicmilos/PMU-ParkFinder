@@ -1,13 +1,8 @@
 package com.example.parkfinder.ui.rateParkingPlace
 
-import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
+import android.content.Context
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,17 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -37,7 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -54,168 +47,145 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavHostController
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.googleMaps.Distance
-import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
-import com.example.parkfinder.data.DTO.responses.googleMaps.Duration
-import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
-import com.example.parkfinder.ui.booking.BookingActivity
-import com.example.parkfinder.ui.booking.BookingView
-import com.example.parkfinder.ui.parkingDetails.FloorDropDown
-import com.example.parkfinder.ui.parkingDetails.ParkingDetailsView
 import com.example.parkfinder.ui.parkingDetails.ParkingSpace
-import com.example.parkfinder.ui.parkingDetails.ParkingSpaces
-import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
-import com.example.parkfinder.ui.theme.Error100
 import com.example.parkfinder.ui.theme.Gray100
-import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
 import java.util.Date
 
-class RateParkingPlaceActivity : ComponentActivity(){
-    private val viewModel by viewModels<RateParkingPlaceViewModel>()
-    private var parkingDetails by mutableStateOf<ParkingResponse?>(null)
-    private var parkingPlace by mutableStateOf<ParkingPlaceResponse?>(null)
+@Composable
+fun RateParkingPlaceActivity(
+    navigator: NavHostController,
+    getParkingResult: MutableLiveData<BaseResponse<ParkingResponse>>,
+    getParkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>
+){
+    val getParkingState by getParkingResult.observeAsState(initial = null)
+    val getParkingPlaceState by getParkingPlaceResult.observeAsState(initial = null)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    var parkingDetails by remember { mutableStateOf<ParkingResponse?>(null) }
+    var parkingPlace by remember { mutableStateOf<ParkingPlaceResponse?>(null) }
 
-        this.viewModel.getParking(intent.getLongExtra("parkingId", -1L))
-        this.viewModel.getParkingPlace(intent.getLongExtra("parkingId", -1L)) //////////////////////////
+    val context = LocalContext.current
 
-        viewModel.getParkingResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
+    LaunchedEffect(getParkingState) {
+        when (val state = getParkingState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-                is BaseResponse.Content -> {
-                    parkingDetails = it.data?.get(0)
-                    stopLoading()
-                }
+            is BaseResponse.Content -> {
+                parkingDetails = state.data?.get(0)
+                stopLoading()
+            }
 
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-                else -> {
-                    stopLoading()
-                }
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
             }
         }
+    }
 
-        viewModel.getParkingPlaceResult.observe(this) {
-            when (it) {
-                is BaseResponse.Loading -> {
-                    showLoading()
-                }
+    LaunchedEffect(getParkingPlaceState) {
+        when (val state = getParkingPlaceState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
 
-                is BaseResponse.Content -> {
-                    parkingPlace = it.data?.get(0)
-                    stopLoading()
-                }
+            is BaseResponse.Content -> {
+                parkingPlace = state.data?.get(0)
+                stopLoading()
+            }
 
-                is BaseResponse.Error -> {
-                    processError(it.message)
-                }
-                else -> {
-                    stopLoading()
-                }
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
             }
         }
+    }
 
-        setContent{
-            ParkFinderTheme {
-//                parkingDetails?.let {
-//                    parkingPlace?.let { it1 ->
-//                        RateParkingPlaceView(
-//                            parkingDetails = it,
-//                            parkingPlace = it1,
-//                            navigateBack = { navigateBack() }
-//                        )
-//                    }
-//                }
+    ParkFinderTheme {
+//        var parkingDetails = ParkingResponse(
+//            id = 1,
+//            numberOfFloors = 2,
+//            name = "Javna garaža",
+//            imageUrl = "",
+//            latitude = 1.2,
+//            longitude = 2.2,
+//            closingTime = Date(),
+//            openingTime = Date(),
+//            address = "Kneza Miloša 3, Kragujevac"
+//        )
+//
+//        var parkingPlace = ParkingPlaceResponse(
+//            id = 1,
+//            name = "A1",
+//            rate = 4.3,
+//            status = ParkingPlaceStatusResponse(
+//                id = 1,
+//                name = "Free"
+//            ),
+//            floorNumber = 1
+//        )
 
-                var parkingDetails = ParkingResponse(
-                    id = 1,
-                    numberOfFloors = 2,
-                    name = "Javna garaža",
-                    imageUrl = "",
-                    latitude = 1.2,
-                    longitude = 2.2,
-                    closingTime = Date(),
-                    openingTime = Date(),
-                    address = "Kneza Miloša 3, Kragujevac"
-                )
-
-                var parkingPlace = ParkingPlaceResponse(
-                    id = 1,
-                    name = "A1",
-                    rate = 4.3,
-                    status = ParkingPlaceStatusResponse(
-                        id = 1,
-                        name = "Free"
-                    ),
-                    floorNumber = 1
-                )
-
+        parkingDetails?.let {
+            parkingPlace?.let { it1 ->
                 RateParkingPlaceView(
-                    parkingDetails = parkingDetails,
-                    parkingPlace = parkingPlace,
-                    navigateBack = { }
+                    parkingDetails = it,
+                    parkingPlace = it1,
+                    navigator = navigator
                 )
             }
         }
-    }
-
-//    private fun navigateBack() {
-//        val intent = Intent(this, ParkingSearchActivity::class.java)
-//        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-//        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-//        startActivity(intent)
-//    }
-
-    fun showLoading() {
-        //vidljivost progress bar-a = View.VISIBLE
-    }
-
-    fun stopLoading() {
-        //vidljivost progress bar-a = View.GONE
-    }
-
-    fun processError(msg: String?) {
-        showToast("Error:" + msg)
-    }
-
-    fun showToast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        Log.d("ERROR: ", msg)
     }
 }
 
+fun showLoading() {
+    //vidljivost progress bar-a = View.VISIBLE
+}
+
+fun stopLoading() {
+    //vidljivost progress bar-a = View.GONE
+}
+
+fun processError(msg: String?, context: Context) {
+    showToast("Error:" + msg, context)
+}
+
+fun showToast(msg: String, context: Context) {
+    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    Log.d("ERROR: ", msg)
+}
 
 @Composable
 fun RateParkingPlaceView(
     parkingDetails: ParkingResponse,
     parkingPlace: ParkingPlaceResponse,
-    navigateBack: () -> Unit
+    navigator: NavHostController
 ) {
     Animation()
     Column(
         modifier = Modifier
     ) {
-        Header(navigateBack = { navigateBack() })
+        Header(navigator = navigator)
 
         Details(
             parkingDetails = parkingDetails,
@@ -224,10 +194,10 @@ fun RateParkingPlaceView(
 }
 
 @Composable
-private fun Header(navigateBack: () -> Unit) {
+private fun Header(navigator: NavHostController) {
     Box {
         Column {
-            IconButton(onClick = { navigateBack() }) {
+            IconButton(onClick = { navigator.navigate(NavTarget.NavigationActivity.label) }) { /////// da li uopste treba da postoji back?
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = ""
@@ -483,7 +453,7 @@ fun Animation() {
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
-
+        val context = LocalContext.current
         var parkingDetails = ParkingResponse(
             id = 1,
             numberOfFloors = 2,
@@ -510,8 +480,7 @@ fun GreetingPreview() {
         RateParkingPlaceView(
             parkingDetails = parkingDetails,
             parkingPlace = parkingPlace,
-            navigateBack = { }
+            navigator = NavHostController(context)
         )
-
     }
 }

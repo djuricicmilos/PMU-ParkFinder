@@ -27,6 +27,8 @@ import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingDetailsViewModel
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchViewModel
+import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceActivity
+import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceViewModel
 import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.registration.RegistrationViewModel
 import com.example.parkfinder.ui.startUp.StartUpActivity
@@ -367,6 +369,44 @@ fun AppNavHost(
                 verifyResult = viewModel.verifyResult,
                 updatePassword = { id, name, lastName, password, phoneNumber ->
                     viewModel.UpdateUserPassword(id = id, name = name, lastName = lastName, password = password, phoneNumber = phoneNumber)}
+            )
+        }
+
+        composable( route = NavTarget.RateParkingPlaceActivity.label + "/{parkingPlaceId}/{parkingId}") { backStackEntry ->
+            val viewModel = viewModel<RateParkingPlaceViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            val parkingIdString = backStackEntry.arguments?.getString("parkingId")
+            val parkingId = parkingIdString?.toLongOrNull()
+
+            val parkingPlaceIdString = backStackEntry.arguments?.getString("parkingPlaceId")
+            val parkingPlaceId = parkingPlaceIdString?.toLongOrNull()
+
+            Log.d("RATE PARKING PLACE: PARKING ID", parkingId.toString())
+            Log.d("RATE PARKING PLACE: PARKING PLACE ID", parkingPlaceId.toString())
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && parkingId != null && parkingPlaceId != null && !isDataLoaded.value) {
+                    viewModel.getParking(parkingId)
+                    viewModel.getParkingPlace(parkingPlaceId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            RateParkingPlaceActivity(
+                navigator = navController,
+                getParkingResult = viewModel.getParkingResult,
+                getParkingPlaceResult = viewModel.getParkingPlaceResult
             )
         }
     }
