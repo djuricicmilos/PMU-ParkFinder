@@ -17,6 +17,8 @@ import com.example.parkfinder.ui.booking.BookingActivity
 import com.example.parkfinder.ui.booking.BookingViewModel
 import com.example.parkfinder.ui.carList.CarListActivity
 import com.example.parkfinder.ui.carList.CarListViewModel
+import com.example.parkfinder.ui.changePassword.ChangePasswordActivity
+import com.example.parkfinder.ui.changePassword.ChangePasswordViewModel
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
@@ -334,6 +336,37 @@ fun AppNavHost(
                     )
                 },
                 userId = userId
+            )
+        }
+
+        composable( route = NavTarget.ChangePasswordActivity.label) {
+            val viewModel = viewModel<ChangePasswordViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    isDataLoaded.value = true
+                }
+            }
+
+            ChangePasswordActivity(
+                navigator = navController,
+                userId = userId,
+                updateResult = viewModel.updateResult,
+                verifyPassword = { id, password -> viewModel.verifyPassword(id = id, password = password) },
+                verifyResult = viewModel.verifyResult,
+                updatePassword = { id, name, lastName, password, phoneNumber ->
+                    viewModel.UpdateUserPassword(id = id, name = name, lastName = lastName, password = password, phoneNumber = phoneNumber)}
             )
         }
     }
