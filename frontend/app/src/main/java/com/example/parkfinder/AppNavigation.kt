@@ -8,6 +8,7 @@ enum class Screen {
     ADDNEWCAR,
     BOOKING,
     CARLIST,
+    UPDATECAR,
     CHANGEPASSWORD,
     NAVIGATION,
     PARKINGDETAILS,
@@ -27,6 +28,7 @@ sealed class NavTarget(val label: String) {
     object AddNewCarActivity : NavTarget(Screen.ADDNEWCAR.name)
     object BookingActivity : NavTarget(Screen.BOOKING.name)
     object CarListActivity : NavTarget(Screen.CARLIST.name)
+    object UpdateCarActivity : NavTarget(Screen.UPDATECAR.name)
     object ChangePasswordActivity : NavTarget(Screen.CHANGEPASSWORD.name)
     object NavigationActivity : NavTarget(Screen.NAVIGATION.name)
     object ParkingDetailsActivity : NavTarget(Screen.PARKINGDETAILS.name)

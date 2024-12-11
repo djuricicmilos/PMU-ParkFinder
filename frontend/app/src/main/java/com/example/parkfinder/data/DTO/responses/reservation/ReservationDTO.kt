@@ -6,5 +6,7 @@ data class ReservationDTO(
     val parkingName: String,
     val imageUrl: String,
     val numOfFreePlaces: Long,
-    val isActive:Boolean 
+    val startTime:String,
+    val endTime:String,
+    var isActive:Boolean
 )

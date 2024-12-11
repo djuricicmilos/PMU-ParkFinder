@@ -31,6 +31,8 @@ import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceActivity
 import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceViewModel
 import com.example.parkfinder.ui.registration.RegistrationActivity
 import com.example.parkfinder.ui.registration.RegistrationViewModel
+import com.example.parkfinder.ui.reservationList.ReservationListActivity
+import com.example.parkfinder.ui.reservationList.ReservationListViewModel
 import com.example.parkfinder.ui.startUp.StartUpActivity
 import com.example.parkfinder.ui.updateUser.UpdateProfileActivity
 import com.example.parkfinder.ui.updateUser.UpdateProfileViewModel
@@ -407,6 +409,35 @@ fun AppNavHost(
                 navigator = navController,
                 getParkingResult = viewModel.getParkingResult,
                 getParkingPlaceResult = viewModel.getParkingPlaceResult
+            )
+        }
+
+        composable( route = NavTarget.ReservationListActivity.label) {
+            val viewModel = viewModel<ReservationListViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && !isDataLoaded.value) {
+                    viewModel.reservationAll(userId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            ReservationListActivity(
+                navigator = navController,
+                reservationResult = viewModel.reservationResult,
+                onDelete = { id -> viewModel.deleteReservation(id) },
+                deleteReservationResult = viewModel.deleteReservationResult
             )
         }
     }

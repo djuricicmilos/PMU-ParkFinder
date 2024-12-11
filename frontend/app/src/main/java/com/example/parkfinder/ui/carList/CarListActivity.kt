@@ -62,13 +62,6 @@ fun CarListActivity(
     LaunchedEffect(carState) {
         when (val state = carState) {
             is BaseResponse.Content -> {
-                // Loop through the list of cars and print id and brand
-//                state.data?.forEach { car ->
-//                    vehiclesList.value = vehiclesList.value.toMutableList().apply {
-//                        add(Vehicle(car.brand, car.plateNumber, car.imageUrl, car.id))
-//                    }
-//                    Log.d("PRVO", "2222")
-//                }
                 vehiclesList.value = state.data?.map { car ->
                     Vehicle(car.brand, car.plateNumber, car.imageUrl, car.id)
                 }?.toMutableList() ?: mutableListOf()
@@ -215,7 +208,7 @@ fun VehicleScreen(
                 .fillMaxWidth()
         ) {
             items(filteredVehicles) { vehicle ->
-                VehicleItem(vehicle = vehicle, onDelete = {
+                VehicleItem(navigator, vehicle = vehicle, onDelete = {
                     selectedVehicle = vehicle
                     showDialog = true
                 })
@@ -270,11 +263,11 @@ fun VehicleScreen(
 }
 
 @Composable
-fun VehicleItem(vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
+fun VehicleItem(navigator: NavHostController, vehicle: Vehicle, onDelete: (Vehicle) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { navigateToUpdateCar(vehicle.id) },
+            .clickable { navigator.navigate(NavTarget.UpdateCarActivity.label) }
             .padding(vertical = 4.dp),
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)

@@ -153,6 +153,8 @@ fun HomeActivity(
                                     parkingName = reservation.parkingName,
                                     imageUrl = reservation.imageUrl,
                                     numOfFreePlaces = reservation.numOfFreePlaces,
+                                    startTime = reservation.startTime,
+                                    endTime = reservation.endTime,
                                     isActive = reservation.isActive
                                 )
                             )
@@ -326,7 +328,7 @@ fun MenuPage(
                                                     .size(35.dp)
                                                     .clip(CircleShape)
                                                     .border(2.dp, Color.Gray, CircleShape)
-                                                    .clickable {navigateToProfile()},
+                                                    .clickable {navigator.navigate(NavTarget.ProfileActivity.label)},
                                                 contentScale = ContentScale.Crop
                                             )}
                                         else {
