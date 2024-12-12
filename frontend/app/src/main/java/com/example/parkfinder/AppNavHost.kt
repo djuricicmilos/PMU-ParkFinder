@@ -34,6 +34,8 @@ import com.example.parkfinder.ui.registration.RegistrationViewModel
 import com.example.parkfinder.ui.reservationList.ReservationListActivity
 import com.example.parkfinder.ui.reservationList.ReservationListViewModel
 import com.example.parkfinder.ui.startUp.StartUpActivity
+import com.example.parkfinder.ui.updateCar.UpdateCarActivity
+import com.example.parkfinder.ui.updateCar.UpdateCarViewModel
 import com.example.parkfinder.ui.updateUser.UpdateProfileActivity
 import com.example.parkfinder.ui.updateUser.UpdateProfileViewModel
 import com.example.parkfinder.ui.user.ProfileActivity
@@ -438,6 +440,31 @@ fun AppNavHost(
                 reservationResult = viewModel.reservationResult,
                 onDelete = { id -> viewModel.deleteReservation(id) },
                 deleteReservationResult = viewModel.deleteReservationResult
+            )
+        }
+
+        composable( route = NavTarget.UpdateCarActivity.label + "/{carId}") { backStackEntry ->
+            val viewModel = viewModel<UpdateCarViewModel>()
+
+            val context = LocalContext.current
+            val carIdString = backStackEntry.arguments?.getString("carId")
+            val carId = carIdString?.toLongOrNull()
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(carId) {
+                if (carId != null  && !isDataLoaded.value) {
+                    viewModel.getCar(carId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            UpdateCarActivity(
+                navigator = navController,
+                carResult = viewModel.carResult,
+                updateResult = viewModel.updateResult,
+                updateCar = { id, plateNumber, brand, url -> viewModel.updateCar(id = id, plateNumber = plateNumber, brand = brand, imageUrl = url, context = context)},
+                updateCarWithImage = { id, plateNumber, brand, url -> viewModel.updateCarWithImage(id = id, plateNumber = plateNumber, brand = brand, imageUrl = url, context = context)}
             )
         }
     }

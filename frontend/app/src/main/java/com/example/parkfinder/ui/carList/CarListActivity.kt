@@ -267,7 +267,7 @@ fun VehicleItem(navigator: NavHostController, vehicle: Vehicle, onDelete: (Vehic
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { navigator.navigate(NavTarget.UpdateCarActivity.label) }
+            .clickable { navigator.navigate(NavTarget.UpdateCarActivity.label + "/" + vehicle.id) }
             .padding(vertical = 4.dp),
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
