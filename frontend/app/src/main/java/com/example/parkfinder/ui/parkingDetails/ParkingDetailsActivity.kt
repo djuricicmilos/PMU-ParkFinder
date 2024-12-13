@@ -165,7 +165,7 @@ fun ParkingDetailsView(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        Header(navigateBack = { navigator.navigate(NavTarget.ParkingSearchActivity.label) })
+        Header( navigator = navigator )
 
         Details(
             parkingDetails = parkingDetails,
@@ -184,10 +184,10 @@ fun ParkingDetailsView(
 }
 
 @Composable
-private fun Header(navigateBack: () -> Unit) {
+private fun Header( navigator: NavHostController ) {
     Box {
         Column {
-            IconButton(onClick = { navigateBack() }) {
+            IconButton(onClick = { navigator.navigate(NavTarget.ParkingSearchActivity.label) }) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = ""

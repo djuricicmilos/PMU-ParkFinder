@@ -1,6 +1,10 @@
 package com.example.parkfinder
 
+import android.app.Activity.RESULT_OK
+import android.content.Intent
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +27,7 @@ import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
 import com.example.parkfinder.ui.login.LoginViewModel
+import com.example.parkfinder.ui.navigation.NavigationActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingDetailsViewModel
 import com.example.parkfinder.ui.parkingSearch.ParkingSearchActivity
@@ -51,6 +56,17 @@ fun AppNavHost(
     navController: NavHostController,
     startDestination: String
 ) {
+    val activityLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val navigationComplete =
+                result.data?.getBooleanExtra("navigationComplete", false) ?: false
+            if (navigationComplete) {
+                navController.navigate(NavTarget.RateParkingPlaceActivity.label)
+            }
+        }
+    }
 
     NavHost(
         modifier = modifier,
@@ -466,6 +482,14 @@ fun AppNavHost(
                 updateCar = { id, plateNumber, brand, url -> viewModel.updateCar(id = id, plateNumber = plateNumber, brand = brand, imageUrl = url, context = context)},
                 updateCarWithImage = { id, plateNumber, brand, url -> viewModel.updateCarWithImage(id = id, plateNumber = plateNumber, brand = brand, imageUrl = url, context = context)}
             )
+        }
+
+        composable( route = NavTarget.NavigationActivity.label) {
+            val context = LocalContext.current
+            LaunchedEffect(Unit) {
+                val intent = Intent(context, NavigationActivity::class.java)
+                activityLauncher.launch(intent)
+            }
         }
     }
 }

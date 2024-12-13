@@ -142,7 +142,8 @@ fun BookingActivity(
                 stopLoading()
 
                 //mozda ce biti potrebno za navigaciju
-                //SessionManager.saveString(LocalContext.current, "placeId", it )
+                state.data?.get(0)
+                    ?.let { SessionManager.saveString(context, "placeId", it.place_id) }
             }
             is BaseResponse.Error -> {
                 processError(state.message, context)
