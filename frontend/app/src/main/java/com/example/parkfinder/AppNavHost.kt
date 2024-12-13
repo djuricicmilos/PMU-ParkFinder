@@ -152,7 +152,9 @@ fun AppNavHost(
                 currentLocation = viewModel.currentLocation,
                 onSearch = { address -> viewModel.search(address) },
                 showDialog = viewModel.showDialog,
-                setShowDialog = { item -> viewModel.setShowDialog( item ) }
+                setShowDialog = { item -> viewModel.setShowDialog( item ) },
+                predictionsResult = viewModel.predictionsResult,
+                onSearchWithPredictions = { address -> viewModel.searchWithPredictions(address) }
             )
         }
 
