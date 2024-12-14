@@ -9,8 +9,10 @@ import android.location.LocationManager
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +46,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
@@ -59,6 +62,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -78,6 +84,7 @@ import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingResult
+import com.example.parkfinder.data.DTO.responses.googleMaps.Prediction
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.reservation.ReservationDTO
 import com.example.parkfinder.ui.theme.Accent100
@@ -109,12 +116,14 @@ fun ParkingSearchActivity(
     navigator: NavHostController,
     geocodingResult: MutableLiveData<BaseResponse<GeocodingResult>>,
     getNearestParkingsResult: MutableLiveData<BaseResponse<ParkingResponse>>,
+    predictionsResult: MutableLiveData<BaseResponse<Prediction>>,
     setLocation: (Pair<Double, Double>) -> Unit,
     getNearestParkings: (Double, Double) -> Unit,
     onSearch: (String) -> Unit,
     currentLocation: MutableLiveData<Pair<Double, Double>?>,
     showDialog: MutableLiveData<Boolean>,
-    setShowDialog: (Boolean) -> Unit
+    setShowDialog: (Boolean) -> Unit,
+    onSearchWithPredictions: (String) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -122,10 +131,38 @@ fun ParkingSearchActivity(
     val nearestParkingsState by getNearestParkingsResult.observeAsState(initial = null)
     val currentLocationState by currentLocation.observeAsState(initial = null)
     val showDialogState by showDialog.observeAsState(initial = false)
+    val predictionState by predictionsResult.observeAsState(initial = null)
 
     var nearestParkingsList by remember { mutableStateOf<List<ParkingResponse>>(emptyList()) }
+    var predictionsList by remember { mutableStateOf<List<Prediction>>(emptyList()) }
 
     Log.d("SEARCHHHHHHHHHHHH", "121313")
+
+    LaunchedEffect(predictionState) {
+        when (val state = predictionState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
+
+            is BaseResponse.Content -> {
+                //stopLoading()
+
+                if(state.data != null)
+                {
+                    predictionsList = emptyList()
+                    // staviti u listu neku
+                    predictionsList = state.data
+                }
+            }
+
+            is BaseResponse.Error -> {
+                processError(state.message)
+            }
+            else -> {
+                stopLoading()
+            }
+        }
+    }
 
     LaunchedEffect(geocodingState) {
         when (val state = geocodingState) {
@@ -166,11 +203,13 @@ fun ParkingSearchActivity(
                 {
                     nearestParkingsList = (nearestParkingsState as BaseResponse.Content<ParkingResponse>).data!!
                     Log.d("LISTAAAAAAAA", state.data.toString())
+                    predictionsList = emptyList()
                 }
             }
 
             is BaseResponse.Error -> {
                 processError(state.message)
+                predictionsList = emptyList()
             }
             else -> {
                 stopLoading()
@@ -185,7 +224,8 @@ fun ParkingSearchActivity(
         {
             Log.d("PRE INITTTTTTT", currentLocation.value.toString())
             Init(
-                navigator,
+                navigator = navigator,
+                onSearchWithPredictions = { text -> onSearchWithPredictions(text) },
                 onSearch = { text -> onSearch(text) },
                 locate = {
                     locateUser( shouldGetNearest = true, setLocation = setLocation, getNearestParkings = getNearestParkings, context = context )
@@ -194,7 +234,9 @@ fun ParkingSearchActivity(
                 navigateToParkingDetails = { parkingId -> navigateToParkingDetails(navigator, parkingId) },
                 currentLocation = currentLocationState!!,
                 showDialog = showDialogState,
-                dismissDialog = { setShowDialog(false) }
+                dismissDialog = { setShowDialog(false) },
+                predictionsList = predictionsList,
+                clearPredictionsList = { predictionsList = emptyList() }
             )
         }
     }
@@ -441,12 +483,15 @@ private fun areLocationPermissionsGranted(context: Context): Boolean {
 private fun Init(
     navigator: NavHostController,
     onSearch: (String) -> Unit,
+    onSearchWithPredictions: (String) -> Unit,
     locate: @Composable (Boolean) -> Unit,
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
     currentLocation: Pair<Double, Double>,
     showDialog: Boolean,
-    dismissDialog: () -> Unit
+    dismissDialog: () -> Unit,
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
 ) {
     Log.d("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", currentLocation.toString())
     var shouldLocateVar by remember { mutableStateOf(false) }
@@ -460,11 +505,14 @@ private fun Init(
         currentLocation,
         navigator = navigator,
         onSearch = onSearch,
+        onSearchWithPredictions = onSearchWithPredictions,
         locate = { shouldLocate -> shouldLocateVar = shouldLocate },
         parkingsList = parkingsList,
         navigateToParkingDetails = navigateToParkingDetails,
         showDialog = showDialog,
-        dismissDialog = dismissDialog
+        dismissDialog = dismissDialog,
+        predictionsList = predictionsList,
+        clearPredictionsList = clearPredictionsList
     )
 }
 
@@ -513,49 +561,102 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<Pa
 }
 
 @Composable
-fun SearchBar(onSearch: (String) -> Unit) {
-    var searchQuery by remember { mutableStateOf("") }
-
+fun SearchBar(
+    onSearch: (String) -> Unit,
+    onSearchWithPredictions: (String) -> Unit,
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
+) {
     Box {
-        Box(
+//        Box(
+//            modifier = Modifier
+//                .matchParentSize()
+//                .background(
+//                    color = White100,
+//                    shape = RoundedCornerShape(8.dp)
+//                )
+//        )
+        Surface(
             modifier = Modifier
-                .matchParentSize()
-                .background(
-                    color = White100,
-                    shape = RoundedCornerShape(8.dp)
-                )
-        )
+                .width(270.dp),
+            color = Color.White,
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Column(
+                modifier = Modifier,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                var searchQuery by remember { mutableStateOf("") }
 
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = {
-                searchQuery = it
-            },
-            placeholder = { Text("Unesite adresu...") },
-            trailingIcon = {
-                IconButton(
-                    onClick = {
-                        if(!searchQuery.isNullOrEmpty()) {
-                            onSearch(searchQuery)
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = {
+                        searchQuery = it
+                        if(searchQuery.isNotEmpty() && searchQuery.isNotBlank()) {
+                            onSearchWithPredictions(searchQuery)
+                        }
+                        else
+                        {
+                            clearPredictionsList()
+                        }
+                    },
+                    placeholder = { Text("Unesite adresu...") },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                if(searchQuery.isNotEmpty() && searchQuery.isNotBlank()) {
+                                    onSearchWithPredictions(searchQuery)
+                                }
+                            }
+                        ) {
+                            Icon(Icons.Default.Search, contentDescription = "Search")
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .width(270.dp)
+                )
+
+                AnimatedVisibility(
+                    predictionsList.isNotEmpty(),
+                    modifier = Modifier
+                ) {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(predictionsList) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                                    .clickable {
+                                        onSearch(it.description)
+                                    }
+                            ) {
+                                Text(it.description)
+                            }
                         }
                     }
-                ) {
-                    Icon(Icons.Default.Search, contentDescription = "Search")
+                    Spacer(Modifier.height(16.dp))
                 }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier
-                .width(270.dp)
-        )
+            }
+        }
     }
 }
 
 @Composable
-fun Header(navigator: NavHostController, onSearch: (String) -> Unit, locate: (Boolean) -> Unit) {
+fun Header(
+    navigator: NavHostController,
+    onSearch: (String) -> Unit,
+    locate: (Boolean) -> Unit,
+    onSearchWithPredictions: (String) -> Unit,
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 15.dp, end = 5.dp)
@@ -567,7 +668,12 @@ fun Header(navigator: NavHostController, onSearch: (String) -> Unit, locate: (Bo
                 contentDescription = "")
         }
 
-        SearchBar(onSearch = onSearch )
+        SearchBar(
+            onSearch = onSearch,
+            onSearchWithPredictions = onSearchWithPredictions,
+            predictionsList = predictionsList,
+            clearPredictionsList = clearPredictionsList
+        )
 
         Button(
             onClick = { locate(true) },
@@ -596,11 +702,14 @@ fun NearestParkingsBottomSheet(
     currentLocation: Pair<Double, Double>?,
     navigator: NavHostController,
     onSearch: (String) -> Unit,
+    onSearchWithPredictions: (String) -> Unit,
     parkingsList: List<ParkingResponse>,
     navigateToParkingDetails: (Long) -> Unit,
     locate: (Boolean) -> Unit,
     showDialog: Boolean,
-    dismissDialog: () -> Unit
+    dismissDialog: () -> Unit,
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
@@ -682,7 +791,14 @@ fun NearestParkingsBottomSheet(
         ) {
             Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
             LoadMap(currentLocation, parkingsList)
-            Header( navigator = navigator, onSearch = onSearch, locate = locate)
+            Header(
+                navigator = navigator,
+                onSearch = onSearch,
+                locate = locate,
+                onSearchWithPredictions = onSearchWithPredictions,
+                predictionsList = predictionsList,
+                clearPredictionsList = clearPredictionsList
+            )
         }
     }
 }

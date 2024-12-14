@@ -41,5 +41,13 @@ namespace ParkFinder.Repositories.Implementations
                 .CountAsync();
         }
 
+        public async Task<List<ParkingPlace>> GetParkingPlacesByStatusId(int statusId)
+        {
+            return await dbContext.ParkingPlace
+                .Where(p => p.StatusId == statusId)
+                .ToListAsync();
+        }
+
+
     }
 }

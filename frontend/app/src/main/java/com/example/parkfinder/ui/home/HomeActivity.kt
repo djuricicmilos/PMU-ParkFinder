@@ -144,6 +144,7 @@ fun HomeActivity(
                 var counter=0
                 state.data?.let { resList ->
                     for (reservation in resList) {
+                        if(!reservation.isActive) continue
                         reservationList.value = reservationList.value.toMutableList().apply {
                             add(
                                 ReservationDTO(
@@ -151,7 +152,10 @@ fun HomeActivity(
                                     parkingAdress = reservation.parkingAdress,
                                     parkingName = reservation.parkingName,
                                     imageUrl = reservation.imageUrl,
-                                    numOfFreePlaces = reservation.numOfFreePlaces
+                                    numOfFreePlaces = reservation.numOfFreePlaces,
+                                    startTime = reservation.startTime,
+                                    endTime = reservation.endTime,
+                                    isActive = reservation.isActive
                                 )
                             )
                             counter++;
@@ -323,7 +327,8 @@ fun MenuPage(
                                                 modifier = Modifier
                                                     .size(35.dp)
                                                     .clip(CircleShape)
-                                                    .border(2.dp, Color.Gray, CircleShape),
+                                                    .border(2.dp, Color.Gray, CircleShape)
+                                                    .clickable {navigator.navigate(NavTarget.ProfileActivity.label)},
                                                 contentScale = ContentScale.Crop
                                             )}
                                         else {

@@ -10,6 +10,5 @@ namespace ParkFinder.Repositories.Interfaces
         Task<List<Car>> GetCarsByUserId(long Id);
         Task<Car> DeleteCar(long Id);
 
-
     }
 }

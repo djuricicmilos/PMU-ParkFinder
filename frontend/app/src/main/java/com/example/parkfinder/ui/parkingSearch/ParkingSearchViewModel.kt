@@ -2,6 +2,7 @@ package com.example.parkfinder.ui.parkingSearch
 
 import android.app.Application
 import android.util.Log
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.AndroidViewModel
@@ -10,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.parkfinder.BuildConfig
 import com.example.parkfinder.data.DTO.requests.auth.RegisterRequest
 import com.example.parkfinder.data.DTO.requests.googleMaps.GeocodingRequest
+import com.example.parkfinder.data.DTO.requests.googleMaps.PredictionsRequest
 import com.example.parkfinder.data.DTO.requests.parking.NearestParkingsRequest
 import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
@@ -17,6 +19,8 @@ import com.example.parkfinder.data.DTO.responses.auth.RegisterResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingResult
 import com.example.parkfinder.data.DTO.responses.googleMaps.Location
+import com.example.parkfinder.data.DTO.responses.googleMaps.Prediction
+import com.example.parkfinder.data.DTO.responses.googleMaps.PredictionsResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.api.GoogleMapsApi
 import com.example.parkfinder.data.repository.AuthRepository
@@ -31,6 +35,7 @@ class ParkingSearchViewModel(application: Application) : AndroidViewModel(applic
 
     val geocodingResult: MutableLiveData<BaseResponse<GeocodingResult>> = MutableLiveData()
     val getNearestParkingsResult: MutableLiveData<BaseResponse<ParkingResponse>> = MutableLiveData()
+    val predictionsResult: MutableLiveData<BaseResponse<Prediction>> = MutableLiveData()
 
     var currentLocation:  MutableLiveData<Pair<Double, Double>?> = MutableLiveData(null)
     var showDialog:  MutableLiveData<Boolean> = MutableLiveData(false)
@@ -50,6 +55,38 @@ class ParkingSearchViewModel(application: Application) : AndroidViewModel(applic
 
     fun getShowDialog(): Boolean? {
         return showDialog.value
+    }
+
+    fun searchWithPredictions(address: String)
+    {
+        predictionsResult.value = BaseResponse.Loading()
+        Log.d("VIEW MODEL", address)
+        viewModelScope.launch {
+            try {
+
+                val PredictionsRequest = PredictionsRequest(
+                    input = address,
+                    apiKey = BuildConfig.MAPS_API_KEY
+                )
+
+                val response = googleMapsRepository.getPredictions(predictionsRequest = PredictionsRequest)
+                Log.d("AAAAAAAAAAAAAAAAAAAAAAA", response?.body().toString())
+                if (response?.code() == 200) {
+                    predictionsResult.value = BaseResponse.Content<Prediction>(
+                        isSuccess = true,
+                        message = "Uspešno pronađena adresa",
+                        data = response.body()!!.predictions
+                    )
+
+                    Log.d("response.body()?.isSuccess", predictionsResult.value.toString())
+                } else {
+                    predictionsResult.value = BaseResponse.Error("Trazena adresa ne postoji")
+                }
+
+            } catch (ex: Exception) {
+                predictionsResult.value = BaseResponse.Error(ex.message)
+            }
+        }
     }
 
     fun search(address: String)

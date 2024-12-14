@@ -1,4 +1,5 @@
 ﻿using System.Xml.Linq;
+using Org.BouncyCastle.Asn1.Ocsp;
 using ParkFinder.DTOs.Requests.Car;
 using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Auth;
@@ -15,11 +16,13 @@ namespace ParkFinder.Services.Implementations
     {
         private readonly ICarRepository carRepository;
         private readonly IUserService userService;
+        private readonly IImageService imageService;
 
-        public CarService(ICarRepository carRepository, IUserService userService)
+        public CarService(ICarRepository carRepository, IUserService userService, IImageService imageService)
         {
             this.carRepository = carRepository;
             this.userService = userService;
+            this.imageService = imageService;
         }
 
         public async Task<BaseResponse<GetCarResponse>> AddCar(AddCarRequest request)
@@ -126,6 +129,106 @@ namespace ParkFinder.Services.Implementations
                 return response;
             }
         }
-        
+
+        public async Task<BaseResponse<GetCarsByUserIdResponse>> GetCarById(GetCarsByUserIdRequest request)
+        {
+            var response = new BaseResponse<GetCarsByUserIdResponse>();
+            try
+            {
+                // Fetch cars from the repository
+                var car = await carRepository.GetCarById(request.Id);
+                var carResponse = new GetCarsByUserIdResponse
+                {
+                    Id = car.Id,
+                    PlateNumber = car.PlateNumber,
+                    Brand = car.Brand,
+                    ImageUrl = car.ImageUrl,
+                    UserId = car.UserId
+                };
+
+                response.IsSuccess = true;
+                response.Message = "Vracena su kola.";
+                response.Data = [carResponse];
+            }
+
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = $"Desila se greska";
+                response.Data = null;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponse<GetCarResponse>> UpdateCar(AddCarRequest request)
+        {
+            var response = new BaseResponse<GetCarResponse>();
+            try
+            {
+                var car = await carRepository.GetCarById(request.UserId);
+                car.Brand = request.Brand;
+                car.PlateNumber = request.PlateNumber;
+
+                var car2 = await carRepository.UpdateCar(car);
+
+                var carResponse = new GetCarResponse
+                {
+                    Id = car.Id,
+                };
+
+                response.Data = [carResponse];
+                response.IsSuccess = true;
+                response.Message = "Vracena su kola";
+            }
+
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = $"Desila se greska";
+                response.Data = null;
+            }
+            return response;
+        }
+
+        public async Task<BaseResponse<GetCarResponse>> UpdateCarWithImage(AddCarRequest request, IFormFile file)
+        {
+            var response = new BaseResponse<GetCarResponse>();
+            try
+            {
+                var car = await carRepository.GetCarById(request.UserId);
+                car.Brand = request.Brand;
+                car.PlateNumber = request.PlateNumber;
+
+                var car2 = await carRepository.UpdateCar(car);
+
+                var carResponse = new GetCarResponse
+                {
+                    Id = car.Id,
+                };
+
+                response.Data = [carResponse];
+
+                var imageResponse = await imageService.UploadCarImage(file, request.UserId);
+
+                if (imageResponse.IsSuccess)
+                {
+                    response.IsSuccess = true;
+                    response.Message = "Vracena su kola sa slikom.";
+                }
+                else
+                {
+                    response.IsSuccess = false;
+                    response.Message = "Greska pri cuvanju slike.";
+                }
+            }
+
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = $"Desila se greska";
+                response.Data = null;
+            }
+            return response;
+        }
     }
 }

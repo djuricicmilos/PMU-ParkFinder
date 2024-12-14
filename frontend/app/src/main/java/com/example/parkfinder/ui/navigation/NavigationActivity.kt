@@ -2,16 +2,15 @@ package com.example.parkfinder.ui.navigation
 
 import android.Manifest
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.parkfinder.R
-import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceActivity
 import com.example.parkfinder.util.SessionManager
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
@@ -276,10 +275,10 @@ class NavigationActivity : AppCompatActivity() {
     }
 
     private fun navigateToRateParkingPlace() {
-        val intent = Intent(this, RateParkingPlaceActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(FLAG_ACTIVITY_NO_HISTORY)
-        startActivity(intent)
+        val resultIntent = Intent()
+        resultIntent.putExtra("navigationComplete", true)
+        setResult(RESULT_OK, resultIntent)
+        finish() // End the activity
     }
 
     companion object {

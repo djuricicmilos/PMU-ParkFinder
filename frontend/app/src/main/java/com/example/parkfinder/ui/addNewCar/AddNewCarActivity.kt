@@ -122,7 +122,7 @@ fun AddNewCarActivity(
                 stopLoading()
                 Log.d("BBBBBBBBBBBBBBBBBBBBBBB", state.data.toString())
 
-                navigator.navigate(NavTarget.HomeActivity.label)
+                navigator.navigate(NavTarget.CarListActivity.label)
             }
 
             is BaseResponse.Error -> {
@@ -407,7 +407,7 @@ private fun AddNewCarForm(addNewCar: (String, String, String) -> Unit, setImageU
             onClick = {
                 addNewCar(credentials.city + credentials.number + credentials.identity, credentials.brand, credentials.imageUrl)
             },
-            enabled = credentials.isNotEmpty(),
+            enabled = credentials.isNotEmpty() && credentials.city.length==2 && ( credentials.number.length==3 || credentials.number.length==4) && credentials.identity.length==2,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
