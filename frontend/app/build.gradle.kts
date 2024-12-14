@@ -128,6 +128,9 @@ dependencies {
 
     //Navigation Controller
     implementation("androidx.navigation:navigation-compose:2.8.4")
+
+    //Notifications
+    implementation(libs.signalr)
 }
 
 secrets {

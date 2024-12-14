@@ -19,7 +19,8 @@ namespace ParkFinder.Services.Implementations
             var httpContext = Context.GetHttpContext();
             var _tokenService = (IAuthService)httpContext.RequestServices.GetService(typeof(IAuthService));
             //var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-            var token = httpContext.Request.Query["access_token"].FirstOrDefault();
+            //var token = httpContext.Request.Query["token"].FirstOrDefault();
+            var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
             var userID = _tokenService.GetUserIdFromToken(token);
             Console.WriteLine(userID + "ONCOnnectedAsync metoda u NotificationHub-u");
 
@@ -61,7 +62,8 @@ namespace ParkFinder.Services.Implementations
         {
             var httpContext = Context.GetHttpContext();
             //var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-            var token = httpContext.Request.Query["access_token"].FirstOrDefault();
+            //var token = httpContext.Request.Query["token"].FirstOrDefault();
+            var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
 
             var _tokenService = (IAuthService)httpContext.RequestServices.GetService(typeof(IAuthService));
             var userID = _tokenService.GetUserIdFromToken(token);

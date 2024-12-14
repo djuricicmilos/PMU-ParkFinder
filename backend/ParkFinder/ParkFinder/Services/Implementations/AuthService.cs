@@ -179,6 +179,8 @@ namespace ParkFinder.Services.Implementations
 
         public long GetUserIdFromToken(string token)
         {
+            Console.WriteLine("TOKEN AVAVAV ");
+            Console.WriteLine(token);
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.UTF8.GetBytes(configuration["JwtSettings:Key"]);
 
