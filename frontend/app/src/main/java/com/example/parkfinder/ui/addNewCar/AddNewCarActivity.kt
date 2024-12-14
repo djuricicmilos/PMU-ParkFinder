@@ -122,7 +122,7 @@ fun AddNewCarActivity(
                 stopLoading()
                 Log.d("BBBBBBBBBBBBBBBBBBBBBBB", state.data.toString())
 
-                navigator.navigate(NavTarget.HomeActivity.label)
+                navigator.navigate(NavTarget.CarListActivity.label)
             }
 
             is BaseResponse.Error -> {

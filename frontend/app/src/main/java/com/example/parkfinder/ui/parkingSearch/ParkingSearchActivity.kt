@@ -203,11 +203,13 @@ fun ParkingSearchActivity(
                 {
                     nearestParkingsList = (nearestParkingsState as BaseResponse.Content<ParkingResponse>).data!!
                     Log.d("LISTAAAAAAAA", state.data.toString())
+                    predictionsList = emptyList()
                 }
             }
 
             is BaseResponse.Error -> {
                 processError(state.message)
+                predictionsList = emptyList()
             }
             else -> {
                 stopLoading()
@@ -233,7 +235,8 @@ fun ParkingSearchActivity(
                 currentLocation = currentLocationState!!,
                 showDialog = showDialogState,
                 dismissDialog = { setShowDialog(false) },
-                predictionsList = predictionsList
+                predictionsList = predictionsList,
+                clearPredictionsList = { predictionsList = emptyList() }
             )
         }
     }
@@ -487,7 +490,8 @@ private fun Init(
     currentLocation: Pair<Double, Double>,
     showDialog: Boolean,
     dismissDialog: () -> Unit,
-    predictionsList: List<Prediction>
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
 ) {
     Log.d("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", currentLocation.toString())
     var shouldLocateVar by remember { mutableStateOf(false) }
@@ -507,7 +511,8 @@ private fun Init(
         navigateToParkingDetails = navigateToParkingDetails,
         showDialog = showDialog,
         dismissDialog = dismissDialog,
-        predictionsList = predictionsList
+        predictionsList = predictionsList,
+        clearPredictionsList = clearPredictionsList
     )
 }
 
@@ -556,7 +561,12 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<Pa
 }
 
 @Composable
-fun SearchBar(onSearch: (String) -> Unit, onSearchWithPredictions: (String) -> Unit, predictionsList: List<Prediction>) {
+fun SearchBar(
+    onSearch: (String) -> Unit,
+    onSearchWithPredictions: (String) -> Unit,
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
+) {
     Box {
 //        Box(
 //            modifier = Modifier
@@ -568,14 +578,12 @@ fun SearchBar(onSearch: (String) -> Unit, onSearchWithPredictions: (String) -> U
 //        )
         Surface(
             modifier = Modifier
-                .padding(8.dp)
-                .fillMaxWidth(),
+                .width(270.dp),
             color = Color.White,
             shape = RoundedCornerShape(8.dp)
         ) {
             Column(
-                modifier = Modifier
-                    .padding(16.dp),
+                modifier = Modifier,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 var searchQuery by remember { mutableStateOf("") }
@@ -584,13 +592,19 @@ fun SearchBar(onSearch: (String) -> Unit, onSearchWithPredictions: (String) -> U
                     value = searchQuery,
                     onValueChange = {
                         searchQuery = it
-                        onSearchWithPredictions(it)
+                        if(searchQuery.isNotEmpty() && searchQuery.isNotBlank()) {
+                            onSearchWithPredictions(searchQuery)
+                        }
+                        else
+                        {
+                            clearPredictionsList()
+                        }
                     },
                     placeholder = { Text("Unesite adresu...") },
                     trailingIcon = {
                         IconButton(
                             onClick = {
-                                if(!searchQuery.isNullOrEmpty()) {
+                                if(searchQuery.isNotEmpty() && searchQuery.isNotBlank()) {
                                     onSearchWithPredictions(searchQuery)
                                 }
                             }
@@ -607,8 +621,6 @@ fun SearchBar(onSearch: (String) -> Unit, onSearchWithPredictions: (String) -> U
                 AnimatedVisibility(
                     predictionsList.isNotEmpty(),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
                 ) {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -634,15 +646,17 @@ fun SearchBar(onSearch: (String) -> Unit, onSearchWithPredictions: (String) -> U
 }
 
 @Composable
-fun Header(navigator: NavHostController,
-           onSearch: (String) -> Unit,
-           locate: (Boolean) -> Unit,
-           onSearchWithPredictions: (String) -> Unit,
-           predictionsList: List<Prediction>
+fun Header(
+    navigator: NavHostController,
+    onSearch: (String) -> Unit,
+    locate: (Boolean) -> Unit,
+    onSearchWithPredictions: (String) -> Unit,
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 15.dp, end = 5.dp)
@@ -654,7 +668,12 @@ fun Header(navigator: NavHostController,
                 contentDescription = "")
         }
 
-        SearchBar(onSearch = onSearch, onSearchWithPredictions = onSearchWithPredictions, predictionsList = predictionsList)
+        SearchBar(
+            onSearch = onSearch,
+            onSearchWithPredictions = onSearchWithPredictions,
+            predictionsList = predictionsList,
+            clearPredictionsList = clearPredictionsList
+        )
 
         Button(
             onClick = { locate(true) },
@@ -689,7 +708,8 @@ fun NearestParkingsBottomSheet(
     locate: (Boolean) -> Unit,
     showDialog: Boolean,
     dismissDialog: () -> Unit,
-    predictionsList: List<Prediction>
+    predictionsList: List<Prediction>,
+    clearPredictionsList: () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scaffoldState = rememberBottomSheetScaffoldState()
@@ -771,7 +791,14 @@ fun NearestParkingsBottomSheet(
         ) {
             Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
             LoadMap(currentLocation, parkingsList)
-            Header( navigator = navigator, onSearch = onSearch, locate = locate, onSearchWithPredictions = onSearchWithPredictions, predictionsList = predictionsList)
+            Header(
+                navigator = navigator,
+                onSearch = onSearch,
+                locate = locate,
+                onSearchWithPredictions = onSearchWithPredictions,
+                predictionsList = predictionsList,
+                clearPredictionsList = clearPredictionsList
+            )
         }
     }
 }
