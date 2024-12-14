@@ -10,6 +10,7 @@ using ParkFinder.Services.Implementations;
 using ParkFinder.Services.Interfaces;
 using Microsoft.OpenApi.Models;
 using System.Text.Json;
+using Microsoft.AspNetCore.SignalR;
 
 namespace ParkFinder
 {
@@ -51,6 +52,7 @@ namespace ParkFinder
             builder.Services.AddScoped<IParkingPlaceRepository, ParkingPlaceRepository>();
             builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
             builder.Services.AddScoped<IParkingPlaceStatusRepository, ParkingPlaceStatusRepository>();
+            builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 
             //services
             builder.Services.AddHttpClient(); //mozda ce da pravi problem sa socket-ima
@@ -64,6 +66,7 @@ namespace ParkFinder
             builder.Services.AddScoped<IParkingService, ParkingService>();
             builder.Services.AddScoped<IParkingPlaceService, ParkingPlaceService>();
             builder.Services.AddScoped<IReservationService, ReservationService>();
+            builder.Services.AddScoped<INotificationService, NotificationService>();
 
             builder.Services.AddHostedService<ParkingPlaceUpdaterThreadService>();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -114,7 +117,9 @@ namespace ParkFinder
                 builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
             }));
 
-            
+            // SignalR
+            builder.Services.AddSignalR();
+
             var app = builder.Build();
             
             app.UseCors("MyPolicy");
@@ -135,6 +140,8 @@ namespace ParkFinder
             app.UseAuthorization();
 
             app.MapControllers();
+
+            app.MapHub<NotificationHub>("/notifikacija");
 
             app.Run();
 

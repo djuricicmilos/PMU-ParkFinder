@@ -12,5 +12,7 @@ namespace ParkFinder.Services.Interfaces
         Task<BaseResponse<GetReservationsByUserIdResponse>> GetReservations(GetReservationsByUserIdRequest request);
 
         Task<BaseResponse<ReservationResponse>> DeleteReservation(GetReservationsByUserIdRequest request);
+
+        Task<BaseResponse<ReservationResponse>> GetReservationById(long id);
     }
 }

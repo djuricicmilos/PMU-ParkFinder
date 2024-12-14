@@ -20,15 +20,24 @@ namespace ParkFinder.Services.Implementations
         private readonly IParkingRepository parkingRepository;
         private readonly IParkingPlaceStatusRepository parkingPlaceStatusRepository;
         private readonly IParkingPlaceRepository parkingPlaceRepository;
+        private readonly INotificationService notificationService;
 
-        public ReservationService(IReservationRepository reservationRepository, IUserService userService, IParkingPlaceService parkingPlaceService, IParkingPlaceStatusRepository parkingPlaceStatusRepository, IParkingRepository parkingRepository,IParkingPlaceRepository parkingPlaceRepository)
-        {
+        public ReservationService(
+            IReservationRepository reservationRepository, 
+            IUserService userService, 
+            IParkingPlaceService parkingPlaceService, 
+            IParkingPlaceStatusRepository parkingPlaceStatusRepository, 
+            IParkingRepository parkingRepository,
+            IParkingPlaceRepository parkingPlaceRepository,
+            INotificationService notificationService
+        ){
             this.reservationRepository = reservationRepository;
             this.userService = userService;
             this.parkingPlaceService = parkingPlaceService;
             this.parkingPlaceStatusRepository = parkingPlaceStatusRepository;
             this.parkingRepository = parkingRepository;
             this.parkingPlaceRepository = parkingPlaceRepository;
+            this.notificationService = notificationService;
         }
 
         public async Task<BaseResponse<ReservationResponse>> AddReservation(AddReservationRequest request)
@@ -67,6 +76,7 @@ namespace ParkFinder.Services.Implementations
             };
 
             var newReservation = await reservationRepository.AddReservation(reservation);
+            await notificationService.addNotification(newReservation.Id, "Notifikacija je dodata");
 
             if (newReservation != null)
             {
@@ -191,9 +201,39 @@ namespace ParkFinder.Services.Implementations
                     Data = []
                 };
             }
+        }
 
+        public async Task<BaseResponse<ReservationResponse>> GetReservationById(long id)
+        {
+            var reservation = await reservationRepository.GetReservationById(id);
+            
+            if (reservation == null)
+            {
+                return new BaseResponse<ReservationResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Reservacija ne postoji.",
+                    Data = []
+                };
+            }
+            else
+            {
+                var reservationResponse = new ReservationResponse
+                {
+                    UserId = reservation.UserId,
+                    ParkingPlaceId = reservation.ParkingPlaceId,
+                    StartTime = reservation.StartTime,
+                    EndTime = reservation.EndTime,
+                    IsActive = reservation.IsActive,
+                };
 
-
+                return new BaseResponse<ReservationResponse>
+                {
+                    IsSuccess = true,
+                    Message = "Reservacija je uspešno pronadjena.",
+                    Data = [reservationResponse]
+                };
+            }
         }
     }
 }

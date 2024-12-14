@@ -66,8 +66,7 @@ namespace ParkFinder.Controllers.Configuration
             {
                 "/api/Auth/login",
                 "/api/Auth/register",
-                "/api/Auth/verify-user",
-                "/api/Parking/getParking"
+                "/api/Auth/verify-user"
                 //navesti neautorizovane rute
             };
 

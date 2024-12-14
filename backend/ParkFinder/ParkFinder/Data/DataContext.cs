@@ -15,6 +15,7 @@ namespace ParkFinder.Data
         public DbSet<ParkingPlace> ParkingPlace { get; set; }
         public DbSet<ParkingPlaceStatus> ParkingPlaceStatus { get; set; }
         public DbSet<Reservation> Reservation { get; set; }
+        public DbSet<Notification> Notification { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
