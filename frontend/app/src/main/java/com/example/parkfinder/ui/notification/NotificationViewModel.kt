@@ -1,12 +1,12 @@
 package com.example.parkfinder.ui.notification
 
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 
 class NotificationViewModel : ViewModel() {
-    private val _notificationState = mutableStateOf<NotificationState?>(null)
-    val notificationState: State<NotificationState?> = _notificationState
+    private val _notificationState = MutableLiveData<NotificationState?>()
+    val notificationState: LiveData<NotificationState?> = _notificationState
 
     fun showNotification(message: String) {
         _notificationState.value = NotificationState(message)

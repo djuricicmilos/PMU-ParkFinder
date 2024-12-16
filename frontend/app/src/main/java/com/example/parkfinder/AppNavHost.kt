@@ -62,8 +62,17 @@ fun AppNavHost(
         if (result.resultCode == RESULT_OK) {
             val navigationComplete =
                 result.data?.getBooleanExtra("navigationComplete", false) ?: false
-            if (navigationComplete) {
+
+            val navigationCancelled =
+                result.data?.getBooleanExtra("navigationCancelled", false) ?: false
+
+            if (navigationComplete)
+            {
                 navController.navigate(NavTarget.RateParkingPlaceActivity.label)
+            }
+            else if(navigationCancelled)
+            {
+                navController.navigate(NavTarget.HomeActivity.label)
             }
         }
     }

@@ -7,10 +7,16 @@ import android.os.Bundle
 import android.util.Log
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
 import com.example.parkfinder.R
+import com.example.parkfinder.ui.notification.NotificationViewModel
+import com.example.parkfinder.util.Constants.Companion.NOTIFICATION_URL
 import com.example.parkfinder.util.SessionManager
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
@@ -24,6 +30,8 @@ import com.google.android.libraries.navigation.SupportNavigationFragment
 import com.google.android.libraries.navigation.Waypoint
 import com.google.android.libraries.navigation.Waypoint.UnsupportedPlaceIdException
 import com.google.maps.android.ktx.BuildConfig
+import com.microsoft.signalr.HubConnection
+import com.microsoft.signalr.HubConnectionBuilder
 
 /**
  * An activity that displays a map and a navigation UI, guiding the user from their current location
@@ -37,6 +45,9 @@ class NavigationActivity : AppCompatActivity() {
 
     private var mLocationPermissionGranted = false
 
+    private val notificationViewModel: NotificationViewModel by viewModels()
+    private lateinit var hubConnection: HubConnection
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.navigation)
@@ -49,10 +60,72 @@ class NavigationActivity : AppCompatActivity() {
             )
         }
 
-
         // Initialize the Navigation SDK.
         initializeNavigationSdk()
+
+        notificationViewModel.notificationState.observe(this, Observer { notificationState ->
+            notificationState?.let {
+                showNotificationDialog(it.message)
+            }
+        })
+
+        SessionManager.getToken(this)?.let { Log.d("TOKEN PRE HUB", it) }
+
+        // Build the SignalR hub connection
+        hubConnection = HubConnectionBuilder.create(NOTIFICATION_URL)
+            .withHeader("Authorization", "Bearer ${SessionManager.getToken(this)}")
+            .build()
+
+        hubConnection.on("send", { message: String ->
+            runOnUiThread {
+                // Handle the incoming message
+                Log.d("SignalR", "Primljena notifikacija: $message")
+                notificationViewModel.showNotification(message)
+            }
+        },
+            String::class.java)
+
+        // Start the connection
+        hubConnection.start()
+
+        // Reconnect on closed connection
+        hubConnection.onClosed { exception ->
+            runOnUiThread {
+                // Handle connection closed
+                if (exception != null) {
+                    Log.e("SignalR", "Connection closed with error: ${exception.message}")
+                    // Attempt to reconnect
+                    hubConnection.start()
+                } else {
+                    Log.d("SignalR", "Connection closed")
+                }
+            }
+        }
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // Stop the connection when the activity is destroyed
+        hubConnection.stop()
+
+        Log.d("NAV HUB", "Ugasena konekcija");
+    }
+
+    private fun showNotificationDialog(message: String) {
+        // Prikaži dijalog sa porukom
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Obaveštenje")
+            .setMessage(message)
+            .setPositiveButton("OK") { dialog, _ ->
+                dialog.dismiss()
+                notificationViewModel.dismissNotification()
+                navigateToHomeActivity()
+            }
+            .setCancelable(false)
+        val alertDialog = builder.create()
+        alertDialog.show()
+    }
+
 
     /**
      * Starts the Navigation SDK and sets the camera to follow the device's location. Calls the
@@ -277,6 +350,13 @@ class NavigationActivity : AppCompatActivity() {
     private fun navigateToRateParkingPlace() {
         val resultIntent = Intent()
         resultIntent.putExtra("navigationComplete", true)
+        setResult(RESULT_OK, resultIntent)
+        finish() // End the activity
+    }
+
+    private fun navigateToHomeActivity() {
+        val resultIntent = Intent()
+        resultIntent.putExtra("navigationCancelled", true)
         setResult(RESULT_OK, resultIntent)
         finish() // End the activity
     }

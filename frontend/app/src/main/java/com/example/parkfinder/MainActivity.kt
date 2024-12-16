@@ -33,21 +33,15 @@ class MainActivity : ComponentActivity() {
 
     val CHANNEL_ID = "ParkFinderNotification"
     private lateinit var hubConnection: HubConnection
-    private lateinit var notificationViewModel: NotificationViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Inicijalizacija ViewModel-a
-        notificationViewModel = ViewModelProvider(this)[NotificationViewModel::class.java]
-
         setContent {
             val navController = rememberNavController()
             val token = SessionManager.getToken(this)
             var startDestination: String = NavTarget.StartUpActivity.label
-
-            val notificationState by notificationViewModel.notificationState
 
             if(!token.isNullOrEmpty())
             {
@@ -60,49 +54,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize()
                 ) {
                     AppNavHost( navController = navController, startDestination = startDestination )
-
-                    // Prikazivanje pop-up dijaloga globalno
-                    notificationState?.let { state ->
-                        NotificationDialog(
-                            message = state.message,
-                            onDismiss = { notificationViewModel.dismissNotification() }
-                        )
-                    }
                 }
             }
         }
 
-        SessionManager.getToken(this)?.let { Log.d("TOKEN PRE HUB", it) }
-        // Build the SignalR hub connection
-        hubConnection = HubConnectionBuilder.create(NOTIFICATION_URL)
-            .withHeader("Authorization", "Bearer ${SessionManager.getToken(this)}")
-            .build()
 
-        hubConnection.on("send", { message: String ->
-            runOnUiThread {
-                // Handle the incoming message
-                Log.d("SignalR", "Primljena notifikacija: $message")
-                notificationViewModel.showNotification(message)
-            }
-        },
-            String::class.java)
-
-        // Start the connection
-        hubConnection.start().blockingAwait()
-
-        // Reconnect on closed connection
-        hubConnection.onClosed { exception ->
-            runOnUiThread {
-                // Handle connection closed
-                if (exception != null) {
-                    Log.e("SignalR", "Connection closed with error: ${exception.message}")
-                } else {
-                    Log.d("SignalR", "Connection closed")
-                }
-                // Attempt to reconnect
-                hubConnection.start().blockingAwait()
-            }
-        }
 
         //createNotificationChannel()
     }
