@@ -59,19 +59,6 @@ namespace ParkFinder.Data
                 new Car { Id = 3, PlateNumber = "KG345FS", Brand = "Audi", ImageUrl = "https://i.ibb.co/GtR0c3G/14.jpg", UserId = 3 }
             );
 
-            modelBuilder.Entity<ParkingPlace>().HasData(
-                new ParkingPlace { Id = 1, Name = "A1", FloorNumber = 0, Rate = 2, ParkingId = 1, StatusId = 1 },
-                new ParkingPlace { Id = 2, Name = "A2", FloorNumber = 0, Rate = 3, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 3, Name = "A3", FloorNumber = 0, Rate = 4, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 4, Name = "A4", FloorNumber = 0, Rate = 5, ParkingId = 1, StatusId = 1 },
-                new ParkingPlace { Id = 5, Name = "A5", FloorNumber = 0, Rate = 1, ParkingId = 1, StatusId = 3 },
-                new ParkingPlace { Id = 6, Name = "A6", FloorNumber = 0, Rate = 2, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 7, Name = "A7", FloorNumber = 0, Rate = 3, ParkingId = 1, StatusId = 4 },
-                new ParkingPlace { Id = 8, Name = "A8", FloorNumber = 0, Rate = 4, ParkingId = 1, StatusId = 2 },
-                new ParkingPlace { Id = 9, Name = "A9", FloorNumber = 0, Rate = 5, ParkingId = 1, StatusId = 3 },
-                new ParkingPlace { Id = 10, Name = "A10", FloorNumber = 0, Rate = 5, ParkingId = 1, StatusId = 4 }
-            );
-
             modelBuilder.Entity<ParkingPlaceStatus>().HasData(
                 new ParkingPlace { Id = 1, Name = "FREE" },
                 new ParkingPlace { Id = 2, Name = "RESERVED" },
@@ -80,10 +67,10 @@ namespace ParkFinder.Data
             );
 
             modelBuilder.Entity<Reservation>().HasData(
-                new Reservation { Id = 1, ParkingPlaceId = 2, UserId = 1, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(5), IsActive = true },
-                new Reservation { Id = 2, ParkingPlaceId = 3, UserId = 2, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(3), IsActive = true },
-                new Reservation { Id = 3, ParkingPlaceId = 8, UserId = 1, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(8), IsActive = true },
-                new Reservation { Id = 4, ParkingPlaceId = 6, UserId = 3, StartTime = DateTime.Now, EndTime = DateTime.Now.AddMinutes(12), IsActive = true }
+                new Reservation { Id = 1, ParkingPlaceId = 2, UserId = 1, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(5), IsActive = true },
+                new Reservation { Id = 2, ParkingPlaceId = 3, UserId = 2, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(3), IsActive = true },
+                new Reservation { Id = 3, ParkingPlaceId = 8, UserId = 1, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(8), IsActive = true },
+                new Reservation { Id = 4, ParkingPlaceId = 6, UserId = 3, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(12), IsActive = true }
             );
 
             //Parking data
@@ -139,6 +126,27 @@ namespace ParkFinder.Data
             // Seed the data
             modelBuilder.Entity<Parking>().HasData(seedData);
 
+            var parkingPlaces = new List<ParkingPlace>();
+            int parkingPlaceId = 1;
+
+            foreach (var parking in seedData)
+            {
+                for (int i = 1; i <= 10; i++) 
+                {
+                    parkingPlaces.Add(new ParkingPlace
+                    {
+                        Id = parkingPlaceId++,
+                        Name = $"A{i}",
+                        FloorNumber = 0,
+                        Rate = (i % 5) + 1,
+                        ParkingId = parking.Id,
+                        StatusId = (i % 4) + 1
+                    });
+                }
+            }
+
+            // Seed the data
+            modelBuilder.Entity<ParkingPlace>().HasData(parkingPlaces);
         }
         private void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt)
         {

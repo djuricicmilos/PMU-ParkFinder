@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using ParkFinder.Data;
+using ParkFinder.Services.Interfaces;
 
 namespace ParkFinder.Services.Implementations
 {
@@ -20,12 +21,12 @@ namespace ParkFinder.Services.Implementations
                 using (var scope = _serviceProvider.CreateScope())
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<DataContext>();
-                    var now = DateTime.UtcNow.ToLocalTime(); /////// mozda bude pravilo problem na serveru
+                    var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+                    var now = DateTime.UtcNow; /////// mozda bude pravilo problem na serveru
 
                     Console.WriteLine($"Current time used in query: {now}");
 
                     Console.WriteLine($"UTC time: {DateTime.UtcNow}");
-                    Console.WriteLine($"Local time: {DateTime.UtcNow.ToLocalTime()}");
 
 
                     var expiredReservations = await dbContext.Reservation
@@ -51,6 +52,15 @@ namespace ParkFinder.Services.Implementations
                             else
                             {
                                 reservation.ParkingPlace.Status = freeStatus;
+
+                                try
+                                {
+                                    await notificationService.addNotification(reservation.Id, "Vasa rezervacija je istekla.");
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine($"Error while adding notification for reservation ID {reservation.Id}: {ex.Message}");
+                                }
                             }
 
                         }

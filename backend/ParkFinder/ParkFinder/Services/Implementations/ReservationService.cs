@@ -70,8 +70,8 @@ namespace ParkFinder.Services.Implementations
             {
                 UserId = request.UserId,
                 ParkingPlaceId = request.ParkingPlaceId,
-                StartTime = DateTime.Now,
-                EndTime = DateTime.Now.AddMinutes(request.Minutes),
+                StartTime = DateTime.UtcNow,
+                EndTime = DateTime.UtcNow.AddMinutes(request.Minutes),
                 IsActive = true
             };
 

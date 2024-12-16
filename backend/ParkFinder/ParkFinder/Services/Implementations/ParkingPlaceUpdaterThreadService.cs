@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using ParkFinder.Services.Interfaces;
 namespace ParkFinder.Services.Implementations
 {
 public class ParkingPlaceUpdaterThreadService : BackgroundService
@@ -22,11 +23,16 @@ public class ParkingPlaceUpdaterThreadService : BackgroundService
             {
                 using var scope = _serviceScopeFactory.CreateScope();
                 var parkingPlaceRepository = scope.ServiceProvider.GetRequiredService<IParkingPlaceRepository>();
+                var reservationRepository = scope.ServiceProvider.GetRequiredService<IReservationRepository>();
+                var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+
                 var random = new Random();
 
-                // Fetch all parking places with StatusId = 1
-                var availableParkingPlacesForReserving = await parkingPlaceRepository.GetParkingPlacesByStatusId(1);
-                var availableParkingPlacesForDeReserving = await parkingPlaceRepository.GetParkingPlacesByStatusId(4);
+                var allParkingPlaces = await parkingPlaceRepository.GetAllParkingPlaces();
+
+                // Separate parking places by status
+                var availableParkingPlacesForReserving = allParkingPlaces.Where(p => p.StatusId == 1 || p.StatusId == 2).ToList();
+                var availableParkingPlacesForDeReserving = allParkingPlaces.Where(p => p.StatusId == 3).ToList();
 
                 if (availableParkingPlacesForReserving.Count < 2)
                 {
@@ -50,11 +56,28 @@ public class ParkingPlaceUpdaterThreadService : BackgroundService
                     // Select a random parking place
                     var parkingPlace = availableParkingPlacesForReserving[random.Next(availableParkingPlacesForReserving.Count)];
 
+                    if(parkingPlace.StatusId == 2) // rezervisano parking mesto
+                    {
+                        var reservation = await reservationRepository.GetActiveReservationByParkingPlaceId(parkingPlace.Id);
+
+                        if (reservation != null)
+                        {
+                            Console.WriteLine("----------- REZERVACIJA -----------");
+                            Console.WriteLine(reservation);
+
+                            reservation.IsActive = false;
+                            await reservationRepository.UpdateReservation(reservation);
+
+                            // Notify user about the occupation of their reserved parking place
+                            await notificationService.addNotification(reservation.Id, $"Parking mesto {parkingPlace.Name} koje ste rezervisali sada je zauzeto.");
+                            Console.WriteLine($"Notifikacija poslata za parking mesto {parkingPlace.Name}, zauzeto tokom rezervacije.");
+                        }
+                    }
+
                     // Update its status
-                    parkingPlace.StatusId = 4;
+                    parkingPlace.StatusId = 3;
                     await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
                     Console.WriteLine("Automatski rezervisano");
-
                 }
                 if (availableParkingPlacesForDeReserving.Any() && (counter%2==0 || !availableParkingPlacesForReserving.Any()))
                 {

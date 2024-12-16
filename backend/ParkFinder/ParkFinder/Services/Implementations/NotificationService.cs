@@ -51,7 +51,7 @@ namespace ParkFinder.Services.Implementations
                 var notificationResponse = new NotificationResponse
                 {
                     ParkingPlaceId = newNotification.Reservation.ParkingPlaceId,
-                    UserId = newNotification.Reservation.User.Id,
+                    UserId = newNotification.Reservation.UserId,
                     CreatedAt = newNotification.CreatedAt
                 };
 
@@ -62,11 +62,11 @@ namespace ParkFinder.Services.Implementations
                     Data = [notificationResponse]
                 };
 
-                if (NotificationHub.UserConnections.ContainsKey(newNotification.Reservation.User.Id))
+                if (NotificationHub.UserConnections.ContainsKey(newNotification.Reservation.UserId))
                 {
                     Console.WriteLine("newNotification.Reservation.User.Id");
-                    Console.WriteLine(newNotification.Reservation.User.Id);
-                    foreach (var connection in NotificationHub.UserConnections[newNotification.Reservation.User.Id])
+                    Console.WriteLine(newNotification.Reservation.UserId);
+                    foreach (var connection in NotificationHub.UserConnections[newNotification.Reservation.UserId])
                     {
 
                         await hubContext.Clients.Client(connection).send(baseNotificationResponse.Message);
