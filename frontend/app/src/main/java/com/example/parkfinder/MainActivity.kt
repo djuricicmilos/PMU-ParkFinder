@@ -11,11 +11,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.notification.NotificationResponse
+import com.example.parkfinder.ui.notification.NotificationDialog
+import com.example.parkfinder.ui.notification.NotificationViewModel
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.util.Constants.Companion.NOTIFICATION_URL
 import com.example.parkfinder.util.SessionManager
@@ -28,14 +33,21 @@ class MainActivity : ComponentActivity() {
 
     val CHANNEL_ID = "ParkFinderNotification"
     private lateinit var hubConnection: HubConnection
+    private lateinit var notificationViewModel: NotificationViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // Inicijalizacija ViewModel-a
+        notificationViewModel = ViewModelProvider(this)[NotificationViewModel::class.java]
+
         setContent {
             val navController = rememberNavController()
             val token = SessionManager.getToken(this)
             var startDestination: String = NavTarget.StartUpActivity.label
+
+            val notificationState by notificationViewModel.notificationState
 
             if(!token.isNullOrEmpty())
             {
@@ -48,6 +60,14 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize()
                 ) {
                     AppNavHost( navController = navController, startDestination = startDestination )
+
+                    // Prikazivanje pop-up dijaloga globalno
+                    notificationState?.let { state ->
+                        NotificationDialog(
+                            message = state.message,
+                            onDismiss = { notificationViewModel.dismissNotification() }
+                        )
+                    }
                 }
             }
         }
@@ -58,28 +78,11 @@ class MainActivity : ComponentActivity() {
             .withHeader("Authorization", "Bearer ${SessionManager.getToken(this)}")
             .build()
 
-//        hubConnection.on(
-//            "send",
-//            { responseJson: String ->
-//                try {
-//                    // Parsiramo JSON odgovor u objekat
-//                    val gson = Gson()
-//                    val response: BaseResponse.Content<NotificationResponse> =
-//                        gson.fromJson(responseJson, object : TypeToken<BaseResponse.Content<NotificationResponse>>() {}.type)
-//
-//                    // Logujemo podatke iz odgovora
-//                    Log.d("SignalR", "Primljena notifikacija: ${response.message}")
-//                } catch (e: Exception) {
-//                    Log.e("SignalR", "Greška prilikom parsiranja notifikacije", e)
-//                }
-//            },
-//            String::class.java
-//        )
-
         hubConnection.on("send", { message: String ->
             runOnUiThread {
                 // Handle the incoming message
                 Log.d("SignalR", "Primljena notifikacija: $message")
+                notificationViewModel.showNotification(message)
             }
         },
             String::class.java)
