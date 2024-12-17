@@ -58,7 +58,35 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // Build the SignalR hub connection
+        hubConnection = HubConnectionBuilder.create(NOTIFICATION_URL)
+            .withHeader("Authorization", "Bearer ${SessionManager.getToken(this)}")
+            .build()
 
+        hubConnection.on("send", { message: String ->
+            runOnUiThread {
+                // Handle the incoming message
+                Log.d("SignalR", "Primljena notifikacija: $message")
+            }
+        },
+            String::class.java)
+
+        // Start the connection
+        hubConnection.start()
+
+        // Reconnect on closed connection
+        hubConnection.onClosed { exception ->
+            runOnUiThread {
+                // Handle connection closed
+                if (exception != null) {
+                    Log.e("SignalR", "Connection closed with error: ${exception.message}")
+                    // Attempt to reconnect
+                    hubConnection.start()
+                } else {
+                    Log.d("SignalR", "Connection closed")
+                }
+            }
+        }
 
         //createNotificationChannel()
     }

@@ -129,7 +129,7 @@ namespace ParkFinder.Data
             var parkingPlaces = new List<ParkingPlace>();
             int parkingPlaceId = 1;
 
-            foreach (var parking in seedData)
+            for(int j = 1; j <= 3; j++)
             {
                 for (int i = 1; i <= 10; i++) 
                 {
@@ -139,7 +139,7 @@ namespace ParkFinder.Data
                         Name = $"A{i}",
                         FloorNumber = 0,
                         Rate = (i % 5) + 1,
-                        ParkingId = parking.Id,
+                        ParkingId = j,
                         StatusId = (i % 4) + 1
                     });
                 }
