@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using ParkFinder.Data;
+using ParkFinder.Models;
 using ParkFinder.Services.Interfaces;
 
 namespace ParkFinder.Services.Implementations
@@ -53,13 +54,12 @@ namespace ParkFinder.Services.Implementations
                             {
                                 reservation.ParkingPlace.Status = freeStatus;
 
-                                try
+                                await notificationService.addNotification(reservation.Id, "Vasa rezervacija je istekla.");
+
+                                if(reservation.ParkingPlace != null)
                                 {
-                                    await notificationService.addNotification(reservation.Id, "Vasa rezervacija je istekla.");
-                                }
-                                catch (Exception ex)
-                                {
-                                    Console.WriteLine($"Error while adding notification for reservation ID {reservation.Id}: {ex.Message}");
+                                    await notificationService.UpdateParkingPlace(reservation.ParkingPlace);
+                                    Console.WriteLine($"Notifikacija poslata za update parkinga {reservation.ParkingPlace.ParkingId}");
                                 }
                             }
 

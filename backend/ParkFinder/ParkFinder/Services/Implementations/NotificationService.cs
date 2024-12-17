@@ -15,9 +15,9 @@ namespace ParkFinder.Services.Implementations
     {
         private readonly INotificationRepository notificationRepository;
         private readonly IReservationRepository reservationRepository;
-        private readonly IHubContext<NotificationHub, INotificationClient> hubContext;
+        private readonly IHubContext<NotificationHub> hubContext;
 
-        public NotificationService(INotificationRepository notificationRepository, IReservationRepository reservationRepository, IHubContext<NotificationHub, INotificationClient> hubContext)
+        public NotificationService(INotificationRepository notificationRepository, IReservationRepository reservationRepository, IHubContext<NotificationHub> hubContext)
         {
             this.notificationRepository = notificationRepository;
             this.reservationRepository = reservationRepository;
@@ -69,7 +69,7 @@ namespace ParkFinder.Services.Implementations
                     foreach (var connection in NotificationHub.UserConnections[newNotification.Reservation.UserId])
                     {
 
-                        await hubContext.Clients.Client(connection).send(baseNotificationResponse.Message);
+                        await hubContext.Clients.Client(connection).SendAsync("send", baseNotificationResponse.Message);
 
                     }
                 }
@@ -85,6 +85,18 @@ namespace ParkFinder.Services.Implementations
                     Data = []
                 };
             }
+        }
+
+        public async Task UpdateParkingPlace(ParkingPlace parkingPlace)
+        {
+            // Logika za ažuriranje statusa parking mesta u bazi (primer)
+            Console.WriteLine($"Status parking mesta {parkingPlace.Name} na parkingu {parkingPlace.ParkingId} je promenjen");
+
+            // Slanje obaveštenja korisnicima u odgovarajućoj grupi
+            await hubContext.Clients.Group($"parking_{parkingPlace.ParkingId}")
+                                     .SendAsync("updateParkingPlace", parkingPlace);
+
+            Console.WriteLine($"Obaveštenje poslato za parking_{parkingPlace.ParkingId}");
         }
     }
 }

@@ -18,8 +18,6 @@ namespace ParkFinder.Services.Implementations
             Trace.TraceInformation("MapHub started. ID: {0}", Context.ConnectionId);
             var httpContext = Context.GetHttpContext();
             var _tokenService = (IAuthService)httpContext.RequestServices.GetService(typeof(IAuthService));
-            //var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-            //var token = httpContext.Request.Query["token"].FirstOrDefault();
             var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
             var userID = _tokenService.GetUserIdFromToken(token);
             Console.WriteLine(userID + "ONCOnnectedAsync metoda u NotificationHub-u");
@@ -61,8 +59,6 @@ namespace ParkFinder.Services.Implementations
         public override async Task OnDisconnectedAsync(Exception exception)
         {
             var httpContext = Context.GetHttpContext();
-            //var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-            //var token = httpContext.Request.Query["token"].FirstOrDefault();
             var token = httpContext.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
 
             var _tokenService = (IAuthService)httpContext.RequestServices.GetService(typeof(IAuthService));
@@ -84,6 +80,18 @@ namespace ParkFinder.Services.Implementations
             }
             Console.WriteLine("gasim----------------------------------------------------------------ds---sd-sd-sd-sd-s-d");
             await base.OnDisconnectedAsync(exception);
+        }
+
+        public async Task JoinParkingGroup(long parkingId)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, $"parking_{parkingId}");
+            Console.WriteLine($"Korisnik {Context.ConnectionId} se priključio grupi parking_{parkingId}");
+        }
+
+        public async Task LeaveParkingGroup(long parkingId)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"parking_{parkingId}");
+            Console.WriteLine($"Korisnik {Context.ConnectionId} je napustio grupu parking_{parkingId}");
         }
     }
 }

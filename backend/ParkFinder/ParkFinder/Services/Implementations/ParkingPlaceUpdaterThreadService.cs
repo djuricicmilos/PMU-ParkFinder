@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using ParkFinder.Services.Interfaces;
+using ParkFinder.Models;
 namespace ParkFinder.Services.Implementations
 {
 public class ParkingPlaceUpdaterThreadService : BackgroundService
@@ -49,6 +50,9 @@ public class ParkingPlaceUpdaterThreadService : BackgroundService
                         await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
                         availableParkingPlacesForDeReserving.Remove(parkingPlace); // Avoid selecting the same place
                         Console.WriteLine("Automatski odRezervisano na zahtev za balans");
+
+                        await notificationService.UpdateParkingPlace(parkingPlace);
+                        Console.WriteLine($"Notifikacija poslata za update parkinga {parkingPlace.ParkingId}");
                     }
                 }
                 if (availableParkingPlacesForReserving.Any())
@@ -78,6 +82,9 @@ public class ParkingPlaceUpdaterThreadService : BackgroundService
                     parkingPlace.StatusId = 3;
                     await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
                     Console.WriteLine("Automatski rezervisano");
+
+                    await notificationService.UpdateParkingPlace(parkingPlace);
+                    Console.WriteLine($"Notifikacija poslata za update parkinga {parkingPlace.ParkingId}");
                 }
                 if (availableParkingPlacesForDeReserving.Any() && (counter%2==0 || !availableParkingPlacesForReserving.Any()))
                 {
@@ -87,6 +94,9 @@ public class ParkingPlaceUpdaterThreadService : BackgroundService
                     parkingPlace.StatusId = 1;
                     await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
                     Console.WriteLine("Automatski odRezervisano");
+
+                    await notificationService.UpdateParkingPlace(parkingPlace);
+                    Console.WriteLine($"Notifikacija poslata za update parkinga {parkingPlace.ParkingId}");
 
                 }
                 counter++;
