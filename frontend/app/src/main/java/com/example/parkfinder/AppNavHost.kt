@@ -47,6 +47,7 @@ import com.example.parkfinder.ui.user.ProfileActivity
 import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.ui.verification.VerificationActivity
 import com.example.parkfinder.ui.verification.VerificationViewModel
+import com.example.parkfinder.util.HubViewModel
 import com.example.parkfinder.util.SessionManager
 
 
@@ -54,7 +55,8 @@ import com.example.parkfinder.util.SessionManager
 fun AppNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    startDestination: String
+    startDestination: String,
+    hubViewModel: HubViewModel
 ) {
     val activityLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -180,8 +182,12 @@ fun AppNavHost(
                 if (parkingId != null && parkingId != 0L && !isDataLoaded.value) {
                         viewModel.getFullDataAboutParking(parkingId)
                     isDataLoaded.value = true
+
+                    hubViewModel.hubConnection.send("JoinParkingGroup", parkingId)
                 }
             }
+
+            hubViewModel.onUpdateParkingPlace()
 
             ParkingDetailsActivity(
                 navigator = navController,

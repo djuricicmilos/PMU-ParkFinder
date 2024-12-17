@@ -23,6 +23,7 @@ import com.example.parkfinder.ui.notification.NotificationDialog
 import com.example.parkfinder.ui.notification.NotificationViewModel
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.util.Constants.Companion.NOTIFICATION_URL
+import com.example.parkfinder.util.HubViewModel
 import com.example.parkfinder.util.SessionManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -32,11 +33,12 @@ import com.microsoft.signalr.HubConnectionBuilder
 class MainActivity : ComponentActivity() {
 
     val CHANNEL_ID = "ParkFinderNotification"
-    private lateinit var hubConnection: HubConnection
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val hubViewModel: HubViewModel = ViewModelProvider(this)[HubViewModel::class.java]
 
         setContent {
             val navController = rememberNavController()
@@ -47,54 +49,19 @@ class MainActivity : ComponentActivity() {
             {
                 startDestination = NavTarget.HomeActivity.label
                 SessionManager.updateApiClient(this)
+                hubViewModel.initializeHubConnection(this, token)
             }
 
             ParkFinderTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    AppNavHost( navController = navController, startDestination = startDestination )
-                }
-            }
-        }
-
-        // Build the SignalR hub connection
-        hubConnection = HubConnectionBuilder.create(NOTIFICATION_URL)
-            .withHeader("Authorization", "Bearer ${SessionManager.getToken(this)}")
-            .build()
-
-        hubConnection.on("send", { message: String ->
-            runOnUiThread {
-                // Handle the incoming message
-                Log.d("SignalR", "Primljena notifikacija: $message")
-            }
-        },
-            String::class.java)
-
-        // Start the connection
-        hubConnection.start()
-
-        // Reconnect on closed connection
-        hubConnection.onClosed { exception ->
-            runOnUiThread {
-                // Handle connection closed
-                if (exception != null) {
-                    Log.e("SignalR", "Connection closed with error: ${exception.message}")
-                    // Attempt to reconnect
-                    hubConnection.start()
-                } else {
-                    Log.d("SignalR", "Connection closed")
+                    AppNavHost( navController = navController, startDestination = startDestination, hubViewModel = hubViewModel )
                 }
             }
         }
 
         //createNotificationChannel()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        // Stop the connection when the activity is destroyed
-        hubConnection.stop()
     }
 
     private fun createNotificationChannel() {
