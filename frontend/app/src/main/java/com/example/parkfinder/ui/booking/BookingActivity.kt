@@ -77,6 +77,7 @@ import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.data.models.ParkingPlace
 import com.example.parkfinder.data.models.Reservation
 import com.example.parkfinder.ui.navigation.NavigationActivity
 import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
@@ -160,6 +161,7 @@ fun BookingActivity(
             is BaseResponse.Content -> {
                 stopLoading()
                 chosenParkingPlace = state.data?.get(0)
+                Log.d("PROMENA PARKING MESTA", chosenParkingPlace.toString())
             }
             is BaseResponse.Error -> {
                 processError(state.message, context)

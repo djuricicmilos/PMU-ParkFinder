@@ -65,6 +65,7 @@ import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.data.models.ParkingPlace
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Error100
@@ -89,7 +90,8 @@ import java.util.Date
 fun ParkingDetailsActivity(
     navigator: NavHostController,
     getFullDataAboutParkingResult: MutableLiveData<BaseResponse<ParkingFullResponse>>,
-    parkingId: Long?
+    parkingId: Long?,
+    parkingPlace: ParkingPlace?
 ) {
     val getFullDataAboutParkingState by getFullDataAboutParkingResult.observeAsState(initial = null)
 
@@ -125,7 +127,8 @@ fun ParkingDetailsActivity(
             onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
             parkingPlaceSelected = selectedParkingPlace,
             parkingId = parkingId,
-            navigator = navigator
+            navigator = navigator,
+            parkingPlace = parkingPlace
         ) }
     }
 }
@@ -153,7 +156,8 @@ fun ParkingDetailsView(
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
     parkingId: Long?,
-    navigator: NavHostController
+    navigator: NavHostController,
+    parkingPlace: ParkingPlace?
 ) {
 
     val floorPosition = remember {
@@ -179,7 +183,8 @@ fun ParkingDetailsView(
             onSelect = onSelect,
             parkingPlaceSelected = parkingPlaceSelected,
             parkingId = parkingId,
-            navigator = navigator)
+            navigator = navigator,
+            parkingPlace = parkingPlace)
     }
 }
 
@@ -409,11 +414,29 @@ fun ParkingSpaces(
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
     parkingId: Long?,
-    navigator: NavHostController) {
+    navigator: NavHostController,
+    parkingPlace: ParkingPlace?
+) {
 
-    //val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
+    val mutableParkingPlaces = parkingPlaces.toMutableList()
 
-    val sortedParkingPlaces = parkingPlaces.sortedWith(compareBy(
+    parkingPlace?.let {
+        val index = mutableParkingPlaces.indexOfFirst { place -> place.id == it.id }
+
+        if (index != -1) {
+            mutableParkingPlaces[index] = mutableParkingPlaces[index].copy(
+                name = it.name,
+                floorNumber = it.floorNumber,
+                rate = it.rate,
+                status = ParkingPlaceStatusResponse(
+                    id = it.statusId,
+                    name = Availability.FREE.ordinal.toString()
+                )
+            )
+        }
+    }
+
+    val sortedParkingPlaces = mutableParkingPlaces.sortedWith(compareBy(
         { it.name[0] }, // Sortiraj po slovnom delu
         { it.name.substring(1).toInt() } // Sortiraj po numeričkom delu
     ))
@@ -422,7 +445,7 @@ fun ParkingSpaces(
         modifier = Modifier
             .fillMaxSize()
     ){
-        if(parkingPlaces.isNotEmpty())
+        if(mutableParkingPlaces.isNotEmpty())
         {
             Text(
                 "Ulaz",
@@ -704,7 +727,8 @@ fun GreetingPreview() {
             onSelect = { },
             parkingPlaceSelected = parkingPlace,
             navigator = NavHostController(LocalContext.current),
-            parkingId = 1
+            parkingId = 1,
+            parkingPlace = null
         )
     }
 }

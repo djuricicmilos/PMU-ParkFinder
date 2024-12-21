@@ -45,13 +45,8 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
 
     val selectedCarItem = mutableStateOf<GetCarByUserIdResponse?>(null)
     val carsList = mutableStateOf<List<GetCarByUserIdResponse>>(emptyList())
-    val choosenParkingPlace = mutableStateOf<ParkingPlaceResponse?>(null)
     val distanceMatrix = mutableStateOf<DistanceMatrix?>(null)
     val placeId = mutableStateOf<String?>(null)
-
-    fun setSelectedCar(item: GetCarByUserIdResponse?) {
-        selectedCarItem.value = item
-    }
 
     fun setPlaceId(item: String?)
     {
@@ -65,10 +60,6 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
 
     fun setCarsList(list: List<GetCarByUserIdResponse>) {
         carsList.value = list
-    }
-
-    fun setChosenParkingPlace(place: ParkingPlaceResponse?) {
-        choosenParkingPlace.value = place
     }
 
     fun getPlaceId(latlng: String)
@@ -156,8 +147,6 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
                         message = response.body()!!.message,
                         data = response.body()!!.data
                     )
-
-                    setChosenParkingPlace((parkingPlaceResult.value as BaseResponse.Content<ParkingPlaceResponse>).data?.get(0))
 
                     Log.d(
                         "response.body()?.isSuccess",

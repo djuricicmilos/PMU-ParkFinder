@@ -8,6 +8,8 @@ import com.example.parkfinder.util.Constants.Companion.NOTIFICATION_URL
 import com.google.gson.Gson
 import com.microsoft.signalr.HubConnection
 import com.microsoft.signalr.HubConnectionBuilder
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 class HubViewModel : ViewModel() {
     private lateinit var _hubConnection: HubConnection
@@ -23,7 +25,7 @@ class HubViewModel : ViewModel() {
         _hubConnection.start()
     }
 
-    fun onUpdateParkingPlace()
+    fun onUpdateParkingPlace(callback: (ParkingPlace) -> Unit)
     {
 //        val gson = Gson() // Koristite instancu Gson
 //        _hubConnection.on("updateParkingPlace", { jsonMessage: String ->
@@ -36,9 +38,15 @@ class HubViewModel : ViewModel() {
 //            }
 //        }, String::class.java)
 
-        _hubConnection.on("updateParkingPlace", { parkingPlace: ParkingPlace ->
-            Log.d("SignalR", "Primljen parking mesto: $parkingPlace")
-            // Rad sa parkingPlace objektom
+        hubConnection.on("updateParkingPlace", { updatedPlace ->
+            callback(updatedPlace)
+        }, ParkingPlace::class.java)
+    }
+
+    fun onUpdateStatusParkingPlace(callback: (ParkingPlace) -> Unit)
+    {
+        hubConnection.on("updateStatusParkingPlace", { updatedPlace ->
+            callback(updatedPlace)
         }, ParkingPlace::class.java)
     }
 

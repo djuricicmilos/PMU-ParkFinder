@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -15,6 +16,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
+import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.data.models.ParkingPlace
 import com.example.parkfinder.ui.addNewCar.AddNewCarActivity
 import com.example.parkfinder.ui.addNewCar.AddNewCarViewModel
 import com.example.parkfinder.ui.booking.BookingActivity
@@ -47,6 +52,7 @@ import com.example.parkfinder.ui.user.ProfileActivity
 import com.example.parkfinder.ui.user.ProfileViewModel
 import com.example.parkfinder.ui.verification.VerificationActivity
 import com.example.parkfinder.ui.verification.VerificationViewModel
+import com.example.parkfinder.util.Availability
 import com.example.parkfinder.util.HubViewModel
 import com.example.parkfinder.util.SessionManager
 
@@ -173,6 +179,7 @@ fun AppNavHost(
             val viewModel = viewModel<ParkingDetailsViewModel>()
             val parkingIdString = backStackEntry.arguments?.getString("parkingId")
             val parkingId = parkingIdString?.toLongOrNull()
+            val parkingPlace = remember { mutableStateOf<ParkingPlace?>(null) }
 
             Log.d("PARKINGID", parkingId.toString())
 
@@ -180,19 +187,32 @@ fun AppNavHost(
 
             LaunchedEffect(parkingId) {
                 if (parkingId != null && parkingId != 0L && !isDataLoaded.value) {
-                        viewModel.getFullDataAboutParking(parkingId)
-                    isDataLoaded.value = true
+                    viewModel.getFullDataAboutParking(parkingId)
 
                     hubViewModel.hubConnection.send("JoinParkingGroup", parkingId)
+                    Log.d("SIGNAL R Details", "Povezan na grupu $parkingId")
+                    hubViewModel.onUpdateParkingPlace { updatedParkingPlace ->
+                        parkingPlace.value = updatedParkingPlace
+                        Log.d("PARKING PLACE UPDATE", parkingPlace.value.toString())
+                    }
+                    isDataLoaded.value = true
                 }
             }
 
-            hubViewModel.onUpdateParkingPlace()
+            DisposableEffect(Unit) {
+                onDispose {
+                    if (parkingId != null && parkingId != 0L) {
+                        hubViewModel.hubConnection.send("LeaveParkingGroup", parkingId)
+                        Log.d("PARKING GROUP", "Disconnected from group: $parkingId")
+                    }
+                }
+            }
 
             ParkingDetailsActivity(
                 navigator = navController,
                 getFullDataAboutParkingResult = viewModel.getFullDataAboutParkingResult,
-                parkingId = parkingId
+                parkingId = parkingId,
+                parkingPlace = parkingPlace.value
             )
         }
 
@@ -214,17 +234,51 @@ fun AppNavHost(
 
             val isDataLoaded = remember { mutableStateOf(false) }
 
-            LaunchedEffect(parkingPlaceId, destLatLng, orgLatLng, userId) {
+            LaunchedEffect(parkingPlaceId, destLatLng, orgLatLng, userId, parkingId) {
                 if (parkingPlaceId != null && parkingPlaceId != 0L
                     && destLatLng != null && orgLatLng != null
                     && userId != -1L
+                    && parkingId != null && parkingId != 0L
                     && !isDataLoaded.value
                     ) {
                     viewModel.getParkingPlace(parkingPlaceId)
                     viewModel.getPlaceId(destLatLng)
                     viewModel.getDistanceBetweenPlaces(destLatLng, orgLatLng)
                     viewModel.getCarList(userId)
+
+                    hubViewModel.hubConnection.send("JoinParkingPlaceGroup", parkingPlaceId)
+                    Log.d("SIGNAL R BOOKING", "Povezan na grupu $parkingPlaceId")
+                    hubViewModel.onUpdateStatusParkingPlace { updatedParkingPlace ->
+                        viewModel.parkingPlaceResult.value = BaseResponse.Content(
+                            isSuccess = true,
+                            message = "Promenjeno stanje parking mesta",
+                            data = listOf(
+                                ParkingPlaceResponse(
+                                    id = updatedParkingPlace.id,
+                                    name = updatedParkingPlace.name,
+                                    floorNumber = updatedParkingPlace.floorNumber,
+                                    status = ParkingPlaceStatusResponse(
+                                        id = updatedParkingPlace.statusId,
+                                        name = Availability.FREE.ordinal.toString()
+                                    ),
+                                    rate = updatedParkingPlace.rate
+                                )
+                            )
+                        )
+
+                        Log.d("SIGNAL R POSLE BOOKING", viewModel.parkingPlaceResult.value.toString())
+                    }
+
                     isDataLoaded.value = true
+                }
+            }
+
+            DisposableEffect(Unit) {
+                onDispose {
+                    if (parkingId != null && parkingId != 0L) {
+                        hubViewModel.hubConnection.send("LeaveParkingPlaceGroup", parkingPlaceId)
+                        Log.d("PARKING STATUS GROUP", "Disconnected from group: $parkingPlaceId")
+                    }
                 }
             }
 
