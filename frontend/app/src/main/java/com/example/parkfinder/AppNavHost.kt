@@ -229,6 +229,7 @@ fun AppNavHost(
             val orgLatLng = SessionManager.getValue(context, "orgLatLng")
             val parkingIdString = backStackEntry.arguments?.getString("parkingId")
             val parkingId = parkingIdString?.toLongOrNull()
+            val parkingPlace = remember { mutableStateOf<ParkingPlaceResponse?>(null) }
 
             Log.d("PARKING PLACE ID", parkingPlaceId.toString())
 
@@ -249,24 +250,31 @@ fun AppNavHost(
                     hubViewModel.hubConnection.send("JoinParkingPlaceGroup", parkingPlaceId)
                     Log.d("SIGNAL R BOOKING", "Povezan na grupu $parkingPlaceId")
                     hubViewModel.onUpdateStatusParkingPlace { updatedParkingPlace ->
-                        viewModel.parkingPlaceResult.value = BaseResponse.Content(
-                            isSuccess = true,
-                            message = "Promenjeno stanje parking mesta",
-                            data = listOf(
-                                ParkingPlaceResponse(
-                                    id = updatedParkingPlace.id,
-                                    name = updatedParkingPlace.name,
-                                    floorNumber = updatedParkingPlace.floorNumber,
-                                    status = ParkingPlaceStatusResponse(
-                                        id = updatedParkingPlace.statusId,
-                                        name = Availability.FREE.ordinal.toString()
-                                    ),
-                                    rate = updatedParkingPlace.rate
-                                )
-                            )
+//                        viewModel.setSelectedParkingPlace(
+//                            ParkingPlaceResponse(
+//                                id = updatedParkingPlace.id,
+//                                name = updatedParkingPlace.name,
+//                                floorNumber = updatedParkingPlace.floorNumber,
+//                                status = ParkingPlaceStatusResponse(
+//                                    id = updatedParkingPlace.statusId,
+//                                    name = Availability.FREE.ordinal.toString()
+//                                ),
+//                                rate = updatedParkingPlace.rate
+//                            )
+//                        )
+
+                        parkingPlace.value = ParkingPlaceResponse(
+                            id = updatedParkingPlace.id,
+                            name = updatedParkingPlace.name,
+                            floorNumber = updatedParkingPlace.floorNumber,
+                            status = ParkingPlaceStatusResponse(
+                                id = updatedParkingPlace.statusId,
+                                name = Availability.FREE.ordinal.toString()
+                            ),
+                            rate = updatedParkingPlace.rate
                         )
 
-                        Log.d("SIGNAL R POSLE BOOKING", viewModel.parkingPlaceResult.value.toString())
+                        Log.d("SIGNAL R POSLE BOOKING", parkingPlace.value.toString())
                     }
 
                     isDataLoaded.value = true
@@ -299,7 +307,8 @@ fun AppNavHost(
                             car -> viewModel.selectedCarItem.value = car;
                     },
                     isSelectedCar = { viewModel.selectedCarItem.value != null },
-                    parkingId = parkingId
+                    parkingId = parkingId,
+                    parkingPlace = parkingPlace
                 )
             }
         }

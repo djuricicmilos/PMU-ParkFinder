@@ -47,6 +47,12 @@ class BookingViewModel (application: Application) : AndroidViewModel(application
     val carsList = mutableStateOf<List<GetCarByUserIdResponse>>(emptyList())
     val distanceMatrix = mutableStateOf<DistanceMatrix?>(null)
     val placeId = mutableStateOf<String?>(null)
+    val selectedParkingPlace = mutableStateOf<ParkingPlaceResponse?>(null)
+
+    fun setSelectedParkingPlace(parkingPlace: ParkingPlaceResponse?)
+    {
+        selectedParkingPlace.value = parkingPlace
+    }
 
     fun setPlaceId(item: String?)
     {
