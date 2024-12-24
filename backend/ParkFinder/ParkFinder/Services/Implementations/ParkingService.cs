@@ -63,18 +63,27 @@ namespace ParkFinder.Services.Implementations
 
             if (parkings.Any())
             {
-                var response = parkings.Select(parking => new ParkingResponse
+                var response = new List<ParkingResponse>();
+
+                foreach (var parking in parkings)
                 {
-                    Id = parking.Id,
-                    Name = parking.Name,
-                    Address = parking.Address,
-                    ClosingTime = parking.ClosingTime,
-                    ImageUrl = parking.ImageUrl,
-                    NumberOfFloors = parking.NumberOfFloors,
-                    OpeningTime = parking.OpeningTime,
-                    Latitude = parking.ParkingGeometry.Coordinate.Y,
-                    Longitude = parking.ParkingGeometry.Coordinate.X
-                }).ToList();
+                    var parkingPlaces = await parkingPlaceService.GetDataAboutPlacesOnParking(parking.Id);
+                    var numberOfFreePlaces = parkingPlaces.Count(place => place.Status.Id == 1);
+
+                    response.Add(new ParkingResponse
+                    {
+                        Id = parking.Id,
+                        Name = parking.Name,
+                        Address = parking.Address,
+                        ClosingTime = parking.ClosingTime,
+                        ImageUrl = parking.ImageUrl,
+                        NumberOfFloors = parking.NumberOfFloors,
+                        OpeningTime = parking.OpeningTime,
+                        Latitude = parking.ParkingGeometry.Coordinate.Y,
+                        Longitude = parking.ParkingGeometry.Coordinate.X,
+                        NumOfFreeParkingPlaces = numberOfFreePlaces
+                    });
+                }
 
                 return new BaseResponse<ParkingResponse>
                 {

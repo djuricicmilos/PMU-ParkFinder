@@ -12,11 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.parkfinder.data.DTO.responses.BaseResponse
+import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
 import com.example.parkfinder.data.models.ParkingPlace
@@ -159,6 +161,34 @@ fun AppNavHost(
 
         composable( route = NavTarget.ParkingSearchActivity.label) {
             val viewModel = viewModel<ParkingSearchViewModel>()
+            val parkingPlace: MutableLiveData<ParkingPlace?> = MutableLiveData()
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(isDataLoaded) {
+                if (!isDataLoaded.value) {
+                    hubViewModel.onUpdateParkingPlace { updatedParkingPlace ->
+                        parkingPlace.value = updatedParkingPlace
+                        Log.d("PARKING PLACE UPDATE", parkingPlace.value.toString())
+                    }
+                    isDataLoaded.value = true
+                }
+            }
+
+            DisposableEffect(Unit) {
+                onDispose {
+                    val result = viewModel.getNearestParkingsResult.value
+
+                    if (result is BaseResponse.Content && result.isSuccess) {
+                        result.data?.let { parkings ->
+                            for (parking in parkings) {
+                                hubViewModel.hubConnection.send("LeaveParkingGroup", parking.id)
+                                Log.d("PARKING GROUP", "Disconnected from group: ${parking.id}")
+                            }
+                        }
+                    }
+                }
+            }
 
             ParkingSearchActivity(
                 navigator = navController,
@@ -171,7 +201,9 @@ fun AppNavHost(
                 showDialog = viewModel.showDialog,
                 setShowDialog = { item -> viewModel.setShowDialog( item ) },
                 predictionsResult = viewModel.predictionsResult,
-                onSearchWithPredictions = { address -> viewModel.searchWithPredictions(address) }
+                onSearchWithPredictions = { address -> viewModel.searchWithPredictions(address) },
+                hubViewModel = hubViewModel,
+                parkingPlace = parkingPlace
             )
         }
 
