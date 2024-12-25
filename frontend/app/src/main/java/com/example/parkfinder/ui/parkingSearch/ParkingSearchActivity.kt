@@ -212,7 +212,7 @@ fun ParkingSearchActivity(
                     tempNearestParkingsList.let { parkings ->
                         for (parking in parkings) {
                             if (!(nearestParkingsList.any { it.id == parking.id })) {
-                                hubViewModel.hubConnection.send("JoinParkingGroup", parking.id)
+                                hubViewModel.hubConnection.send("JoinParkingSearchGroup", parking.id)
                                 Log.d("SIGNAL R Details", "Povezan na grupu ${parking.id}")
                             }
                         }
@@ -221,8 +221,8 @@ fun ParkingSearchActivity(
                     nearestParkingsList.let { parkings ->
                         for (parking in parkings) {
                             if (!(tempNearestParkingsList.any { it.id == parking.id })) {
-                                hubViewModel.hubConnection.send("LeaveParkingGroup", parking.id)
-                                Log.d("PARKING GROUP", "Disconnected from group: ${parking.id}")
+                                hubViewModel.hubConnection.send("LeaveParkingSearchGroup", parking.id)
+                                Log.d("PARKING SEARCH GROUP", "Disconnected from group: ${parking.id}")
                             }
                         }
                     }

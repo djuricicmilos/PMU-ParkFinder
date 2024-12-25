@@ -167,7 +167,7 @@ fun AppNavHost(
 
             LaunchedEffect(isDataLoaded) {
                 if (!isDataLoaded.value) {
-                    hubViewModel.onUpdateParkingPlace { updatedParkingPlace ->
+                    hubViewModel.onUpdateParkingSearch { updatedParkingPlace ->
                         parkingPlace.value = updatedParkingPlace
                         Log.d("PARKING PLACE UPDATE", parkingPlace.value.toString())
                     }
@@ -182,8 +182,8 @@ fun AppNavHost(
                     if (result is BaseResponse.Content && result.isSuccess) {
                         result.data?.let { parkings ->
                             for (parking in parkings) {
-                                hubViewModel.hubConnection.send("LeaveParkingGroup", parking.id)
-                                Log.d("PARKING GROUP", "Disconnected from group: ${parking.id}")
+                                hubViewModel.hubConnection.send("LeaveParkingSearchGroup", parking.id)
+                                Log.d("PARKING SEARCH GROUP", "Disconnected from group: ${parking.id}")
                             }
                         }
                     }

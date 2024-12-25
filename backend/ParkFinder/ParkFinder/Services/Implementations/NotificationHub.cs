@@ -105,5 +105,17 @@ namespace ParkFinder.Services.Implementations
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"parkingPlace_{parkingPlaceId}");
             Console.WriteLine($"Korisnik {Context.ConnectionId} je napustio grupu parkingPlace_{parkingPlaceId}");
         }
+
+        public async Task JoinParkingSearchGroup(long parkingId)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, $"parkingSearch_{parkingId}");
+            Console.WriteLine($"Korisnik {Context.ConnectionId} se priključio grupi parkingSearch_{parkingId}");
+        }
+
+        public async Task LeaveParkingSearchGroup(long parkingId)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"parkingSearch_{parkingId}");
+            Console.WriteLine($"Korisnik {Context.ConnectionId} je napustio grupu parkingSearch_{parkingId}");
+        }
     }
 }

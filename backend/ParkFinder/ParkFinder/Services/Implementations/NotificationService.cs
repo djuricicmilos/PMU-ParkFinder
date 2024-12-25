@@ -99,6 +99,9 @@ namespace ParkFinder.Services.Implementations
             await hubContext.Clients.Group($"parkingPlace_{parkingPlace.Id}")
                                     .SendAsync("updateStatusParkingPlace", parkingPlace);
 
+            await hubContext.Clients.Group($"parkingSearch_{parkingPlace.ParkingId}")
+                                    .SendAsync("updateParkingSearch", parkingPlace);
+
             Console.WriteLine($"Obaveštenje poslato za parking_{parkingPlace.ParkingId}");
         }
     }

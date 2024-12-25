@@ -50,6 +50,13 @@ class HubViewModel : ViewModel() {
         }, ParkingPlace::class.java)
     }
 
+    fun onUpdateParkingSearch(callback: (ParkingPlace) -> Unit)
+    {
+        hubConnection.on("updateParkingSearch", { updatedPlace ->
+            callback(updatedPlace)
+        }, ParkingPlace::class.java)
+    }
+
     override fun onCleared() {
         super.onCleared()
         if (::_hubConnection.isInitialized) {
