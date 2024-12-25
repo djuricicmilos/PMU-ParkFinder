@@ -52,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateListOf
@@ -128,7 +129,7 @@ fun ParkingSearchActivity(
     setShowDialog: (Boolean) -> Unit,
     onSearchWithPredictions: (String) -> Unit,
     hubViewModel: HubViewModel,
-    parkingPlace: MutableLiveData<ParkingPlace?>
+    parkingPlace: MutableState<ParkingPlace?>
 ) {
     val context = LocalContext.current
 
@@ -137,7 +138,6 @@ fun ParkingSearchActivity(
     val currentLocationState by currentLocation.observeAsState(initial = null)
     val showDialogState by showDialog.observeAsState(initial = false)
     val predictionState by predictionsResult.observeAsState(initial = null)
-    val parkingPlaceState by parkingPlace.observeAsState(initial = null)
 
     var nearestParkingsList by remember { mutableStateOf<List<ParkingResponse>>(emptyList()) }
     var predictionsList by remember { mutableStateOf<List<Prediction>>(emptyList()) }
@@ -243,13 +243,13 @@ fun ParkingSearchActivity(
         }
     }
 
-    LaunchedEffect(parkingPlaceState) {
-        if(parkingPlaceState != null)
+    LaunchedEffect(parkingPlace.value) {
+        if(parkingPlace.value != null)
         {
             nearestParkingsList.let { parkings ->
                 for (parking in parkings) {
-                    if (parking.id == parkingPlaceState!!.parkingId) {
-                        if (parkingPlaceState!!.statusId == Availability.FREE.value)
+                    if (parking.id == parkingPlace.value!!.parkingId) {
+                        if (parkingPlace.value!!.statusId == Availability.FREE.value)
                         {
                             parking.numOfFreeParkingPlaces = parking.numOfFreeParkingPlaces?.plus(1)
                         }

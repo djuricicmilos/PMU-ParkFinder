@@ -161,7 +161,7 @@ fun AppNavHost(
 
         composable( route = NavTarget.ParkingSearchActivity.label) {
             val viewModel = viewModel<ParkingSearchViewModel>()
-            val parkingPlace: MutableLiveData<ParkingPlace?> = MutableLiveData()
+            val parkingPlace = remember { mutableStateOf<ParkingPlace?>(null) }
 
             val isDataLoaded = remember { mutableStateOf(false) }
 

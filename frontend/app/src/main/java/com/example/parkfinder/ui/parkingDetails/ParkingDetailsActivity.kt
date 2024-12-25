@@ -164,6 +164,33 @@ fun ParkingDetailsView(
         mutableStateOf(0)
     }
 
+    val mutableParkingPlaces = parkingDetails.parkingPlaces.toMutableList()
+
+    parkingPlace?.let {
+        val index = mutableParkingPlaces.indexOfFirst { place -> place.id == it.id }
+
+        if (index != -1) {
+            mutableParkingPlaces[index] = mutableParkingPlaces[index].copy(
+                name = it.name,
+                floorNumber = it.floorNumber,
+                rate = it.rate,
+                status = ParkingPlaceStatusResponse(
+                    id = it.statusId,
+                    name = Availability.FREE.ordinal.toString()
+                )
+            )
+
+            if (parkingPlace.statusId == Availability.FREE.value)
+            {
+                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.plus(1)
+            }
+            else
+            {
+                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.minus(1)
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -178,13 +205,13 @@ fun ParkingDetailsView(
             numOfFloors = parkingDetails.numberOfFloors.toInt() )
 
         ParkingSpaces(
-            parkingPlaces = parkingDetails.parkingPlaces,
+            parkingPlaces = mutableParkingPlaces,
             currentFloor = floorPosition.value,
             onSelect = onSelect,
             parkingPlaceSelected = parkingPlaceSelected,
             parkingId = parkingId,
-            navigator = navigator,
-            parkingPlace = parkingPlace)
+            navigator = navigator
+        )
     }
 }
 
@@ -414,29 +441,28 @@ fun ParkingSpaces(
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
     parkingId: Long?,
-    navigator: NavHostController,
-    parkingPlace: ParkingPlace?
+    navigator: NavHostController
 ) {
 
-    val mutableParkingPlaces = parkingPlaces.toMutableList()
+//    val mutableParkingPlaces = parkingPlaces.toMutableList()
+//
+//    parkingPlace?.let {
+//        val index = mutableParkingPlaces.indexOfFirst { place -> place.id == it.id }
+//
+//        if (index != -1) {
+//            mutableParkingPlaces[index] = mutableParkingPlaces[index].copy(
+//                name = it.name,
+//                floorNumber = it.floorNumber,
+//                rate = it.rate,
+//                status = ParkingPlaceStatusResponse(
+//                    id = it.statusId,
+//                    name = Availability.FREE.ordinal.toString()
+//                )
+//            )
+//        }
+//    }
 
-    parkingPlace?.let {
-        val index = mutableParkingPlaces.indexOfFirst { place -> place.id == it.id }
-
-        if (index != -1) {
-            mutableParkingPlaces[index] = mutableParkingPlaces[index].copy(
-                name = it.name,
-                floorNumber = it.floorNumber,
-                rate = it.rate,
-                status = ParkingPlaceStatusResponse(
-                    id = it.statusId,
-                    name = Availability.FREE.ordinal.toString()
-                )
-            )
-        }
-    }
-
-    val sortedParkingPlaces = mutableParkingPlaces.sortedWith(compareBy(
+    val sortedParkingPlaces = parkingPlaces.sortedWith(compareBy(
         { it.name[0] }, // Sortiraj po slovnom delu
         { it.name.substring(1).toInt() } // Sortiraj po numeričkom delu
     ))
@@ -445,7 +471,7 @@ fun ParkingSpaces(
         modifier = Modifier
             .fillMaxSize()
     ){
-        if(mutableParkingPlaces.isNotEmpty())
+        if(parkingPlaces.isNotEmpty())
         {
             Text(
                 "Ulaz",
