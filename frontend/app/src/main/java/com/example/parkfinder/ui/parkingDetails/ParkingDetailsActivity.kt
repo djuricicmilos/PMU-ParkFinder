@@ -35,6 +35,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -360,7 +361,122 @@ fun Details(
         }
 
         Spacer(
-            modifier = Modifier.height(20.dp)
+            modifier = Modifier.height(10.dp)
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            )
+            {
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Free50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Slobodno",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Reserved50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Rezervisano",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            )
+            {
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Taken50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Zauzeto",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Repair50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Održavanje",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+        }
+
+        Spacer(
+            modifier = Modifier.height(10.dp)
         )
 
         FloorDropDown(
@@ -369,7 +485,7 @@ fun Details(
             numOfFloors = numOfFloors)
 
         Spacer(
-            modifier = Modifier.height(20.dp)
+            modifier = Modifier.height(10.dp)
         )
     }
 }
@@ -579,7 +695,7 @@ fun ParkingSpaces(
             )
 
             Spacer(
-                modifier = Modifier.height(330.dp)
+                modifier = Modifier.height(290.dp)
             )
         }
 
@@ -729,7 +845,7 @@ fun StarRatingBar(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showSystemUi = true, showBackground = true)
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
