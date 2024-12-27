@@ -1,4 +1,7 @@
-﻿using System.Security.Cryptography;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using ParkFinder.DTOs.Requests.Auth;
 using ParkFinder.DTOs.Requests.Email;
 using ParkFinder.DTOs.Responses;
@@ -15,12 +18,14 @@ namespace ParkFinder.Services.Implementations
         private readonly IUserRepository userRepository;
         private readonly ITokenService tokenService;
         private readonly IEmailService emailService;
+        private readonly IConfiguration configuration;
 
-        public AuthService(IUserRepository userRepository, ITokenService tokenService, IEmailService emailService)
+        public AuthService(IUserRepository userRepository, ITokenService tokenService, IEmailService emailService, IConfiguration configuration)
         {
             this.userRepository = userRepository;
             this.tokenService = tokenService;
             this.emailService = emailService;
+            this.configuration = configuration;
         }
 
         public async Task<BaseResponse<LoginResponse>> Login(string email, string password)
@@ -171,6 +176,39 @@ namespace ParkFinder.Services.Implementations
                 }
             }
         }
+
+        public long GetUserIdFromToken(string token)
+        {
+            Console.WriteLine("TOKEN AVAVAV ");
+            Console.WriteLine(token);
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.UTF8.GetBytes(configuration["JwtSettings:Key"]);
+
+            try
+            {
+                tokenHandler.ValidateToken(token, new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ValidateLifetime = false,
+                    ClockSkew = TimeSpan.Zero
+                }, out SecurityToken validatedToken);
+
+                var jwtToken = (JwtSecurityToken)validatedToken;
+                var userId = long.Parse(jwtToken.Claims.First(claim => claim.Type == "nameid").Value);
+
+                return userId;
+            }
+            catch
+            {
+                // Validation failed
+                throw new Exception("Greska! Id korisnika ne moze da se dobije iz tokena");
+            }
+        }
+
+
 
         public void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt)
         {

@@ -48,6 +48,9 @@ namespace ParkFinder.Repositories.Implementations
                 .ToListAsync();
         }
 
-
+        public async Task<List<ParkingPlace>> GetAllParkingPlaces()
+        {
+            return await dbContext.ParkingPlace.ToListAsync();
+        }
     }
 }

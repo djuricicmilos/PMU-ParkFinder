@@ -11,5 +11,6 @@ data class ParkingResponse(
     val name: String,
     val imageUrl: String,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    var numOfFreeParkingPlaces: Int? = 0
 )

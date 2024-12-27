@@ -52,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateListOf
@@ -87,6 +88,7 @@ import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingResult
 import com.example.parkfinder.data.DTO.responses.googleMaps.Prediction
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.reservation.ReservationDTO
+import com.example.parkfinder.data.models.ParkingPlace
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Gray100
@@ -94,6 +96,8 @@ import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.util.Availability
+import com.example.parkfinder.util.HubViewModel
 import com.example.parkfinder.util.SessionManager
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -123,7 +127,9 @@ fun ParkingSearchActivity(
     currentLocation: MutableLiveData<Pair<Double, Double>?>,
     showDialog: MutableLiveData<Boolean>,
     setShowDialog: (Boolean) -> Unit,
-    onSearchWithPredictions: (String) -> Unit
+    onSearchWithPredictions: (String) -> Unit,
+    hubViewModel: HubViewModel,
+    parkingPlace: MutableState<ParkingPlace?>
 ) {
     val context = LocalContext.current
 
@@ -201,6 +207,26 @@ fun ParkingSearchActivity(
 
                 if(state.data != null)
                 {
+                    val tempNearestParkingsList = (nearestParkingsState as BaseResponse.Content<ParkingResponse>).data!!
+
+                    tempNearestParkingsList.let { parkings ->
+                        for (parking in parkings) {
+                            if (!(nearestParkingsList.any { it.id == parking.id })) {
+                                hubViewModel.hubConnection.send("JoinParkingSearchGroup", parking.id)
+                                Log.d("SIGNAL R Details", "Povezan na grupu ${parking.id}")
+                            }
+                        }
+                    }
+
+                    nearestParkingsList.let { parkings ->
+                        for (parking in parkings) {
+                            if (!(tempNearestParkingsList.any { it.id == parking.id })) {
+                                hubViewModel.hubConnection.send("LeaveParkingSearchGroup", parking.id)
+                                Log.d("PARKING SEARCH GROUP", "Disconnected from group: ${parking.id}")
+                            }
+                        }
+                    }
+
                     nearestParkingsList = (nearestParkingsState as BaseResponse.Content<ParkingResponse>).data!!
                     Log.d("LISTAAAAAAAA", state.data.toString())
                     predictionsList = emptyList()
@@ -213,6 +239,28 @@ fun ParkingSearchActivity(
             }
             else -> {
                 stopLoading()
+            }
+        }
+    }
+
+    LaunchedEffect(parkingPlace.value) {
+        if(parkingPlace.value != null)
+        {
+            nearestParkingsList.let { parkings ->
+                for (parking in parkings) {
+                    if (parking.id == parkingPlace.value!!.parkingId) {
+                        if (parkingPlace.value!!.statusId == Availability.FREE.value)
+                        {
+                            parking.numOfFreeParkingPlaces = parking.numOfFreeParkingPlaces?.plus(1)
+                        }
+                        else
+                        {
+                            parking.numOfFreeParkingPlaces = parking.numOfFreeParkingPlaces?.minus(1)
+                        }
+
+                        break
+                    }
+                }
             }
         }
     }
@@ -881,7 +929,7 @@ fun ParkingCard(
                     )
 
                     Text(
-                        "5 slobodnih mesta",
+                        "Broj slobodnih mesta: ${parkingData.numOfFreeParkingPlaces}",
                         style = TextStyle(
                             color = Success100
                         )

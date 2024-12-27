@@ -15,5 +15,8 @@ namespace ParkFinder.Repositories.Interfaces
 
         Task<Reservation> DeleteCar(long id);
 
+        Task<Reservation> GetActiveReservationByParkingPlaceId(long id);
+
+        Task<Reservation> UpdateReservation(Reservation reservation);
     }
 }

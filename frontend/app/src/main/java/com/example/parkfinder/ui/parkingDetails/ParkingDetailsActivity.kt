@@ -35,6 +35,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +66,7 @@ import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.data.models.ParkingPlace
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.Error100
@@ -89,7 +91,8 @@ import java.util.Date
 fun ParkingDetailsActivity(
     navigator: NavHostController,
     getFullDataAboutParkingResult: MutableLiveData<BaseResponse<ParkingFullResponse>>,
-    parkingId: Long?
+    parkingId: Long?,
+    parkingPlace: ParkingPlace?
 ) {
     val getFullDataAboutParkingState by getFullDataAboutParkingResult.observeAsState(initial = null)
 
@@ -125,7 +128,8 @@ fun ParkingDetailsActivity(
             onSelect = { parkingSpace -> selectedParkingPlace = parkingSpace},
             parkingPlaceSelected = selectedParkingPlace,
             parkingId = parkingId,
-            navigator = navigator
+            navigator = navigator,
+            parkingPlace = parkingPlace
         ) }
     }
 }
@@ -153,11 +157,39 @@ fun ParkingDetailsView(
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
     parkingId: Long?,
-    navigator: NavHostController
+    navigator: NavHostController,
+    parkingPlace: ParkingPlace?
 ) {
 
     val floorPosition = remember {
         mutableStateOf(0)
+    }
+
+    val mutableParkingPlaces = parkingDetails.parkingPlaces.toMutableList()
+
+    parkingPlace?.let {
+        val index = mutableParkingPlaces.indexOfFirst { place -> place.id == it.id }
+
+        if (index != -1) {
+            mutableParkingPlaces[index] = mutableParkingPlaces[index].copy(
+                name = it.name,
+                floorNumber = it.floorNumber,
+                rate = it.rate,
+                status = ParkingPlaceStatusResponse(
+                    id = it.statusId,
+                    name = Availability.FREE.ordinal.toString()
+                )
+            )
+
+            if (parkingPlace.statusId == Availability.FREE.value)
+            {
+                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.plus(1)
+            }
+            else
+            {
+                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.minus(1)
+            }
+        }
     }
 
     Column(
@@ -174,12 +206,13 @@ fun ParkingDetailsView(
             numOfFloors = parkingDetails.numberOfFloors.toInt() )
 
         ParkingSpaces(
-            parkingPlaces = parkingDetails.parkingPlaces,
+            parkingPlaces = mutableParkingPlaces,
             currentFloor = floorPosition.value,
             onSelect = onSelect,
             parkingPlaceSelected = parkingPlaceSelected,
             parkingId = parkingId,
-            navigator = navigator)
+            navigator = navigator
+        )
     }
 }
 
@@ -328,7 +361,122 @@ fun Details(
         }
 
         Spacer(
-            modifier = Modifier.height(20.dp)
+            modifier = Modifier.height(10.dp)
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            )
+            {
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Free50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Slobodno",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Reserved50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Rezervisano",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            )
+            {
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Taken50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Zauzeto",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .width(150.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .height(30.dp)
+                            .width(30.dp),
+                        color = Repair50,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {}
+
+                    Text(
+                        text = "Održavanje",
+                        modifier = Modifier
+                            .padding(8.dp),
+                        style = TextStyle(
+                            color = Dark100,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+        }
+
+        Spacer(
+            modifier = Modifier.height(10.dp)
         )
 
         FloorDropDown(
@@ -337,7 +485,7 @@ fun Details(
             numOfFloors = numOfFloors)
 
         Spacer(
-            modifier = Modifier.height(20.dp)
+            modifier = Modifier.height(10.dp)
         )
     }
 }
@@ -409,9 +557,26 @@ fun ParkingSpaces(
     onSelect: (ParkingPlaceResponse) -> Unit,
     parkingPlaceSelected: ParkingPlaceResponse?,
     parkingId: Long?,
-    navigator: NavHostController) {
+    navigator: NavHostController
+) {
 
-    //val sortedParkingPlaces = parkingPlaces.sortedBy { it.name }
+//    val mutableParkingPlaces = parkingPlaces.toMutableList()
+//
+//    parkingPlace?.let {
+//        val index = mutableParkingPlaces.indexOfFirst { place -> place.id == it.id }
+//
+//        if (index != -1) {
+//            mutableParkingPlaces[index] = mutableParkingPlaces[index].copy(
+//                name = it.name,
+//                floorNumber = it.floorNumber,
+//                rate = it.rate,
+//                status = ParkingPlaceStatusResponse(
+//                    id = it.statusId,
+//                    name = Availability.FREE.ordinal.toString()
+//                )
+//            )
+//        }
+//    }
 
     val sortedParkingPlaces = parkingPlaces.sortedWith(compareBy(
         { it.name[0] }, // Sortiraj po slovnom delu
@@ -530,7 +695,7 @@ fun ParkingSpaces(
             )
 
             Spacer(
-                modifier = Modifier.height(330.dp)
+                modifier = Modifier.height(290.dp)
             )
         }
 
@@ -680,7 +845,7 @@ fun StarRatingBar(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showSystemUi = true, showBackground = true)
 @Composable
 fun GreetingPreview() {
     ParkFinderTheme {
@@ -704,7 +869,8 @@ fun GreetingPreview() {
             onSelect = { },
             parkingPlaceSelected = parkingPlace,
             navigator = NavHostController(LocalContext.current),
-            parkingId = 1
+            parkingId = 1,
+            parkingPlace = null
         )
     }
 }

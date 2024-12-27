@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -41,148 +43,6 @@
         </activity>
 
         <activity
-            android:name=".ui.login.LoginActivity"
-            android:exported="true"
-            android:label="login_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.registration.RegistrationActivity"
-            android:exported="true"
-            android:label="registration_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.user.ProfileActivity"
-            android:exported="true"
-            android:label="profile_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.updateUser.UpdateProfileActivity"
-            android:exported="true"
-            android:label="update_profile_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.verification.VerificationActivity"
-            android:exported="true"
-            android:label="verification_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.addNewCar.AddNewCarActivity"
-            android:exported="true"
-            android:label="addNewCar_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.home.HomeActivity"
-            android:exported="true"
-            android:label="home_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.parkingSearch.ParkingSearchActivity"
-            android:exported="true"
-            android:label="parking_search_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.carList.CarListActivity"
-            android:exported="true"
-            android:label="Car_List_Activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".ui.changePassword.ChangePasswordActivity"
-            android:exported="true"
-            android:label="Change_password_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.parkingDetails.ParkingDetailsActivity"
-            android:exported="true"
-            android:label="parking_details_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.booking.BookingActivity"
-            android:exported="true"
-            android:label="booking_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.reservationList.ReservationListActivity"
-            android:exported="true"
-            android:label="Reservation_list_activity"
-            android:theme="@style/Theme.ParkFinder">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
             android:name=".ui.navigation.NavigationActivity"
             android:exported="true"
             android:label="navigation_activity"
@@ -193,25 +53,5 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ui.rateParkingPlace.RateParkingPlaceActivity"
-            android:exported="true"
-            android:label="rate_parking_place_activity"
-            android:theme="@style/Theme.AppCompat.Light">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".ui.updateCar.UpdateCarActivity"
-            android:exported="true"
-            android:label="update_car_activity"
-            android:theme="@style/Theme.AppCompat.Light">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
     </application>
 </manifest>

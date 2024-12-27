@@ -1,14 +1,8 @@
 package com.example.parkfinder.ui.booking
 
 import android.content.Context
-import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NO_HISTORY
-import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +37,7 @@ import androidx.compose.material3.RadioButtonColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +50,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -63,23 +57,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.NavHostController
-import coil.compose.ImagePainter
 import coil.compose.rememberAsyncImagePainter
 import com.example.parkfinder.NavTarget
-import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.Distance
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
 import com.example.parkfinder.data.DTO.responses.googleMaps.Duration
 import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingReverseResult
-import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
-import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
 import com.example.parkfinder.data.models.Reservation
-import com.example.parkfinder.ui.navigation.NavigationActivity
-import com.example.parkfinder.ui.parkingDetails.ParkingDetailsActivity
+import com.example.parkfinder.ui.notification.NotificationDialog
 import com.example.parkfinder.ui.parkingDetails.ParkingSpace
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
@@ -90,8 +79,10 @@ import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.util.Availability
 import com.example.parkfinder.util.SessionManager
 import java.util.Calendar
+
 
 @Composable
 fun BookingActivity(
@@ -104,7 +95,8 @@ fun BookingActivity(
     doReservation: () -> Unit,
     saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
     isSelectedCar: () -> Boolean,
-    parkingId: Long
+    parkingId: Long,
+    parkingPlace: MutableState<ParkingPlaceResponse?>
 ) {
     val googleMapsState by googleMapsResult.observeAsState(initial = null)
     val parkingPlaceState by parkingPlaceResult.observeAsState(initial = null)
@@ -160,6 +152,7 @@ fun BookingActivity(
             is BaseResponse.Content -> {
                 stopLoading()
                 chosenParkingPlace = state.data?.get(0)
+                Log.d("PROMENA PARKING MESTA", chosenParkingPlace.toString())
             }
             is BaseResponse.Error -> {
                 processError(state.message, context)
@@ -168,6 +161,11 @@ fun BookingActivity(
                 stopLoading()
             }
         }
+    }
+
+    LaunchedEffect(parkingPlace.value) {
+        chosenParkingPlace = parkingPlace.value
+        Log.d("PROMENA PARKING MESTA", chosenParkingPlace.toString())
     }
 
     LaunchedEffect(reservationState) {
@@ -210,6 +208,7 @@ fun BookingActivity(
                 carsList = it,
                 saveSelectedCar = { car -> saveSelectedCar (car) },
                 isSelectedCar = { isSelectedCar() },
+                isChosenParkingPlaceFree = { chosenParkingPlace?.status?.id == Availability.FREE.value },
                 doReservation = { doReservation() },
                 choosenParkingPlace = chosenParkingPlace,
                 distanceMatrixValue = distanceMatrixValue,
@@ -242,11 +241,15 @@ fun BookingView(
     carsList: List<GetCarByUserIdResponse>,
     saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
     isSelectedCar: () -> Boolean,
+    isChosenParkingPlaceFree: () -> Boolean,
     doReservation: () -> Unit,
     choosenParkingPlace: ParkingPlaceResponse?,
     distanceMatrixValue: DistanceMatrix?,
     parkingId: Long
 ) {
+    if(!isChosenParkingPlaceFree())
+        NotificationDialog("Parking mesto više nije dostupno!", onDismiss = { navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + parkingId) })
+
     Column {
         Header(navigator = navigator, parkingId)
 
@@ -254,6 +257,7 @@ fun BookingView(
             carsList,
             saveSelectedCar,
             isSelectedCar,
+            isChosenParkingPlaceFree,
             doReservation,
             choosenParkingPlace,
             distanceMatrixValue
@@ -305,6 +309,7 @@ fun ReservationDetails(
     carsList: List<GetCarByUserIdResponse>,
     saveSelectedCar: (GetCarByUserIdResponse) -> Unit,
     isSelectedCar: () -> Boolean,
+    isChosenParkingPlaceFree: () -> Boolean,
     doReservation: () -> Unit,
     choosenParkingPlace: ParkingPlaceResponse?,
     distanceMatrixValue: DistanceMatrix?
@@ -455,7 +460,7 @@ fun ReservationDetails(
         ) {
             Button(
                 onClick = doReservation,
-                enabled = isSelectedCar(),
+                enabled = isSelectedCar() && isChosenParkingPlaceFree(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -695,6 +700,7 @@ fun GreetingPreview() {
             carsList = emptyList(),
             saveSelectedCar = {},
             isSelectedCar = fun(): Boolean{ return false },
+            isChosenParkingPlaceFree= fun(): Boolean{ return false },
             doReservation = {},
             choosenParkingPlace = ParkingPlaceResponse(id = 1, name = "A1", floorNumber =  0, rate = 3.0, status = ParkingPlaceStatusResponse(id = 1, name = "FREE")),
             distanceMatrixValue = DistanceMatrix(distance = Distance(text = "33 km", value = 33000), duration = Duration(text = "2 hours", value = 120), status = "OK"),

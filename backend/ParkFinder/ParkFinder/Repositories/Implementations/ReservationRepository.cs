@@ -42,5 +42,21 @@ namespace ParkFinder.Repositories.Implementations
             return await dbContext.Reservation.FirstOrDefaultAsync(x => x.Id == id);
         }
 
+        public async Task<Reservation> GetActiveReservationByParkingPlaceId(long id)
+        {
+            return await dbContext.Reservation
+                .Where(reservation => reservation.ParkingPlaceId == id &&
+                                      reservation.IsActive == true &&
+                                      DateTime.UtcNow >= reservation.StartTime &&
+                                      DateTime.UtcNow <= reservation.EndTime)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<Reservation> UpdateReservation(Reservation reservation)
+        {
+            dbContext.Update(reservation);
+            await dbContext.SaveChangesAsync();
+            return reservation;
+        }
     }
 }

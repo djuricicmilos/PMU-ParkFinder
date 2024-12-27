@@ -12,7 +12,7 @@ namespace ParkFinder.Services.Interfaces
         Task<BaseResponse<RegisterResponse>> Register(RegisterRequest request);
         Task<BaseResponse<UserResponse>> VerifyUser(VerifyUserRequest request);
         void CreatePasswordHash(string password, out byte[] passwordHash, out byte[] passwordSalt);
-
         bool VerifyPasswordHash(string password, byte[] passwordHash, byte[] passwordSalt);
+        public long GetUserIdFromToken(string token);
     }
 }
