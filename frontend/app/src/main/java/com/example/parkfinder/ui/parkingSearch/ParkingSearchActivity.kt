@@ -577,6 +577,8 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<Pa
 
     val markerState = remember { mutableStateOf(initialPosition?.let { MarkerState(it) }) }
 
+    var expandedMarker by remember { mutableStateOf<Long?>(null) }
+
     LaunchedEffect(currentLocation) {
         currentLocation?.let { location ->
             val newPosition = LatLng(location.first, location.second)
@@ -602,8 +604,87 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<Pa
                 location = location,
                 address = parkingList[index].address,
                 imageUrl = parkingList[index].imageUrl,
-                onClick = {}
+                onClick = {
+                    expandedMarker = if (expandedMarker == parkingList[index].id) null else parkingList[index].id
+                },
+                isExpanded = expandedMarker == parkingList[index].id
             )
+        }
+    }
+}
+
+@Composable
+fun CustomMapMarker(
+    imageUrl: String?,
+    address: String,
+    location: Pair<Double, Double>,
+    onClick: () -> Unit,
+    isExpanded: Boolean
+) {
+    val newPosition = LatLng(location.first, location.second)
+    val markerState = remember { MarkerState(position = newPosition) }
+    val shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 0.dp)
+    val painter = rememberAsyncImagePainter(
+        ImageRequest.Builder(LocalContext.current)
+            .data(imageUrl)
+            .allowHardware(false)
+            .build()
+    )
+
+    MarkerComposable(
+        keys = arrayOf(address, painter.state, isExpanded),
+        state = markerState,
+        title = address,
+        anchor = Offset(0.5f, 1f),
+        onClick = {
+            onClick()
+            true
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .size(if (isExpanded) 100.dp else 48.dp)
+                .clip(shape)
+                .background(Color.White)
+                .padding(4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!imageUrl.isNullOrEmpty()) {
+                if (!isExpanded) {
+                    Image(
+                        painter = painter,
+                        contentDescription = "Parking Image",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painter,
+                            contentDescription = "Parking Image",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .weight(1f)
+                                .clip(RoundedCornerShape(16.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                        Text(
+                            text = address,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = address.take(1).uppercase(),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
         }
     }
 }
@@ -952,85 +1033,6 @@ fun ParkingCard(
             ) {
                 Text(
                     "Rezerviši"
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun CustomMapMarker(
-    imageUrl: String?,
-    address: String,
-    location: Pair<Double, Double>,
-    onClick: () -> Unit
-) {
-    val newPosition = LatLng(location.first, location.second)
-    val markerState = remember { MarkerState(position = newPosition) }
-    val shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 0.dp)
-    val painter = rememberAsyncImagePainter(
-        ImageRequest.Builder(LocalContext.current)
-            .data(imageUrl)
-            .allowHardware(false)
-            .build()
-    )
-    var expandMarker by remember {
-        mutableStateOf(false)
-    }
-
-    MarkerComposable(
-        keys = arrayOf(address, painter.state, expandMarker),
-        state = markerState,
-        title = address,
-        anchor = Offset(0.5f, 1f),
-        onClick = {
-            onClick()
-            expandMarker = !expandMarker
-            true
-        }
-    ) {
-        Box(
-            modifier = Modifier
-                .size(if (expandMarker) 100.dp else 48.dp)
-                .clip(shape)
-                .background(Color.White)
-                .padding(4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            if (!imageUrl.isNullOrEmpty()) {
-                if (!expandMarker) {
-                    Image(
-                        painter = painter,
-                        contentDescription = "Parking Image",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(16.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        Image(
-                            painter = painter,
-                            contentDescription = "Parking Image",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .weight(1f)
-                                .clip(RoundedCornerShape(16.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                        Text(
-                            text = address,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        )
-                    }
-                }
-            } else {
-                Text(
-                    text = address.take(1).uppercase(),
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.align(Alignment.Center)
                 )
             }
         }
