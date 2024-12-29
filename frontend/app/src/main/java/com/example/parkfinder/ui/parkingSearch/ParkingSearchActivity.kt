@@ -620,7 +620,9 @@ private fun LoadMap(
                 CustomMapMarker(
                     location = location,
                     parking = parkingList[index],
-                    navigateToParkingDetails = { navigateToParkingDetails(parkingList[index].id) },
+                    navigateToParkingDetails = {
+                        navigateToParkingDetails(parkingList[index].id)
+                   },
                     onClick = {
                         expandedMarker =
                             if (expandedMarker == parkingList[index].id) null else parkingList[index].id
@@ -641,8 +643,7 @@ fun CustomMapMarker(
     isExpanded: Boolean
 ) {
     val newPosition = LatLng(location.first, location.second)
-    //val markerState = remember { MarkerState(position = newPosition) }
-    val markerState = remember { derivedStateOf { MarkerState(position = newPosition) } }
+    val markerState = remember { MarkerState(position = newPosition) }
     val shape = RoundedCornerShape(16.dp)
     val painter = rememberAsyncImagePainter(
         ImageRequest.Builder(LocalContext.current)
@@ -654,7 +655,7 @@ fun CustomMapMarker(
 
     MarkerComposable(
         keys = arrayOf(parking.id, painter.state, isExpanded),
-        state = markerState.value,
+        state = markerState,
         title = parking.address,
         anchor = Offset(0.5f, 1f),
         zIndex = zIndex,
