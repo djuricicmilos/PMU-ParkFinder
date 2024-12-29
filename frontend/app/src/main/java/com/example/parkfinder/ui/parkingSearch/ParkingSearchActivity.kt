@@ -660,13 +660,17 @@ fun CustomMapMarker(
         anchor = Offset(0.5f, 1f),
         zIndex = zIndex,
         onClick = {
-            onClick()
+            if (!isExpanded) {
+                onClick()
+            } else {
+                navigateToParkingDetails()
+            }
             true
         }
     ) {
         Box(
             modifier = Modifier
-                .size(if (isExpanded) 220.dp else 48.dp)
+                .size(if (isExpanded) 200.dp else 48.dp)
                 .clip(shape)
                 .background(Color.White, shape)
                 .border(1.dp, Color.Gray.copy(alpha = 0.3f), shape)
@@ -689,8 +693,7 @@ fun CustomMapMarker(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(4.dp),
-                    verticalArrangement = Arrangement.SpaceBetween
+                        .padding(4.dp)
                 ) {
                     Text(
                         text = parking.name,
@@ -741,7 +744,7 @@ fun CustomMapMarker(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -760,27 +763,6 @@ fun CustomMapMarker(
                                 fontSize = 14.sp,
                                 color = if (parking.numOfFreeParkingPlaces == 0) Color.Red else Color.Green
                             )
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Button(
-                        onClick = { navigateToParkingDetails() },
-                        shape = RoundedCornerShape(5.dp),
-                        colors = ButtonColors(
-                            containerColor = Accent100,
-                            contentColor = White100,
-                            disabledContentColor = Dark100,
-                            disabledContainerColor = Gray100
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 50.dp),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Text(
-                            "Rezerviši"
                         )
                     }
                 }
