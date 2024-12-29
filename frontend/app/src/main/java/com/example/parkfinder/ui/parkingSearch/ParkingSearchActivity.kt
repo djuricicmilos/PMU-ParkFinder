@@ -12,7 +12,10 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +34,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.LocationSearching
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -53,7 +58,9 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,11 +75,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,6 +100,7 @@ import com.example.parkfinder.data.DTO.responses.reservation.ReservationDTO
 import com.example.parkfinder.data.models.ParkingPlace
 import com.example.parkfinder.ui.theme.Accent100
 import com.example.parkfinder.ui.theme.Dark100
+import com.example.parkfinder.ui.theme.Error100
 import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
@@ -565,8 +575,11 @@ private fun Init(
 }
 
 @Composable
-private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<ParkingResponse>)
-{
+private fun LoadMap(
+    currentLocation: Pair<Double, Double>?,
+    parkingList: List<ParkingResponse>,
+    navigateToParkingDetails: (Long) -> Unit
+) {
     val markerList = parkingList.map { Pair(it.latitude, it.longitude) }
 
     Log.d("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE", currentLocation.toString())
@@ -576,6 +589,8 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<Pa
     }
 
     val markerState = remember { mutableStateOf(initialPosition?.let { MarkerState(it) }) }
+
+    var expandedMarker by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(currentLocation) {
         currentLocation?.let { location ->
@@ -587,23 +602,171 @@ private fun LoadMap(currentLocation: Pair<Double, Double>?, parkingList: List<Pa
 
     GoogleMap(
         modifier = Modifier.fillMaxSize(),
-        cameraPositionState = cameraPositionState
+        cameraPositionState = cameraPositionState,
+        onMapClick = {
+            expandedMarker = null
+        }
     ) {
         markerState.value?.let {
             Marker(
                 state = it,
-                title = "New Location",
+                title = "Searched location",
                 snippet = currentLocation?.let { "LAT: ${it.first}, LNG: ${it.second}" } ?: "Unknown location"
             )
         }
 
         markerList.forEachIndexed { index, location ->
-            CustomMapMarker(
-                location = location,
-                address = parkingList[index].address,
-                imageUrl = parkingList[index].imageUrl,
-                onClick = {}
-            )
+            key(parkingList[index].id) {
+                CustomMapMarker(
+                    location = location,
+                    parking = parkingList[index],
+                    navigateToParkingDetails = {
+                        navigateToParkingDetails(parkingList[index].id)
+                   },
+                    onClick = {
+                        expandedMarker =
+                            if (expandedMarker == parkingList[index].id) null else parkingList[index].id
+                    },
+                    isExpanded = expandedMarker == parkingList[index].id
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CustomMapMarker(
+    parking: ParkingResponse,
+    location: Pair<Double, Double>,
+    onClick: () -> Unit,
+    navigateToParkingDetails: () -> Unit,
+    isExpanded: Boolean
+) {
+    val newPosition = LatLng(location.first, location.second)
+    val markerState = remember { MarkerState(position = newPosition) }
+    val shape = RoundedCornerShape(16.dp)
+    val painter = rememberAsyncImagePainter(
+        ImageRequest.Builder(LocalContext.current)
+            .data(parking.imageUrl)
+            .allowHardware(false)
+            .build()
+    )
+    val zIndex = if (isExpanded) 1f else 0f
+
+    MarkerComposable(
+        keys = arrayOf(parking.id, painter.state, isExpanded),
+        state = markerState,
+        title = parking.address,
+        anchor = Offset(0.5f, 1f),
+        zIndex = zIndex,
+        onClick = {
+            if (!isExpanded) {
+                onClick()
+            } else {
+                navigateToParkingDetails()
+            }
+            true
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .size(if (isExpanded) 200.dp else 48.dp)
+                .clip(shape)
+                .background(Color.White, shape)
+                .border(1.dp, Color.Gray.copy(alpha = 0.3f), shape)
+                .padding(8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!isExpanded)
+            {
+                Image(
+                    painter = painter,
+                    contentDescription = "Parking Image",
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(shape),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            else
+            {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(4.dp)
+                ) {
+                    Text(
+                        text = parking.name,
+                        style = TextStyle(
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            color = Color.Black
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (parking.imageUrl.isNotEmpty()) {
+                        Image(
+                            painter = painter,
+                            contentDescription = "Parking Image",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(80.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = "Location Icon",
+                            tint = Color.Gray,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = parking.address,
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                color = Color.DarkGray
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DirectionsCar,
+                            contentDescription = "Car Icon",
+                            tint = if (parking.numOfFreeParkingPlaces == 0) Color.Red else Color.Green,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Broj slobodnih mesta: ${parking.numOfFreeParkingPlaces ?: "N/A"}",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                color = if (parking.numOfFreeParkingPlaces == 0) Color.Red else Color.Green
+                            )
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -838,7 +1001,11 @@ fun NearestParkingsBottomSheet(
                 .padding(innerPadding)
         ) {
             Log.d("DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", currentLocation.toString())
-            LoadMap(currentLocation, parkingsList)
+            LoadMap(
+                currentLocation = currentLocation,
+                parkingList = parkingsList,
+                navigateToParkingDetails = navigateToParkingDetails
+            )
             Header(
                 navigator = navigator,
                 onSearch = onSearch,
@@ -952,85 +1119,6 @@ fun ParkingCard(
             ) {
                 Text(
                     "Rezerviši"
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun CustomMapMarker(
-    imageUrl: String?,
-    address: String,
-    location: Pair<Double, Double>,
-    onClick: () -> Unit
-) {
-    val newPosition = LatLng(location.first, location.second)
-    val markerState = remember { MarkerState(position = newPosition) }
-    val shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 0.dp)
-    val painter = rememberAsyncImagePainter(
-        ImageRequest.Builder(LocalContext.current)
-            .data(imageUrl)
-            .allowHardware(false)
-            .build()
-    )
-    var expandMarker by remember {
-        mutableStateOf(false)
-    }
-
-    MarkerComposable(
-        keys = arrayOf(address, painter.state, expandMarker),
-        state = markerState,
-        title = address,
-        anchor = Offset(0.5f, 1f),
-        onClick = {
-            onClick()
-            expandMarker = !expandMarker
-            true
-        }
-    ) {
-        Box(
-            modifier = Modifier
-                .size(if (expandMarker) 100.dp else 48.dp)
-                .clip(shape)
-                .background(Color.White)
-                .padding(4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            if (!imageUrl.isNullOrEmpty()) {
-                if (!expandMarker) {
-                    Image(
-                        painter = painter,
-                        contentDescription = "Parking Image",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(16.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        Image(
-                            painter = painter,
-                            contentDescription = "Parking Image",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .weight(1f)
-                                .clip(RoundedCornerShape(16.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                        Text(
-                            text = address,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        )
-                    }
-                }
-            } else {
-                Text(
-                    text = address.take(1).uppercase(),
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.align(Alignment.Center)
                 )
             }
         }
