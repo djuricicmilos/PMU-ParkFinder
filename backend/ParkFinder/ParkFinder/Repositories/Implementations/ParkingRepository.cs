@@ -2,6 +2,7 @@
 using ParkFinder.Data;
 using ParkFinder.Models;
 using ParkFinder.Repositories.Interfaces;
+using System.Globalization;
 
 namespace ParkFinder.Repositories.Implementations
 {
@@ -26,11 +27,12 @@ namespace ParkFinder.Repositories.Implementations
             }
 
             // Kreiraj WKT format za tačku (longitude, latitude umesto latitude, longitude)
-            var pointWKT = $"POINT({latitude} {longitude})";
-
+            //var pointWKT = $"POINT({latitude} {longitude})";
+            var pointWKT = $"POINT({latitude.ToString(CultureInfo.InvariantCulture)} {longitude.ToString(CultureInfo.InvariantCulture)})";
+            Console.WriteLine("VIDI OVDE ! ! ! ! ! " + pointWKT);
             // Koristi raw SQL upit sa pravilnim prosleđivanjem parametara
             var parkings = await dbContext.Parking
-                .FromSql($@"
+                .FromSqlInterpolated($@"
                 SELECT * FROM Parking
                 WHERE ST_Distance(ParkingGeometry, ST_PointFromText({pointWKT}, 4326)) <= {maxDistance}
                 ORDER BY ST_Distance(ParkingGeometry, ST_PointFromText({pointWKT}, 4326))")
