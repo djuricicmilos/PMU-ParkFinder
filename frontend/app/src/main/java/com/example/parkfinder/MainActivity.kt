@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,27 +14,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
-import com.example.parkfinder.data.DTO.responses.BaseResponse
-import com.example.parkfinder.data.DTO.responses.notification.NotificationResponse
-import com.example.parkfinder.ui.notification.NotificationDialog
-import com.example.parkfinder.ui.notification.NotificationViewModel
 import com.example.parkfinder.ui.theme.ParkFinderTheme
-import com.example.parkfinder.util.Constants.Companion.NOTIFICATION_URL
 import com.example.parkfinder.util.HubViewModel
 import com.example.parkfinder.util.SessionManager
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
-import com.microsoft.signalr.HubConnection
-import com.microsoft.signalr.HubConnectionBuilder
 
 class MainActivity : ComponentActivity() {
 
