@@ -106,14 +106,15 @@ namespace ParkFinder.Data
                 var amenity = properties.GetProperty("amenity").GetString();
                 var parkingType = properties.GetProperty("parking").GetString();*/
                 var name = properties.GetProperty("name").GetString();
-                
+                var address = properties.GetProperty("address").GetString();
+
 
                 // Create a new ParkingFeature object
                 var parkingFeature = new Parking
                 {
                     Id = index,
-                    Name = name != null ? name : "Parking " + index,
-                    Address = "Kralja Petra I",
+                    Name = string.IsNullOrWhiteSpace(name) ? "Parking " + index : name,
+                    Address = string.IsNullOrWhiteSpace(address) ? "Adresa trenutno nije dostupna" : address,
                     NumberOfFloors = 0,
                     ImageUrl = "https://i.ibb.co/m8WjwQn/parking.png",
                     ParkingGeometry = geometry

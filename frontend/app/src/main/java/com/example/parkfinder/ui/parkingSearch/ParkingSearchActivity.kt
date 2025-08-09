@@ -107,6 +107,7 @@ import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
+import com.example.parkfinder.ui.theme.Warning100
 import com.example.parkfinder.ui.theme.White100
 import com.example.parkfinder.util.Availability
 import com.example.parkfinder.util.HubViewModel
@@ -1061,6 +1062,12 @@ fun ParkingCard(
     parkingData: ParkingResponse,
     navigateToParkingDetails: (Long) -> Unit
 ) {
+    val parkingColor = when {
+        parkingData.numOfFreeParkingPlaces!! > 5 -> Success100   // puno slobodnih mesta
+        parkingData.numOfFreeParkingPlaces!! > 0 -> Warning100   // nekoliko mesta
+        else -> Error100                                       // nema mesta
+    }
+
     ElevatedCard (
         modifier = modifier
             .padding(vertical = 8.dp)
@@ -1108,14 +1115,18 @@ fun ParkingCard(
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
-                    )
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
                     parkingData.address,
                     style = TextStyle(
                         color = Gray30
-                    )
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Row(
@@ -1125,7 +1136,7 @@ fun ParkingCard(
                         modifier = Modifier
                             .width(20.dp)
                             .height(20.dp),
-                        tint = Success100
+                        tint = parkingColor
                     )
 
                     Spacer(
@@ -1133,9 +1144,9 @@ fun ParkingCard(
                     )
 
                     Text(
-                        "Broj slobodnih mesta: ${parkingData.numOfFreeParkingPlaces}",
+                        "Slobodno: ${parkingData.numOfFreeParkingPlaces}",
                         style = TextStyle(
-                            color = Success100
+                            color = parkingColor
                         )
                     )
                 }
