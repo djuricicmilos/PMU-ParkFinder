@@ -56,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
@@ -87,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
@@ -125,7 +127,8 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
-
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 @Composable
 fun ParkingSearchActivity(
     navigator: NavHostController,
@@ -152,6 +155,35 @@ fun ParkingSearchActivity(
 
     var nearestParkingsList by remember { mutableStateOf<List<ParkingResponse>>(emptyList()) }
     var predictionsList by remember { mutableStateOf<List<Prediction>>(emptyList()) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var shouldLocate by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (isLocationEnabled(context)) {
+                    setShowDialog(false) // sakrij dialog
+                    shouldLocate = true
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    if (shouldLocate) {
+        locateUser(
+            shouldGetNearest = false,
+            setLocation = setLocation,
+            getNearestParkings = getNearestParkings,
+            context = context
+        )
+        shouldLocate = false
+    }
 
     Log.d("SEARCHHHHHHHHHHHH", "121313")
 
@@ -349,9 +381,14 @@ fun locateUser(
         mutableStateOf(LocationServices.getFusedLocationProviderClient(context))
     }
 
-    val locationEnabled = isLocationEnabled(LocalContext.current)
-    if (!locationEnabled) {
-        isDialogVisible = true // Ako lokacija nije uključena, prikaži dijalog
+    val locationEnabled = isLocationEnabled(context)
+    LaunchedEffect(locationEnabled) {
+        // Poziva se samo kad se promeni status lokacije
+        if (!locationEnabled) {
+            isDialogVisible = true
+        } else {
+            isDialogVisible = false
+        }
     }
 
     if (isDialogVisible) {
