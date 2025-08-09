@@ -113,8 +113,8 @@ namespace ParkFinder.Data
                 var parkingFeature = new Parking
                 {
                     Id = index,
-                    Name = name != null ? name : "Parking " + index,
-                    Address = address != null ? address : "Adresa trenutno nije dostupna",
+                    Name = string.IsNullOrWhiteSpace(name) ? "Parking " + index : name,
+                    Address = string.IsNullOrWhiteSpace(address) ? "Adresa trenutno nije dostupna" : address,
                     NumberOfFloors = 0,
                     ImageUrl = "https://i.ibb.co/m8WjwQn/parking.png",
                     ParkingGeometry = geometry
