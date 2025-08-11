@@ -287,22 +287,18 @@ fun ParkingSearchActivity(
     }
 
     LaunchedEffect(parkingPlace.value) {
-        if(parkingPlace.value != null)
+        val updatedParkingPlace = parkingPlace.value
+        if(updatedParkingPlace != null)
         {
-            nearestParkingsList.let { parkings ->
-                for (parking in parkings) {
-                    if (parking.id == parkingPlace.value!!.parkingId) {
-                        if (parkingPlace.value!!.statusId == Availability.FREE.value)
-                        {
-                            parking.numOfFreeParkingPlaces = parking.numOfFreeParkingPlaces?.plus(1)
-                        }
-                        else
-                        {
-                            parking.numOfFreeParkingPlaces = parking.numOfFreeParkingPlaces?.minus(1)
-                        }
-
-                        break
+            nearestParkingsList = nearestParkingsList.map { parking ->
+                if (parking.id == updatedParkingPlace.parkingId) {
+                    val newCount = when (updatedParkingPlace.statusId) {
+                        Availability.FREE.value -> (parking.numOfFreeParkingPlaces ?: 0) + 1
+                        else -> (parking.numOfFreeParkingPlaces ?: 0) - 1
                     }
+                    parking.copy(numOfFreeParkingPlaces = newCount.coerceAtLeast(0))
+                } else {
+                    parking
                 }
             }
         }

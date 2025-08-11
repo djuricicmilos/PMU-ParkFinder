@@ -192,13 +192,8 @@ fun ParkingDetailsView(
                 )
             )
 
-            if (parkingPlace.statusId == Availability.FREE.value)
-            {
-                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.plus(1)
-            }
-            else
-            {
-                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.minus(1)
+            parkingDetails.numberOfFreePlaces = mutableParkingPlaces.count { place ->
+                place.status.id == Availability.FREE.value
             }
         }
     }
