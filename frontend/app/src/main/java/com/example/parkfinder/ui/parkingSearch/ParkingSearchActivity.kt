@@ -881,6 +881,7 @@ fun SearchBar(
                                     .padding(16.dp)
                                     .clickable {
                                         onSearch(it.description)
+                                        searchQuery = it.description
                                     }
                             ) {
                                 Text(it.description)
