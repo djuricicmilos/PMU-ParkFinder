@@ -17,6 +17,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.example.parkfinder.MainActivity
 import com.example.parkfinder.R
 import com.example.parkfinder.ui.notification.NotificationViewModel
 import com.example.parkfinder.util.Constants.Companion.NOTIFICATION_URL
@@ -360,6 +361,8 @@ class NavigationActivity : AppCompatActivity() {
         Log.d(TAG, errorMessage)
     }
 
+    // verovatno ce morati i ovo da se menja kao navigateToHomeActivity
+    // cet kaze da moze putExtra, ali mozda treba da se prilagodi i activityLauncher u AppNavHost-u
     private fun navigateToRateParkingPlace() {
         stopNavigation()
         val resultIntent = Intent()
@@ -369,11 +372,16 @@ class NavigationActivity : AppCompatActivity() {
     }
 
     private fun navigateToHomeActivity() {
+//        stopNavigation()
+//        val resultIntent = Intent()
+//        resultIntent.putExtra("navigationCancelled", true)
+//        setResult(RESULT_OK, resultIntent)
+//        finish() // End the activity
         stopNavigation()
-        val resultIntent = Intent()
-        resultIntent.putExtra("navigationCancelled", true)
-        setResult(RESULT_OK, resultIntent)
-        finish() // End the activity
+        val intent = Intent(this, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
