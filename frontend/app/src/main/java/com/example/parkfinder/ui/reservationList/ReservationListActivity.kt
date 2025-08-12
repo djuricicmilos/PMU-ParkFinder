@@ -95,7 +95,8 @@ fun ReservationListActivity(
                                 isActive = reservation.isActive,
                                 startTime = reservation.startTime,
                                 endTime = reservation.endTime,
-                                parkingId = reservation.parkingId
+                                parkingId = reservation.parkingId,
+                                parkingPlaceId = reservation.parkingPlaceId
                             )
                         )
                         sortByDescending { it.isActive }

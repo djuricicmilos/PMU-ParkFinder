@@ -62,6 +62,7 @@ import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceRespon
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
 import com.example.parkfinder.data.DTO.responses.reservation.ReservationDTO
 import com.example.parkfinder.data.models.Car
+import com.example.parkfinder.ui.notification.NotificationDialog
 import com.example.parkfinder.ui.parkingDetails.ParkingSpace
 import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceView
 import com.example.parkfinder.ui.theme.Accent100
@@ -185,6 +186,20 @@ fun showToast(msg: String, context: Context) {
     Log.d("ERROR: ", msg)
 }
 
+fun parseDateTime(input: String): LocalDateTime {
+    val possibleFormats = listOf(
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"),
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")
+    )
+
+    for (formatter in possibleFormats) {
+        try {
+            return LocalDateTime.parse(input, formatter)
+        } catch (_: Exception) { }
+    }
+    throw IllegalArgumentException("Nepoznat format datuma: $input")
+}
+
 @Composable
 fun ConfirmArrivalView(
     parkingDetails: ParkingResponse,
@@ -200,7 +215,8 @@ fun ConfirmArrivalView(
         Details(
             parkingDetails = parkingDetails,
             parkingPlace = parkingPlace,
-            reservation = reservation
+            reservation = reservation,
+            navigator = navigator
         )
     }
 }
@@ -249,7 +265,8 @@ private fun Header(navigator: NavHostController) {
 fun Details(
     parkingDetails: ParkingResponse,
     parkingPlace: ParkingPlaceResponse,
-    reservation: ReservationDTO
+    reservation: ReservationDTO,
+    navigator: NavHostController
 ) {
 
     var rating by remember { mutableStateOf(1f) }
@@ -326,16 +343,13 @@ fun Details(
                 .padding(vertical = 10.dp)
         )
 
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")
-        val start = LocalDateTime.parse(reservation.startTime, formatter)
-        val end = LocalDateTime.parse(reservation.endTime, formatter)
+        val start = parseDateTime(reservation.startTime)
+        val end = parseDateTime(reservation.endTime)
 
         val durationMillis = Duration.between(start, end).toMillis()
         LiveReservationProgress(
             totalTimeMillis = durationMillis, // 15 minuta
-            onTimeExpired = {
-                // logika kad istekne vreme (može navigate ili Toast)
-            }
+            navigator = navigator
         )
 
         Spacer(
@@ -458,22 +472,33 @@ fun ReservationProgressBar(
 @Composable
 fun LiveReservationProgress(
     totalTimeMillis: Long,
-    onTimeExpired: () -> Unit
+    navigator: NavHostController
 ) {
     var timeLeft by remember { mutableStateOf(totalTimeMillis) }
+    var showDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (timeLeft > 0) {
             kotlinx.coroutines.delay(1000) // svake sekunde smanjuj
             timeLeft -= 1000
         }
-        onTimeExpired()
+        showDialog = true
     }
 
     ReservationProgressBar(
         totalTimeMillis = totalTimeMillis,
         timeLeftMillis = timeLeft
     )
+
+    if (showDialog) {
+        NotificationDialog(
+            message = "Isteklo je vreme Vaše rezervacije.",
+            onDismiss = {
+                showDialog = false
+                navigator.navigate(NavTarget.HomeActivity.label)
+            }
+        )
+    }
 }
 
 @Composable
@@ -552,7 +577,8 @@ fun GreetingPreview() {
             imageUrl = "",
             parkingId = 1,
             numOfFreePlaces = 1,
-            isActive = false
+            isActive = false,
+            parkingPlaceId = 1
         )
 
         ConfirmArrivalView(

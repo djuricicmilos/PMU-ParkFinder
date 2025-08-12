@@ -150,7 +150,8 @@ fun HomeActivity(
                             startTime = reservation.startTime,
                             endTime = reservation.endTime,
                             isActive = reservation.isActive,
-                            parkingId = reservation.parkingId
+                            parkingId = reservation.parkingId,
+                            parkingPlaceId = reservation.parkingPlaceId
                         )
                     }
                     reservationList.value = activeReservations.toMutableList()
@@ -184,9 +185,6 @@ fun HomeActivity(
             onMapClick = {
                 navigator.navigate(NavTarget.ParkingSearchActivity.label)
             },
-            onReservationClick = { parkingId ->
-                navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + parkingId)
-            },
             navigator = navigator
         )
     }
@@ -218,7 +216,6 @@ private fun showToast(msg: String, context: Context) {
 fun DiscoverScreen(
     reservations: List<ReservationDTO>,
     onMapClick: () -> Unit,
-    onReservationClick: (Long) -> Unit,
     navigator: NavHostController
 ) {
     val categories = listOf("Aktivne", "Zavrsene", "Sve")
@@ -291,7 +288,7 @@ fun DiscoverScreen(
                 items(reservations) { res ->
                     FeaturedCard(
                         reservation = res,
-                        onReservationClick = onReservationClick
+                        navigator = navigator
                     )
                 }
             }
@@ -380,7 +377,7 @@ fun DiscoverScreen(
 @Composable
 fun FeaturedCard(
     reservation: ReservationDTO,
-    onReservationClick: (Long) -> Unit
+    navigator: NavHostController
 ) {
     Box(
         modifier = Modifier
@@ -388,7 +385,7 @@ fun FeaturedCard(
             .height(280.dp)
             .padding(end = 16.dp)
             .clip(RoundedCornerShape(20.dp))
-            .clickable { onReservationClick(reservation.parkingId) }
+            .clickable { navigator.navigate(NavTarget.ConfirmArrivalActivity.label + "/" + reservation.parkingId + "/" + reservation.parkingPlaceId + "/" + reservation.reservationId) }
     ) {
         Image(
             painter = rememberAsyncImagePainter(model = reservation.imageUrl),
