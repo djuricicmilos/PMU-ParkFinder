@@ -17,7 +17,8 @@ enum class Screen {
     RESERVATIONLIST,
     UPDATEPROFILE,
     PROFILE,
-    VERIFICATION
+    VERIFICATION,
+    CONFIRM_ARRIVAL
 }
 
 sealed class NavTarget(val label: String) {
@@ -38,4 +39,5 @@ sealed class NavTarget(val label: String) {
     object UpdateProfileActivity : NavTarget(Screen.UPDATEPROFILE.name)
     object ProfileActivity : NavTarget(Screen.PROFILE.name)
     object VerificationActivity : NavTarget(Screen.VERIFICATION.name)
+    object ConfirmArrivalActivity: NavTarget(Screen.CONFIRM_ARRIVAL.name)
 }

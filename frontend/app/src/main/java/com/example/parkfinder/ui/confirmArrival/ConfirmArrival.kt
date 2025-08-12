@@ -60,6 +60,8 @@ import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlaceStatus.ParkingPlaceStatusResponse
+import com.example.parkfinder.data.DTO.responses.reservation.ReservationDTO
+import com.example.parkfinder.data.models.Car
 import com.example.parkfinder.ui.parkingDetails.ParkingSpace
 import com.example.parkfinder.ui.rateParkingPlace.RateParkingPlaceView
 import com.example.parkfinder.ui.theme.Accent100
@@ -68,21 +70,47 @@ import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.White100
+import java.time.Duration
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Date
 
 @Composable
 fun ConfirmArrivalActivity(
     navigator: NavHostController,
     getParkingResult: MutableLiveData<BaseResponse<ParkingResponse>>,
-    getParkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>
+    getParkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>,
+    getReservationResult: MutableLiveData<BaseResponse<ReservationDTO>>
 ){
     val getParkingState by getParkingResult.observeAsState(initial = null)
     val getParkingPlaceState by getParkingPlaceResult.observeAsState(initial = null)
+    val getReservationState by getReservationResult.observeAsState(initial = null)
 
     var parkingDetails by remember { mutableStateOf<ParkingResponse?>(null) }
     var parkingPlace by remember { mutableStateOf<ParkingPlaceResponse?>(null) }
+    var reservation by remember { mutableStateOf<ReservationDTO?>(null) }
 
     val context = LocalContext.current
+
+    LaunchedEffect(getReservationState) {
+        when (val state = getReservationState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
+
+            is BaseResponse.Content -> {
+                reservation = state.data?.get(0)
+                stopLoading()
+            }
+
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
+            }
+        }
+    }
 
     LaunchedEffect(getParkingState) {
         when (val state = getParkingState) {
@@ -127,11 +155,14 @@ fun ConfirmArrivalActivity(
     ParkFinderTheme {
         parkingDetails?.let {
             parkingPlace?.let { it1 ->
-                ConfirmArrivalView(
-                    parkingDetails = it,
-                    parkingPlace = it1,
-                    navigator = navigator
-                )
+                reservation?.let { it2 ->
+                    ConfirmArrivalView(
+                        parkingDetails = it,
+                        parkingPlace = it1,
+                        reservation = it2,
+                        navigator = navigator
+                    )
+                }
             }
         }
     }
@@ -158,6 +189,7 @@ fun showToast(msg: String, context: Context) {
 fun ConfirmArrivalView(
     parkingDetails: ParkingResponse,
     parkingPlace: ParkingPlaceResponse,
+    reservation: ReservationDTO,
     navigator: NavHostController
 ) {
     Column(
@@ -167,7 +199,9 @@ fun ConfirmArrivalView(
 
         Details(
             parkingDetails = parkingDetails,
-            parkingPlace = parkingPlace)
+            parkingPlace = parkingPlace,
+            reservation = reservation
+        )
     }
 }
 
@@ -214,7 +248,8 @@ private fun Header(navigator: NavHostController) {
 @Composable
 fun Details(
     parkingDetails: ParkingResponse,
-    parkingPlace: ParkingPlaceResponse
+    parkingPlace: ParkingPlaceResponse,
+    reservation: ReservationDTO
 ) {
 
     var rating by remember { mutableStateOf(1f) }
@@ -291,8 +326,13 @@ fun Details(
                 .padding(vertical = 10.dp)
         )
 
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")
+        val start = LocalDateTime.parse(reservation.startTime, formatter)
+        val end = LocalDateTime.parse(reservation.endTime, formatter)
+
+        val durationMillis = Duration.between(start, end).toMillis()
         LiveReservationProgress(
-            totalTimeMillis = 15 * 60 * 1000L, // 15 minuta
+            totalTimeMillis = durationMillis, // 15 minuta
             onTimeExpired = {
                 // logika kad istekne vreme (može navigate ili Toast)
             }
@@ -503,9 +543,22 @@ fun GreetingPreview() {
             floorNumber = 1
         )
 
+        var reservationDTO = ReservationDTO(
+            startTime = "2025-08-11 16:42:56.000000",
+            endTime = "2025-08-11 16:47:56.000000",
+            reservationId = 1,
+            parkingAdress = "",
+            parkingName = "",
+            imageUrl = "",
+            parkingId = 1,
+            numOfFreePlaces = 1,
+            isActive = false
+        )
+
         ConfirmArrivalView(
             parkingDetails = parkingDetails,
             parkingPlace = parkingPlace,
+            reservation = reservationDTO,
             navigator = NavHostController(context)
         )
     }

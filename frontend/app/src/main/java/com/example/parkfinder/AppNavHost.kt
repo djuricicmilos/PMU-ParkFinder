@@ -30,6 +30,8 @@ import com.example.parkfinder.ui.carList.CarListActivity
 import com.example.parkfinder.ui.carList.CarListViewModel
 import com.example.parkfinder.ui.changePassword.ChangePasswordActivity
 import com.example.parkfinder.ui.changePassword.ChangePasswordViewModel
+import com.example.parkfinder.ui.confirmArrival.ConfirmArrivalActivity
+import com.example.parkfinder.ui.confirmArrival.ConfirmArrivalViewModel
 import com.example.parkfinder.ui.home.HomeActivity
 import com.example.parkfinder.ui.home.HomeViewModel
 import com.example.parkfinder.ui.login.LoginActivity
@@ -602,6 +604,50 @@ fun AppNavHost(
                 val intent = Intent(context, NavigationActivity::class.java)
                 activityLauncher.launch(intent)
             }
+        }
+
+        composable( route = NavTarget.ConfirmArrivalActivity.label + "/{parkingPlaceId}/{parkingId}/{reservationId}") { backStackEntry ->
+            val viewModel = viewModel<ConfirmArrivalViewModel>()
+
+            val context = LocalContext.current
+            val token = SessionManager.getToken(context)
+            val userId = SessionManager.getUserIdFromToken(token)
+
+            val parkingIdString = backStackEntry.arguments?.getString("parkingId")
+            val parkingId = parkingIdString?.toLongOrNull()
+
+            val parkingPlaceIdString = backStackEntry.arguments?.getString("parkingPlaceId")
+            val parkingPlaceId = parkingPlaceIdString?.toLongOrNull()
+
+            val reservationIdString = backStackEntry.arguments?.getString("reservationId")
+            val reservationId = reservationIdString?.toLongOrNull()
+
+            Log.d("RATE PARKING PLACE: PARKING ID", parkingId.toString())
+            Log.d("RATE PARKING PLACE: PARKING PLACE ID", parkingPlaceId.toString())
+            Log.d("RATE PARKING PLACE: PARKING PLACE ID", reservationId.toString())
+
+            if (token != null) {
+                Log.d("TOKEN", token)
+            }
+            Log.d("USERID", userId.toString())
+
+            val isDataLoaded = remember { mutableStateOf(false) }
+
+            LaunchedEffect(userId) {
+                if (userId != 0L && parkingId != null && reservationId != null && parkingPlaceId != null && !isDataLoaded.value) {
+                    viewModel.getParking(parkingId)
+                    viewModel.getParkingPlace(parkingPlaceId)
+                    viewModel.getReservationById(reservationId)
+                    isDataLoaded.value = true
+                }
+            }
+
+            ConfirmArrivalActivity(
+                navigator = navController,
+                getParkingResult = viewModel.getParkingResult,
+                getParkingPlaceResult = viewModel.getParkingPlaceResult,
+                getReservationResult = viewModel.reservationResult
+            )
         }
     }
 }
