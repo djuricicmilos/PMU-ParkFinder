@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,6 +61,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
 import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
 import com.example.parkfinder.data.DTO.responses.BaseResponse
@@ -82,10 +86,17 @@ import com.example.parkfinder.ui.theme.Reserved50
 import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.Taken100
 import com.example.parkfinder.ui.theme.Taken50
+import com.example.parkfinder.ui.theme.Warning100
 import com.example.parkfinder.ui.theme.White100
+import com.example.parkfinder.ui.theme.errorLight
 import com.example.parkfinder.util.Availability
 import com.example.parkfinder.util.SessionManager
+import java.text.SimpleDateFormat
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ParkingDetailsActivity(
@@ -181,13 +192,8 @@ fun ParkingDetailsView(
                 )
             )
 
-            if (parkingPlace.statusId == Availability.FREE.value)
-            {
-                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.plus(1)
-            }
-            else
-            {
-                parkingDetails.numberOfFreePlaces = parkingDetails.numberOfFreePlaces?.minus(1)
+            parkingDetails.numberOfFreePlaces = mutableParkingPlaces.count { place ->
+                place.status.id == Availability.FREE.value
             }
         }
     }
@@ -262,6 +268,49 @@ fun Details(
     onFloorChange: (Int) -> Unit,
     currentFloor: Int,
     numOfFloors: Int) {
+
+    val availabilityColor = when {
+        parkingDetails.numberOfFreePlaces!! > 5 -> Success100   // puno slobodnih mesta
+        parkingDetails.numberOfFreePlaces!! > 0 -> Warning100   // nekoliko mesta
+        else -> Error100                                       // nema mesta
+    }
+
+    val now = Date()
+
+    // Formatter za HH:mm format
+    val timeFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
+    val formattedOpening = timeFormatter.format(parkingDetails.openingTime)
+    val formattedClosing = timeFormatter.format(parkingDetails.closingTime)
+
+    // Pretvori u LocalTime zbog poređenja
+    val openingLocalTime = parkingDetails.openingTime.toInstant()
+        .atZone(ZoneId.systemDefault())
+        .toLocalTime()
+    val closingLocalTime = parkingDetails.closingTime.toInstant()
+        .atZone(ZoneId.systemDefault())
+        .toLocalTime()
+    val nowLocalTime = now.toInstant()
+        .atZone(ZoneId.systemDefault())
+        .toLocalTime()
+
+    // Provera da li je otvoren (uz podršku rada preko ponoći)
+    val isOpen = if (closingLocalTime.isAfter(openingLocalTime)) {
+        nowLocalTime.isAfter(openingLocalTime) && nowLocalTime.isBefore(closingLocalTime)
+    } else {
+        nowLocalTime.isAfter(openingLocalTime) || nowLocalTime.isBefore(closingLocalTime)
+    }
+
+    val displayText = if (isOpen) {
+        "Otvoreno • $formattedOpening - $formattedClosing"
+    } else {
+        "Zatvoreno • $formattedOpening - $formattedClosing"
+    }
+
+    val timeColor = when {
+        isOpen -> Success100
+        else -> Error100
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -281,17 +330,35 @@ fun Details(
             modifier = Modifier.height(10.dp)
         )
 
+//        Box(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .height(150.dp)
+//                .clip(RoundedCornerShape(8.dp))
+//        ) {
+//            Image(
+//                painter = rememberAsyncImagePainter(parkingDetails.imageUrl),
+//                contentDescription = "Parking image",
+//                contentScale = ContentScale.FillWidth,
+//                modifier = Modifier.matchParentSize()
+//            )
+//        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(150.dp)
+                .aspectRatio(16f / 9f) // 16:9 proporcija
                 .clip(RoundedCornerShape(8.dp))
         ) {
-            Image(
-                painter = painterResource(R.drawable.parking),
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data("https://i.ibb.co/m8WjwQn/parking.png")
+                    .crossfade(true) // fade-in efekat
+                    .build(),
+                placeholder = painterResource(R.drawable.parking),
+                error = painterResource(R.drawable.parking),
                 contentDescription = "Parking image",
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier.matchParentSize()
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
@@ -323,7 +390,8 @@ fun Details(
         ) {
             Icon(
                 Icons.Default.AccessTime,
-                contentDescription = ""
+                contentDescription = "",
+                tint = timeColor
             )
 
             Spacer(
@@ -331,9 +399,10 @@ fun Details(
             )
 
             Text(
-                parkingDetails.openingTime.toString(),
+                displayText,
                 style = TextStyle(
-                    fontSize = 16.sp
+                    fontSize = 16.sp,
+                    color = timeColor
                 )
             )
         }
@@ -344,7 +413,7 @@ fun Details(
             Icon(
                 Icons.Default.DirectionsCar,
                 contentDescription = "",
-                tint = Success100
+                tint = availabilityColor
             )
 
             Spacer(
@@ -355,7 +424,7 @@ fun Details(
                 "Broj slobodnih mesta: " + parkingDetails.numberOfFreePlaces.toString(),
                 style = TextStyle(
                     fontSize = 16.sp,
-                    color = if(parkingDetails.numberOfFreePlaces == 0) Error100 else Success100
+                    color = availabilityColor
                 )
             )
         }
