@@ -76,14 +76,28 @@ fun AppNavHost(
             val navigationCancelled =
                 result.data?.getBooleanExtra("navigationCancelled", false) ?: false
 
-            if (navigationComplete)
-            {
-                navController.navigate(NavTarget.RateParkingPlaceActivity.label)
+            if (navigationComplete) {
+                navController.navigate(NavTarget.RateParkingPlaceActivity.label) {
+                    popUpTo(NavTarget.NavigationActivity.label) { inclusive = true }
+                    launchSingleTop = true
+                }
+                navController.popBackStack(NavTarget.NavigationActivity.label, inclusive = true)
+            } else if (navigationCancelled) {
+                navController.navigate(NavTarget.HomeActivity.label) {
+                    popUpTo(NavTarget.NavigationActivity.label) { inclusive = true }
+                    launchSingleTop = true
+                }
+                navController.popBackStack(NavTarget.NavigationActivity.label, inclusive = true)
             }
-            else if(navigationCancelled)
-            {
-                navController.navigate(NavTarget.HomeActivity.label)
-            }
+
+//            if (navigationComplete)
+//            {
+//                navController.navigate(NavTarget.RateParkingPlaceActivity.label)
+//            }
+//            else if(navigationCancelled)
+//            {
+//                navController.navigate(NavTarget.HomeActivity.label)
+//            }
         }
     }
 
