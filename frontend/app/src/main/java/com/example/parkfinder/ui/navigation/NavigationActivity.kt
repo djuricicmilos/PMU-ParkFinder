@@ -54,6 +54,8 @@ class NavigationActivity : AppCompatActivity() {
 
     private var mArrivalListener: Navigator.ArrivalListener? = null
 
+    private var parkingId = "0";
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.navigation)
@@ -64,6 +66,10 @@ class NavigationActivity : AppCompatActivity() {
             Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                 it
             )
+        }
+
+        SessionManager.getValue(this, "parkingId")?.let {
+            parkingId = it
         }
 
         onBackPressedDispatcher.addCallback(this) {
@@ -130,10 +136,10 @@ class NavigationActivity : AppCompatActivity() {
         val builder = AlertDialog.Builder(this)
         builder.setTitle("Obaveštenje")
             .setMessage(message)
-            .setPositiveButton("OK") { dialog, _ ->
+            .setPositiveButton("Nazad na parking") { dialog, _ ->
                 dialog.dismiss()
                 notificationViewModel.dismissNotification()
-                navigateToHomeActivity()
+                navigateToParkingDetailsActivity()
             }
             .setCancelable(false)
         val alertDialog = builder.create()
@@ -375,6 +381,15 @@ class NavigationActivity : AppCompatActivity() {
         stopNavigation()
         val resultIntent = Intent()
         resultIntent.putExtra("navigationCancelled", true)
+        setResult(RESULT_OK, resultIntent)
+        finish() // End the activity
+    }
+
+    private fun navigateToParkingDetailsActivity() {
+        stopNavigation()
+        val resultIntent = Intent()
+        resultIntent.putExtra("reservationCancelled", true)
+        resultIntent.putExtra("parkingId", parkingId)
         setResult(RESULT_OK, resultIntent)
         finish() // End the activity
     }
