@@ -372,23 +372,16 @@ class NavigationActivity : AppCompatActivity() {
     }
 
     private fun navigateToHomeActivity() {
-//        stopNavigation()
-//        val resultIntent = Intent()
-//        resultIntent.putExtra("navigationCancelled", true)
-//        setResult(RESULT_OK, resultIntent)
-//        finish() // End the activity
         stopNavigation()
-        val intent = Intent(this, MainActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
-        finish()
+        val resultIntent = Intent()
+        resultIntent.putExtra("navigationCancelled", true)
+        setResult(RESULT_OK, resultIntent)
+        finish() // End the activity
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.home -> {
-                Toast.makeText(this, "Dugme pritisnuto!", Toast.LENGTH_SHORT).show()
-                //navigateToHomeActivity()
                 showExitConfirmationDialog()
                 true
             }

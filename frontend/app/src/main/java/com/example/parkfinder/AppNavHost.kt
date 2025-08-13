@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navOptions
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
@@ -77,27 +78,16 @@ fun AppNavHost(
                 result.data?.getBooleanExtra("navigationCancelled", false) ?: false
 
             if (navigationComplete) {
-                navController.navigate(NavTarget.RateParkingPlaceActivity.label) {
-                    popUpTo(NavTarget.NavigationActivity.label) { inclusive = true }
+                navController.navigate(NavTarget.RateParkingPlaceActivity.label, navOptions = navOptions {
+                    popUpTo(NavTarget.RateParkingPlaceActivity.label) { inclusive = false }
                     launchSingleTop = true
-                }
-                navController.popBackStack(NavTarget.NavigationActivity.label, inclusive = true)
+                })
             } else if (navigationCancelled) {
-                navController.navigate(NavTarget.HomeActivity.label) {
-                    popUpTo(NavTarget.NavigationActivity.label) { inclusive = true }
+                navController.navigate(NavTarget.HomeActivity.label, navOptions = navOptions {
+                    popUpTo(NavTarget.HomeActivity.label) { inclusive = false }
                     launchSingleTop = true
-                }
-                navController.popBackStack(NavTarget.NavigationActivity.label, inclusive = true)
+                })
             }
-
-//            if (navigationComplete)
-//            {
-//                navController.navigate(NavTarget.RateParkingPlaceActivity.label)
-//            }
-//            else if(navigationCancelled)
-//            {
-//                navController.navigate(NavTarget.HomeActivity.label)
-//            }
         }
     }
 
