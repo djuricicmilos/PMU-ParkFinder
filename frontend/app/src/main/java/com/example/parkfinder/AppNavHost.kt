@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navOptions
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
@@ -76,13 +77,26 @@ fun AppNavHost(
             val navigationCancelled =
                 result.data?.getBooleanExtra("navigationCancelled", false) ?: false
 
-            if (navigationComplete)
-            {
-                navController.navigate(NavTarget.RateParkingPlaceActivity.label)
-            }
-            else if(navigationCancelled)
-            {
-                navController.navigate(NavTarget.HomeActivity.label)
+            val reservationCancelled =
+                result.data?.getBooleanExtra("reservationCancelled", false) ?: false
+
+            if (navigationComplete) {
+                navController.navigate(NavTarget.RateParkingPlaceActivity.label, navOptions = navOptions {
+                    popUpTo(NavTarget.RateParkingPlaceActivity.label) { inclusive = false }
+                    launchSingleTop = true
+                })
+            } else if (navigationCancelled) {
+                navController.navigate(NavTarget.HomeActivity.label, navOptions = navOptions {
+                    popUpTo(NavTarget.HomeActivity.label) { inclusive = false }
+                    launchSingleTop = true
+                })
+            } else if (reservationCancelled) {
+                val parkingId = result.data?.getStringExtra("parkingId") ?: "0"
+                navController.navigate(NavTarget.ParkingDetailsActivity.label + "/" + parkingId, navOptions = navOptions {
+                    popUpTo(NavTarget.ParkingDetailsActivity.label + "/" + parkingId) { inclusive = false }
+                    launchSingleTop = true
+                    restoreState = true
+                })
             }
         }
     }
@@ -310,6 +324,8 @@ fun AppNavHost(
                     }
 
                     isDataLoaded.value = true
+
+                    SessionManager.saveString(context, "parkingId", parkingIdString)
                 }
             }
 

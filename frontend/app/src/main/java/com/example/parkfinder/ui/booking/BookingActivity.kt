@@ -117,6 +117,9 @@ fun BookingActivity(
                 stopLoading()
 
                 distanceMatrixValue = state.data?.get(0)
+
+                distanceMatrixValue?.duration?.text?.let { addTimeToCurrentTime(it) }
+                    ?.let { SessionManager.saveString(context, "reservationDuration", it) }
             }
             is BaseResponse.Error -> {
                 processError(state.message, context)

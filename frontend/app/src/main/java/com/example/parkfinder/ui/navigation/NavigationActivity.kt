@@ -5,15 +5,19 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.example.parkfinder.MainActivity
 import com.example.parkfinder.R
 import com.example.parkfinder.ui.notification.NotificationViewModel
 import com.example.parkfinder.util.Constants.Companion.NOTIFICATION_URL
@@ -48,6 +52,10 @@ class NavigationActivity : AppCompatActivity() {
     private val notificationViewModel: NotificationViewModel by viewModels()
     private lateinit var hubConnection: HubConnection
 
+    private var mArrivalListener: Navigator.ArrivalListener? = null
+
+    private var parkingId = "0";
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.navigation)
@@ -58,6 +66,18 @@ class NavigationActivity : AppCompatActivity() {
             Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                 it
             )
+        }
+
+        SessionManager.getValue(this, "parkingId")?.let {
+            parkingId = it
+        }
+
+        onBackPressedDispatcher.addCallback(this) {
+            showExitConfirmationDialog()
+        }
+
+        SessionManager.getValue(this, "reservationDuration")?.let {
+            supportActionBar?.title = "Rezervacija ističe u $it"
         }
 
         // Initialize the Navigation SDK.
@@ -116,10 +136,10 @@ class NavigationActivity : AppCompatActivity() {
         val builder = AlertDialog.Builder(this)
         builder.setTitle("Obaveštenje")
             .setMessage(message)
-            .setPositiveButton("OK") { dialog, _ ->
+            .setPositiveButton("Nazad na parking") { dialog, _ ->
                 dialog.dismiss()
                 notificationViewModel.dismissNotification()
-                navigateToHomeActivity()
+                navigateToParkingDetailsActivity()
             }
             .setCancelable(false)
         val alertDialog = builder.create()
@@ -298,7 +318,7 @@ class NavigationActivity : AppCompatActivity() {
      * navigation events occur.
      */
     private fun registerNavigationListeners() {
-        val mArrivalListener =
+        mArrivalListener =
             Navigator.ArrivalListener { arrivalEvent ->
                 displayMessage(
                     "onArrival: You've arrived at a waypoint: "
@@ -347,7 +367,10 @@ class NavigationActivity : AppCompatActivity() {
         Log.d(TAG, errorMessage)
     }
 
+    // verovatno ce morati i ovo da se menja kao navigateToHomeActivity
+    // cet kaze da moze putExtra, ali mozda treba da se prilagodi i activityLauncher u AppNavHost-u
     private fun navigateToRateParkingPlace() {
+        stopNavigation()
         val resultIntent = Intent()
         resultIntent.putExtra("navigationComplete", true)
         setResult(RESULT_OK, resultIntent)
@@ -355,10 +378,67 @@ class NavigationActivity : AppCompatActivity() {
     }
 
     private fun navigateToHomeActivity() {
+        stopNavigation()
         val resultIntent = Intent()
         resultIntent.putExtra("navigationCancelled", true)
         setResult(RESULT_OK, resultIntent)
         finish() // End the activity
+    }
+
+    private fun navigateToParkingDetailsActivity() {
+        stopNavigation()
+        val resultIntent = Intent()
+        resultIntent.putExtra("reservationCancelled", true)
+        resultIntent.putExtra("parkingId", parkingId)
+        setResult(RESULT_OK, resultIntent)
+        finish() // End the activity
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.home -> {
+                showExitConfirmationDialog()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun showExitConfirmationDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Izlazak iz navigacije")
+            .setMessage("Da li zaista želiš da izađeš?\nPritiskom na opciju 'Da' trenutna ruta će biti izgubljena i nećeš moći da se vratiš.")
+            .setPositiveButton("Da") { dialog, _ ->
+                dialog.dismiss()
+                navigateToHomeActivity()
+            }
+            .setNegativeButton("Ne") { dialog, _ ->
+                dialog.dismiss()
+                // Ne radi ništa, samo zatvori dijalog
+            }
+            .create()
+            .show()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.navigation_menu, menu)
+        return true
+    }
+
+    private fun stopNavigation() {
+        mNavigator?.stopGuidance()        // Zaustavi navigaciju
+
+        mArrivalListener?.let {
+            mNavigator?.removeArrivalListener(it)  // Ukloni listener
+            mArrivalListener = null
+        }
+
+        mNavigator = null
+
+        mNavFragment?.let {
+            supportFragmentManager.beginTransaction().remove(it).commitAllowingStateLoss()
+        }
+        mNavFragment = null
     }
 
     companion object {
