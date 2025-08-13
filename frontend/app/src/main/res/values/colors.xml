@@ -2,8 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="darkAccent">#FFB6990B</color>
-    <color name="accent">#FFFBD827</color>
+    <color name="darkAccent">#FF00472D</color>
+    <color name="accent">#FF005437</color>
     <color name="dark">#2E2D2D</color>
     <color name="gray">#E4E4E4</color>
     <color name="error">#F06262</color>
