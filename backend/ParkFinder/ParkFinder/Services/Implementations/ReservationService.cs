@@ -203,13 +203,13 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
-        public async Task<BaseResponse<ReservationResponse>> GetReservationById(long id)
+        public async Task<BaseResponse<GetReservationByIdResponse>> GetReservationById(long id)
         {
             var reservation = await reservationRepository.GetReservationById(id);
             
             if (reservation == null)
             {
-                return new BaseResponse<ReservationResponse>
+                return new BaseResponse<GetReservationByIdResponse>
                 {
                     IsSuccess = false,
                     Message = "Reservacija ne postoji.",
@@ -218,16 +218,19 @@ namespace ParkFinder.Services.Implementations
             }
             else
             {
-                var reservationResponse = new ReservationResponse
+                var parkingPlace = await parkingRepository.GetParkingPlaceById(reservation.ParkingPlaceId);
+
+                var reservationResponse = new GetReservationByIdResponse
                 {
                     UserId = reservation.UserId,
                     ParkingPlaceId = reservation.ParkingPlaceId,
+                    ParkingId = parkingPlace.ParkingId,
                     StartTime = reservation.StartTime,
                     EndTime = reservation.EndTime,
                     IsActive = reservation.IsActive,
                 };
 
-                return new BaseResponse<ReservationResponse>
+                return new BaseResponse<GetReservationByIdResponse>
                 {
                     IsSuccess = true,
                     Message = "Reservacija je uspešno pronadjena.",
