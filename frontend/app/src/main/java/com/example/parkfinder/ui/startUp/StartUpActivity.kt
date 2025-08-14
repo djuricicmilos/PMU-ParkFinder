@@ -36,11 +36,78 @@ import com.example.parkfinder.ui.theme.Success100
 import com.example.parkfinder.ui.theme.secondaryLight
 
 @Composable
-fun StartUpActivity(navigator: NavHostController)
-{
+fun StartUpActivity(navigator: NavHostController) {
     ParkFinderTheme {
-        Logo()
-        MainActivityContent(navigator = navigator)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 30.dp),
+            verticalArrangement = Arrangement.SpaceBetween, // gornji sadržaj gore, dugmad dole
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Gornji deo: logo + slika + tekst
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Logo()
+                Spacer(modifier = Modifier.height(50.dp))
+                Image(
+                    painter = painterResource(id = R.drawable.parkingcar),
+                    contentDescription = "",
+                    modifier = Modifier
+                        .height(300.dp)
+                        .width(300.dp)
+                        .padding(top = 20.dp)
+                )
+
+                val gradientColors = listOf(Dark100, DarkAccent100, Success100, secondaryLight)
+                Text(
+                    text = "Vaš \npartner za \nlakše parkiranje.",
+                    style = TextStyle(
+                        brush = Brush.linearGradient(colors = gradientColors),
+                        fontSize = 45.sp
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp)
+                )
+            }
+
+            // Donji deo: dugmad
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Button(
+                    onClick = { navigator.navigate(NavTarget.LoginActivity.label) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(5.dp)
+                ) {
+                    Text(
+                        "PRIJAVA",
+                        style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedButton(
+                    onClick = { navigator.navigate(NavTarget.RegistrationActivity.label) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(5.dp)
+                ) {
+                    Text(
+                        "REGISTRACIJA",
+                        style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(30.dp)) // razmak od dna
+            }
+        }
     }
 }
 
@@ -50,7 +117,7 @@ fun Logo() {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 70.dp)
+            .padding(top = 80.dp)
     ) {
         Row() {
             Text(
@@ -68,102 +135,5 @@ fun Logo() {
                     fontSize = 25.sp)
             )
         }
-    }
-}
-
-@Composable
-private fun MainActivityContent(navigator: NavHostController) {
-    Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                horizontal = 30.dp)
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.parkingcar),
-            contentDescription = "",
-            modifier = Modifier
-                .height(300.dp)
-                .width(300.dp)
-        )
-
-        val gradientColors = listOf(Dark100, DarkAccent100, Success100, secondaryLight /*...*/)
-
-        Text(
-            text = "Vaš \npartner za \nlakše parkiranje.",
-            style = TextStyle(
-                brush = Brush.linearGradient(
-                    colors = gradientColors
-                ),
-                fontSize = 45.sp
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .padding(top = 30.dp)
-        )
-    }
-
-    Column(
-        verticalArrangement = Arrangement.Bottom,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                horizontal = 30.dp)
-    ) {
-
-        Button(
-            onClick = {
-                navigator.navigate(NavTarget.LoginActivity.label)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            shape = RoundedCornerShape(5.dp)
-        ) {
-            Text("PRIJAVA",
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        }
-
-        Spacer(
-            modifier = Modifier.height(10.dp)
-        )
-
-        OutlinedButton(
-            onClick = {
-                navigator.navigate(NavTarget.RegistrationActivity.label)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            shape = RoundedCornerShape(5.dp)
-        ) {
-            Text("REGISTRACIJA",
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        }
-
-        Spacer(
-            modifier = Modifier.height(70.dp)
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun StartUpActivityPreview() {
-    ParkFinderTheme {
-        Logo()
-        MainActivityContent(navigator = NavHostController(LocalContext.current))
     }
 }

@@ -59,44 +59,51 @@ fun ProfileActivity(
     profileResult: MutableLiveData<BaseResponse<ProfileResponse>>
 ){
     ParkFinderTheme {
-        Header(navigator = navigator)
-        UserInfo(
-            profileResult = profileResult,
-            navigator = navigator
-        )
+        Column {
+            Header(navigator = navigator)
+            UserInfo(
+                profileResult = profileResult,
+                navigator = navigator
+            )
+        }
     }
 }
 
 @Composable
 private fun Header(navigator: NavHostController) {
-    Column(){
-        IconButton( onClick = { navigator.navigate(NavTarget.HomeActivity.label) }) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        // Back dugme levo
+        IconButton(
+            onClick = { navigator.navigate(NavTarget.HomeActivity.label) },
+            modifier = Modifier.align(Alignment.CenterStart)
+        ) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "")
+                contentDescription = ""
+            )
         }
-    }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 13.dp)
-    ){
-        Row() {
+        // Naslov centriran
+        Row {
             Text(
                 "Park.",
                 color = Dark100,
                 style = TextStyle(
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp)
+                    fontSize = 20.sp
+                )
             )
             Text(
                 "finder",
                 color = Accent100,
                 style = TextStyle(
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp)
+                    fontSize = 20.sp
+                )
             )
         }
     }
@@ -114,7 +121,7 @@ private fun UserInfo(
             .fillMaxSize()
             .padding(horizontal = 30.dp)
     ) {
-        Spacer(modifier = Modifier.height(86.dp))
+        Spacer(modifier = Modifier.height(20.dp))
         // Account Information Header
         Text(
             "Informacije o nalogu",
@@ -123,7 +130,7 @@ private fun UserInfo(
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             ),
-            modifier = Modifier.padding(bottom = 54.dp)
+            modifier = Modifier.padding(bottom = 40.dp)
         )
 
         profileData?.let { response ->
@@ -167,14 +174,12 @@ private fun UserInfo(
 
                             Text("Profilna slika", style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Medium))
                         }
-                        Spacer(modifier = Modifier.height(44.dp))
+                        Spacer(modifier = Modifier.height(25.dp))
 
                         InfoField(icon = Icons.Default.Person, label = "Ime", value = it.name+" "+it.lastName)
                         InfoField(icon = Icons.Default.Email, label = "Email", value = it.email)
                         InfoField(icon = Icons.Default.Lock, label = "Šifra", value = "********")
                         InfoField(icon = Icons.Default.Phone, label = "Broj telefona", value =  it.phoneNumber)
-
-
                     }
                 }
                 is BaseResponse.Error -> {
@@ -186,8 +191,7 @@ private fun UserInfo(
             }
         }
 
-
-        Spacer(modifier = Modifier.height(82.dp))
+        Spacer(modifier = Modifier.height(30.dp))
 
         // Edit Button
         Button(
