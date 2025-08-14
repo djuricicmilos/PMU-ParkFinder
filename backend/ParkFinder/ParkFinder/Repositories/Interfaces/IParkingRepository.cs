@@ -1,5 +1,4 @@
-﻿using ParkFinder.DTOs.Responses.Parking;
-using ParkFinder.Models;
+﻿using ParkFinder.Models;
 
 namespace ParkFinder.Repositories.Interfaces
 {

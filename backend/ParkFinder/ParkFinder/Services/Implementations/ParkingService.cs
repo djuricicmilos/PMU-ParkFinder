@@ -1,5 +1,7 @@
 ﻿using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.Parking;
+using ParkFinder.Models;
+using ParkFinder.Repositories.Implementations;
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
 
@@ -9,6 +11,8 @@ namespace ParkFinder.Services.Implementations
     {
         private readonly IParkingRepository parkingRepository;
         private readonly IParkingPlaceService parkingPlaceService;
+        private object reservation;
+
         public ParkingService(IParkingRepository parkingRepository, IParkingPlaceService parkingPlaceService)
         {
             this.parkingRepository = parkingRepository;
@@ -52,6 +56,76 @@ namespace ParkFinder.Services.Implementations
                 {
                     IsSuccess = false,
                     Message = "Parking nije pronadjen.",
+                    Data = []
+                };
+            }
+        }
+
+        public async Task<BaseResponse<List<FrequentlyVisitedParkingsResponse>>> GetFrequentlyVisitedParkings(long userId)
+        {
+            var reservations = await parkingRepository.GetReservationsByUserId(userId);
+            var parkings = new List<Parking>();
+
+            if (reservations != null)
+            {
+                var parkingPlaceIds = reservations
+                .Select(r => r.ParkingPlaceId)
+                .ToList();
+                foreach (var placeId in parkingPlaceIds)
+                {
+                    var parkingPlace = await parkingRepository.GetParkingPlaceById(placeId);
+                    if (parkingPlace != null)
+                    {
+                        var parkingId = parkingPlace.ParkingId;
+                        var parking = await parkingRepository.GetParkingById(parkingId);
+                        if(parking != null)
+                            parkings.Add(parking);
+                    }
+                }
+            }
+
+            if (parkings != null)
+            {
+                var parkingCounts = parkings
+                .GroupBy(p => p.Id)
+                .Select(g => new
+                {
+                    Count = g.Count(),
+                    Parking = g.First()
+                })
+                .OrderByDescending(g => g.Count)
+                .ToList();
+
+                var response = parkingCounts
+                .Select(g => new FrequentlyVisitedParkingsResponse
+                {
+                    Count = g.Count,
+                    Parking = new ParkingResponse
+                    {
+                        Id = g.Parking.Id,
+                        Name = g.Parking.Name,
+                        NumberOfFloors = g.Parking.NumberOfFloors,
+                        Address = g.Parking.Address,
+                        OpeningTime = g.Parking.OpeningTime,
+                        ClosingTime = g.Parking.ClosingTime,
+                        ImageUrl = g.Parking.ImageUrl
+                    }
+                })
+                .ToList();
+
+                return new BaseResponse<List<FrequentlyVisitedParkingsResponse>>
+                {
+                    IsSuccess = true,
+                    Message = "Uspesno nadjen parking.",
+                    Data = [response]
+                };
+            }
+            else
+            {
+                return new BaseResponse<List<FrequentlyVisitedParkingsResponse>>
+                {
+                    IsSuccess = false,
+                    Message = "Parkinzi nisu pronadjeni. ParkingService->GetDataAboutPlacesOnParking",
                     Data = []
                 };
             }

@@ -8,5 +8,6 @@ namespace ParkFinder.Services.Interfaces
     {
         Task<BaseResponse<ParkingFullResponse>> GetDataAboutParking(long id);
         Task<BaseResponse<ParkingResponse>> GetNearestParkings(double lat, double lng);
+        Task<BaseResponse<List<FrequentlyVisitedParkingsResponse>>> GetFrequentlyVisitedParkings(long userId);
     }
 }
