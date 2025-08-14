@@ -556,7 +556,9 @@ fun AppNavHost(
             RateParkingPlaceActivity(
                 navigator = navController,
                 getParkingResult = viewModel.getParkingResult,
-                getParkingPlaceResult = viewModel.getParkingPlaceResult
+                getParkingPlaceResult = viewModel.getParkingPlaceResult,
+                updateParkingPlaceRateResult = viewModel.updateParkingPlaceRateResult,
+                onUpdateRate = { placeId, rate -> viewModel.updateParkingPlaceRate(placeId, rate) }
             )
         }
 
@@ -662,7 +664,9 @@ fun AppNavHost(
                 navigator = navController,
                 getParkingResult = viewModel.getParkingResult,
                 getParkingPlaceResult = viewModel.getParkingPlaceResult,
-                getReservationResult = viewModel.reservationResult
+                getReservationResult = viewModel.reservationResult,
+                updateParkingPlaceRateResult = viewModel.updateParkingPlaceRateResult,
+                onUpdateRate = { placeId, rate -> viewModel.updateParkingPlaceRate(placeId, rate) }
             )
         }
     }

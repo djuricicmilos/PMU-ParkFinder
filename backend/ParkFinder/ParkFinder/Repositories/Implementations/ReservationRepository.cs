@@ -58,5 +58,10 @@ namespace ParkFinder.Repositories.Implementations
             await dbContext.SaveChangesAsync();
             return reservation;
         }
+
+        public async Task<List<Reservation>> GetAllReservationsByParkingPlaceId(long parkingPlaceId)
+        {
+            return await dbContext.Reservation.Where(x => x.ParkingPlaceId == parkingPlaceId).ToListAsync();
+        }
     }
 }

@@ -1,10 +1,12 @@
-﻿using ParkFinder.DTOs.Responses;
+﻿using ParkFinder.DTOs.Requests.ParkingPlace;
+using ParkFinder.DTOs.Responses;
 using ParkFinder.DTOs.Responses.ParkingPlace;
 using ParkFinder.DTOs.Responses.Reservation;
 using ParkFinder.DTOs.Responses.User;
 using ParkFinder.Models;
 using ParkFinder.Repositories.Interfaces;
 using ParkFinder.Services.Interfaces;
+using System.Net.NetworkInformation;
 
 namespace ParkFinder.Services.Implementations
 {
@@ -12,11 +14,13 @@ namespace ParkFinder.Services.Implementations
     {
         private readonly IParkingPlaceRepository parkingPlaceRepository;
         private readonly IParkingPlaceStatusRepository parkingPlaceStatusRepository;
+        private readonly IReservationRepository reservationRepository;
 
-        public ParkingPlaceService(IParkingPlaceRepository parkingPlaceRepository, IParkingPlaceStatusRepository parkingPlaceStatusRepository)
+        public ParkingPlaceService(IParkingPlaceRepository parkingPlaceRepository, IParkingPlaceStatusRepository parkingPlaceStatusRepository, IReservationRepository reservationRepository)
         {
             this.parkingPlaceRepository = parkingPlaceRepository;
             this.parkingPlaceStatusRepository = parkingPlaceStatusRepository;
+            this.reservationRepository = reservationRepository;
         }
 
         public async Task<List<ParkingPlaceResponse>> GetDataAboutPlacesOnParking(long id)
@@ -105,6 +109,77 @@ namespace ParkFinder.Services.Implementations
             {
                 IsSuccess = true,
                 Message = "Uspešno izmenjeno parking mesto.",
+                Data = []
+            };
+        }
+
+        public async Task<BaseResponse<ParkingPlaceResponse>> UpdateRateParkingPlace(ParkingPlaceRequest request)
+        {
+            var parkingPlace = await parkingPlaceRepository.GetParkingPlace(request.ParkingPlaceId);
+
+            if (parkingPlace == null)
+            {
+                return new BaseResponse<ParkingPlaceResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Parking mesto ne postoji.",
+                    Data = []
+                };
+            }
+
+            // rate
+            var parkingPlaceReservations = await reservationRepository.GetAllReservationsByParkingPlaceId(request.ParkingPlaceId);
+            if (parkingPlaceReservations != null)
+            {
+                var parkingPlaceCountReservations = parkingPlaceReservations.Count;
+                if (parkingPlaceCountReservations > 0)
+                {
+                    parkingPlace.Rate = (parkingPlace.Rate + request.Rate) / parkingPlaceCountReservations;
+                }
+                else
+                {
+                    parkingPlace.Rate = request.Rate;
+                }
+            }
+
+            // status
+            var status = await parkingPlaceStatusRepository.GetParkingPlaceStatusById(1);
+            if (status == null)
+            {
+                return new BaseResponse<ParkingPlaceResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Ne moze da se promeni status parking mesta, jer status ne postoji.",
+                    Data = []
+                };
+            }
+
+            parkingPlace.Status = status;
+            parkingPlace.StatusId = 1;
+
+            // update
+            await parkingPlaceRepository.UpdateParkingPlace(parkingPlace);
+
+            // reservacija
+            var reservation = await reservationRepository.GetActiveReservationByParkingPlaceId(parkingPlace.Id);
+            if (reservation == null)
+            {
+                return new BaseResponse<ParkingPlaceResponse>
+                {
+                    IsSuccess = false,
+                    Message = "Ne postoji rezervacija za parking mesto.",
+                    Data = []
+                };
+            }
+
+            reservation.IsActive = false;
+            reservationRepository.UpdateReservation(reservation);
+            
+
+            return new BaseResponse<ParkingPlaceResponse>
+            {
+                IsSuccess = true,
+                Message = "Uspešno izmenjeno parking mesto i rezervacija.",
                 Data = []
             };
         }

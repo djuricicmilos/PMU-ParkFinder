@@ -261,12 +261,15 @@ fun FeaturedCard(
 }
 
 @Composable
-fun SmallReservationItem(response: FrequentlyVisitedParkingsResponse) {
+fun SmallReservationItem(
+    response: FrequentlyVisitedParkingsResponse,
+    navigator: NavHostController
+) {
     Column(
         modifier = Modifier
             .width(100.dp)
             .padding(end = 12.dp)
-            .clickable { /* Navigate */ },
+            .clickable { navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + response.parking.id) },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
@@ -607,7 +610,10 @@ fun MenuPage(
                         LazyRow {
                             Log.d("REZERVACIJEEEE", frequentlyVisitedParkings.toString())
                             items(frequentlyVisitedParkings) { res ->
-                                SmallReservationItem(response = res)
+                                SmallReservationItem(
+                                    response = res,
+                                    navigator = navigator
+                                )
                             }
                         }
                     }
