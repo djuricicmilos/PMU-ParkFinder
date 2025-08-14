@@ -161,7 +161,7 @@ fun AppNavHost(
             LaunchedEffect(userId) {
                 if (userId != 0L && !isDataLoaded.value) {
                     viewModel.getUser(userId)
-                    viewModel.getCarList(userId)
+                    viewModel.getFrequentlyVisitedParkings(userId)
                     viewModel.getReservationList(userId)
                     isDataLoaded.value = true
                 }
@@ -171,7 +171,7 @@ fun AppNavHost(
                 navigator = navController,
                 reservationResult = viewModel.reservationResult,
                 profileResult = viewModel.profileResult,
-                carListResult = viewModel.carResult
+                frequentlyVisitedParkingsResult = viewModel.frequentlyVisitedParkingsResult
             )
         }
 
