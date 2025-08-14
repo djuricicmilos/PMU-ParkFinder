@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -57,6 +58,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -245,6 +247,8 @@ private fun CarDetails(
     val keyboardController = LocalSoftwareKeyboardController.current
     var credentials by remember { mutableStateOf(Credentials()) }
     var isDataLoaded by remember { mutableStateOf(false) } // To prevent overwriting during recomposition
+
+    val focusManager = LocalFocusManager.current
 
     carData?.let { response ->
         when (response) {
@@ -441,7 +445,8 @@ private fun CarDetails(
                             placeholder = "Fiat",
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .align(Alignment.CenterHorizontally)
+                                .align(Alignment.CenterHorizontally),
+                            onDone = { focusManager.clearFocus() }
                         )
 
                         Spacer(modifier = Modifier.height(30.dp))
@@ -529,7 +534,8 @@ private fun BasicInput(
     value: String,
     onChange: (String) -> Unit,
     placeholder: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDone: () -> Unit
 ) {
 
     OutlinedTextField(
@@ -544,7 +550,14 @@ private fun BasicInput(
             )
         },
         onValueChange = onChange,
-        modifier = modifier
+        modifier = modifier,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            imeAction = ImeAction.Done
+        ),
+        keyboardActions = KeyboardActions(
+            onDone = { onDone() }
+        )
     )
 }
 
