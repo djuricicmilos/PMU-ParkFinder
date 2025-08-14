@@ -72,6 +72,7 @@ import com.example.parkfinder.ui.theme.Gray100
 import com.example.parkfinder.ui.theme.Gray30
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.ui.theme.White100
+import kotlinx.coroutines.delay
 
 @Composable
 fun AddNewCarActivity(
@@ -99,7 +100,15 @@ fun AddNewCarActivity(
 
                 val newCarId = state.data?.get(0)?.id ?: 0L
 
-                selectedImageUri?.let { updateImage(newCarId, it) }
+                selectedImageUri?.let { updateImage(newCarId, it)
+                    delay(2000) // wait 3 seconds without blocking UI
+
+                    navigator.popBackStack()
+
+                }
+                delay(2000);
+                navigator.popBackStack()
+
             }
 
             is BaseResponse.Error -> {
@@ -402,12 +411,14 @@ private fun AddNewCarForm(addNewCar: (String, String, String) -> Unit, setImageU
         )
 
         Spacer(modifier = Modifier.height(30.dp))
+        var isEnabled by remember { mutableStateOf(true) }
 
         Button(
             onClick = {
+                isEnabled = false
                 addNewCar(credentials.city + credentials.number + credentials.identity, credentials.brand, credentials.imageUrl)
             },
-            enabled = credentials.isNotEmpty() && credentials.city.length==2 && ( credentials.number.length==3 || credentials.number.length==4) && credentials.identity.length==2,
+            enabled =isEnabled && credentials.isNotEmpty() && credentials.city.length==2 && ( credentials.number.length==3 || credentials.number.length==4) && credentials.identity.length==2,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)

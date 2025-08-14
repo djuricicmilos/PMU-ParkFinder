@@ -294,10 +294,45 @@ private fun CarDetails(
                                 .clickable { imagePickerLauncher.launch("image/*") },
                             contentAlignment = Alignment.Center // Center content inside the Box
                         ) {
-                            if (!it.imageUrl.isNullOrEmpty()) {
+                            if (selectedImageUri != null) {
+                                if(selectedImageUri.toString()=="")
+                                {
+                                    Icon(
+                                        imageVector = Icons.Default.DirectionsCar,
+                                        contentDescription = "Vehicle Icon",
+                                        modifier = Modifier
+                                            .size(130.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.LightGray)
+                                            .border(2.dp, Color.Gray, CircleShape)
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = "Add Icon",
+                                        tint = Color.LightGray,
+                                        modifier = Modifier
+                                            .size(54.dp)
+                                            .align(Alignment.BottomEnd) // Align plus icon to the bottom right of the vehicle icon
+                                            .offset(x = (-4).dp, y = (-5).dp)
+                                    )
+                                }
+                                else
+                                    Image(
+                                        painter = rememberImagePainter(selectedImageUri),
+                                        contentDescription = "Vehicle Image",
+                                        modifier = Modifier
+                                            .size(140.dp)
+                                            .clip(CircleShape)
+                                            .border(2.dp, Color.Gray, CircleShape),
+                                        contentScale = ContentScale.Crop
+
+                                    )
+                                Log.d("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",selectedImageUri.toString())
+                            }
+                            else if (!it.imageUrl.isNullOrEmpty()) {
                                 // Show selected image
                                 Image(
-                                    painter = rememberImagePainter(selectedImageUri),
+                                    painter = rememberImagePainter(it.imageUrl),
                                     contentDescription = "Vehicle Image",
                                     modifier = Modifier
                                         .size(140.dp)
@@ -305,6 +340,8 @@ private fun CarDetails(
                                         .border(2.dp, Color.Gray, CircleShape),
                                     contentScale = ContentScale.Crop
                                 )
+                                Log.d("BBBBBBBBBBBBBBBBB","@@")
+
                             } else {
                                 // Default vehicle icon
                                 Icon(
@@ -325,6 +362,8 @@ private fun CarDetails(
                                         .align(Alignment.BottomEnd) // Align plus icon to the bottom right of the vehicle icon
                                         .offset(x = (-4).dp, y = (-5).dp)
                                 )
+                                Log.d("----------------+","@@")
+
                             }
                         }
                     }

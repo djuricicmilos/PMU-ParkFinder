@@ -20,8 +20,11 @@ class AddNewCarViewModel(application: Application) : AndroidViewModel(applicatio
     val addCarResult: MutableLiveData<BaseResponse<CarResponse>> = MutableLiveData()
     val updateResult: MutableLiveData<BaseResponse<UpdateProfileResponse>> = MutableLiveData()
     val imageRepository = ImageRepository();
-
+    val navigationTrigger = MutableLiveData<Boolean>()
+    var carAdded = false
+    var imageUpdated = false
     fun addCar(userId: Long, plateNumber: String, brand: String, imageUrl: String) {
+
 
         addCarResult.value = BaseResponse.Loading()
         viewModelScope.launch {
@@ -42,7 +45,8 @@ class AddNewCarViewModel(application: Application) : AndroidViewModel(applicatio
                         message = response.body()!!.message,
                         data = response.body()!!.data
                     )
-
+                    carAdded = true
+                    checkIfAllDone()
                     Log.d("response.body()?.isSuccess", addCarResult.value.toString())
                 } else {
                     addCarResult.value = BaseResponse.Error(response.body()?.message)
@@ -58,9 +62,18 @@ class AddNewCarViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             try {
                 val response = imageRepository.UpdateCarImage(id, fileUri, context)
+                if (response?.body()?.isSuccess == true) {
+                    imageUpdated = true
+                    checkIfAllDone()
+                }
             } catch (e: Exception) {
                 Log.e("UpdateProfile------------", "Image update failed", e)
             }
+        }
+    }
+    private fun checkIfAllDone() {
+        if (this.carAdded && this.imageUpdated) {
+            navigationTrigger.postValue(true)
         }
     }
 }
