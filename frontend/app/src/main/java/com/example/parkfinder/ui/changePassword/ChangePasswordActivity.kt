@@ -235,6 +235,7 @@ private fun UpdateUserInfo(
                     password2=it
                 }
                             },
+                            
             trailingIcon = {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
@@ -247,7 +248,9 @@ private fun UpdateUserInfo(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(60.dp), // Make input field bigger
-            textStyle = TextStyle(fontSize = 18.sp) // Adjust font size for text inside the field
+            textStyle = TextStyle(fontSize = 18.sp),
+            maxLines = 1
+
         )
 
         Spacer(modifier = Modifier.height(74.dp))

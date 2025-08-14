@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -251,11 +253,13 @@ private fun EmailInput(
 
     OutlinedTextField(
         value = value,
-        onValueChange = onChange,
+        onValueChange =  { if (!it.contains("\n")) onChange(it) },
         leadingIcon = leadingIcon,
         placeholder = { Text(placeholder) },
         label = { Text(label) },
-        modifier = modifier
+        modifier = modifier ,
+        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+        maxLines = 1,
     )
 }
 
@@ -287,13 +291,15 @@ private fun PasswordInput(
 
     OutlinedTextField(
         value = value,
-        onValueChange = onChange,
+        onValueChange = { if (!it.contains("\n")) onChange(it) },
         leadingIcon = leadingIcon,
         placeholder = { Text(placeholder) },
         label = { Text(label) },
         trailingIcon = trailingIcon,
         modifier = modifier,
-        visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()
+        visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+        maxLines = 1,
     )
 }
 

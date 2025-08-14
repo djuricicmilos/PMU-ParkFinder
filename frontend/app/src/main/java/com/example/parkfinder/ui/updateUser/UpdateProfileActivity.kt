@@ -277,10 +277,9 @@ private fun UpdateUserInfo(
                         OutlinedTextField(
                             value = name,
                             onValueChange = {
-                                if (it.length <= 34) { // Replace 20 with the desired maximum length
-                                    name = it
-                                }
+                                name = it
                             },
+                            maxLines = 1,
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -299,10 +298,9 @@ private fun UpdateUserInfo(
                         OutlinedTextField(
                             value = lastName,
                             onValueChange = {
-                                if (it.length <= 34) { // Replace 20 with the desired maximum length
-                                    lastName = it
-                                }
+                                lastName = it
                             },
+                            maxLines = 1,
 
                             modifier = Modifier.fillMaxWidth()
 
@@ -324,12 +322,13 @@ private fun UpdateUserInfo(
                         OutlinedTextField(
                             value = phone,
                             onValueChange = {
-                                if (it.length <= 34) { // Replace 20 with the desired maximum length
                                     phone = it
-                                }
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            maxLines = 1,
                         )
+
+
                         Spacer(modifier = Modifier.height(20.dp))
                         Box(
                             contentAlignment = Alignment.Center // Center content in the Box
