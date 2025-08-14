@@ -4,6 +4,7 @@ using ParkFinder.DTOs.Responses;
 using ParkFinder.Services.Interfaces;
 using ParkFinder.DTOs.Responses.ParkingPlace;
 using Microsoft.AspNetCore.Authorization;
+using ParkFinder.DTOs.Requests.ParkingPlace;
 
 namespace ParkFinder.Controllers
 {
@@ -22,6 +23,13 @@ namespace ParkFinder.Controllers
         public async Task<BaseResponse<ParkingPlaceResponse>> GetParking([FromQuery] long id)
         {
             return await parkingPlaceService.GetParkingPlace(id);
+        }
+
+        [Authorize]
+        [HttpPost("updateRateParkingPlace")]
+        public async Task<BaseResponse<ParkingPlaceResponse>> UpdateRateParkingPlace([FromBody] ParkingPlaceRequest request)
+        {
+            return await parkingPlaceService.UpdateRateParkingPlace(request);
         }
     }
 }

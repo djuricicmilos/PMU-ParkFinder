@@ -72,15 +72,37 @@ import java.util.Date
 fun RateParkingPlaceActivity(
     navigator: NavHostController,
     getParkingResult: MutableLiveData<BaseResponse<ParkingResponse>>,
-    getParkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>
+    getParkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>,
+    updateParkingPlaceRateResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>,
+    onUpdateRate: (Long, Float) -> Unit
 ){
     val getParkingState by getParkingResult.observeAsState(initial = null)
     val getParkingPlaceState by getParkingPlaceResult.observeAsState(initial = null)
+    val updateParkingPlaceRateState by updateParkingPlaceRateResult.observeAsState(initial = null)
 
     var parkingDetails by remember { mutableStateOf<ParkingResponse?>(null) }
     var parkingPlace by remember { mutableStateOf<ParkingPlaceResponse?>(null) }
 
     val context = LocalContext.current
+
+    LaunchedEffect(updateParkingPlaceRateState) {
+        when (val state = updateParkingPlaceRateState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
+
+            is BaseResponse.Content -> {
+                navigator.navigate(NavTarget.HomeActivity.label)
+            }
+
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
+            }
+        }
+    }
 
     LaunchedEffect(getParkingState) {
         when (val state = getParkingState) {
@@ -151,7 +173,8 @@ fun RateParkingPlaceActivity(
                 RateParkingPlaceView(
                     parkingDetails = it,
                     parkingPlace = it1,
-                    navigator = navigator
+                    navigator = navigator,
+                    onUpdateRate = onUpdateRate
                 )
             }
         }
@@ -179,7 +202,8 @@ fun showToast(msg: String, context: Context) {
 fun RateParkingPlaceView(
     parkingDetails: ParkingResponse,
     parkingPlace: ParkingPlaceResponse,
-    navigator: NavHostController
+    navigator: NavHostController,
+    onUpdateRate: (Long, Float) -> Unit
 ) {
     Animation()
     Column(
@@ -189,7 +213,9 @@ fun RateParkingPlaceView(
 
         Details(
             parkingDetails = parkingDetails,
-            parkingPlace = parkingPlace)
+            parkingPlace = parkingPlace,
+            onUpdateRate = onUpdateRate
+        )
     }
 }
 
@@ -236,7 +262,9 @@ private fun Header(navigator: NavHostController) {
 @Composable
 fun Details(
     parkingDetails: ParkingResponse,
-    parkingPlace: ParkingPlaceResponse) {
+    parkingPlace: ParkingPlaceResponse,
+    onUpdateRate: (Long, Float) -> Unit
+) {
 
     var rating by remember { mutableStateOf(1f) }
 
@@ -373,7 +401,7 @@ fun Details(
             contentAlignment = Alignment.Center
         ) {
             Button(
-                onClick = { },
+                onClick = { onUpdateRate(parkingPlace.id, rating) },
                 enabled = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -477,10 +505,10 @@ fun GreetingPreview() {
             floorNumber = 1
         )
 
-        RateParkingPlaceView(
-            parkingDetails = parkingDetails,
-            parkingPlace = parkingPlace,
-            navigator = NavHostController(context)
-        )
+//        RateParkingPlaceView(
+//            parkingDetails = parkingDetails,
+//            parkingPlace = parkingPlace,
+//            navigator = NavHostController(context)
+//        )
     }
 }
