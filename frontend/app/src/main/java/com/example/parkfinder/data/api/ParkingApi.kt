@@ -2,6 +2,7 @@ package com.example.parkfinder.data.api
 
 import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
 import com.example.parkfinder.data.DTO.responses.BaseApiResponse
+import com.example.parkfinder.data.DTO.responses.parking.FrequentlyVisitedParkingsResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingFullResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import retrofit2.Response
@@ -24,6 +25,11 @@ interface ParkingApi {
     suspend fun getParkingById(
         @Query("id") parkingRequest: Long
     ) : Response<BaseApiResponse<ParkingResponse>>
+
+    @GET("Parking/getFrequentlyVisitedParkings")
+    suspend fun getFrequentlyVisitedParkings(
+        @Query("userId") userId: Long
+    ) : Response<BaseApiResponse<FrequentlyVisitedParkingsResponse>>
 
     companion object {
         fun getApi(): ParkingApi? {

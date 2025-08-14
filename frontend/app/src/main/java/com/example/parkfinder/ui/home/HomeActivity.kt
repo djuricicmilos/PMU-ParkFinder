@@ -85,6 +85,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import com.example.parkfinder.data.DTO.responses.parking.FrequentlyVisitedParkingsResponse
+import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.ui.theme.Parking
 import com.example.parkfinder.ui.theme.Pin
 import com.example.parkfinder.ui.theme.Warning100
@@ -95,39 +97,28 @@ fun HomeActivity(
     navigator: NavHostController,
     reservationResult: MutableLiveData<BaseResponse<ReservationsByUserIdResponse>> ,
     profileResult: MutableLiveData<BaseResponse<ProfileResponse>>,
-    carListResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>>
+    frequentlyVisitedParkingsResult: MutableLiveData<BaseResponse<FrequentlyVisitedParkingsResponse>>
 ) {
-    val vehiclesList = remember { mutableStateOf(mutableListOf<Car>()) }
     val reservationList = remember { mutableStateOf(mutableListOf<ReservationDTO>()) }
+    val frequentlyVisitedParkings = remember { mutableStateOf(mutableListOf<FrequentlyVisitedParkingsResponse>()) }
 
     val context = LocalContext.current
     val reservationState by reservationResult.observeAsState(initial = null)
-    val carListState by carListResult.observeAsState(initial = null)
+    val frequentlyVisitedParkingsState by frequentlyVisitedParkingsResult.observeAsState(initial = null)
 
-    LaunchedEffect(carListState) {
-        when (val state = carListState) {
+    LaunchedEffect(frequentlyVisitedParkingsState) {
+        when (val state = frequentlyVisitedParkingsState) {
             is BaseResponse.Loading -> {
                 showLoading()
             }
 
             is BaseResponse.Content -> {
                 stopLoading()
-                var counter=0
-                state.data?.let { carList ->
-                    for (car in carList) {
-                        vehiclesList.value = vehiclesList.value.toMutableList().apply {
-                            add(
-                                Car(
-                                    brand = car.brand,
-                                    plateNumber = car.plateNumber,
-                                    imageUrl = car.imageUrl,
-                                    id = car.id
-                                )
-                            )
-                            counter++
-                        }
-                        if (counter == 2) break
-                    }
+
+                state.data?.let { listFromBackend ->
+                    frequentlyVisitedParkings.value = listFromBackend
+                        .sortedByDescending { it.count }
+                        .toMutableList()
                 }
             }
 
@@ -150,10 +141,10 @@ fun HomeActivity(
 
             is BaseResponse.Content -> {
                 stopLoading()
-//                    .filter { it.isActive }
+
                 Log.d("TAGDA",state.data.toString())
                 state.data?.let { resList ->
-                    val activeReservations = resList.map { reservation ->
+                    val activeReservations = resList.filter { it.isActive }.map { reservation ->
                         ReservationDTO(
                             reservationId = reservation.reservationId,
                             parkingAdress = reservation.parkingAdress,
@@ -187,11 +178,10 @@ fun HomeActivity(
     ParkFinderTheme {
         MenuPage(
             profileResult = profileResult,
-            reservationList = reservationList.value,
-            vehiclesList = vehiclesList.value,
             navigator = navigator,
             logout = { logout(context, navigator) },
             reservations = reservationList.value,
+            frequentlyVisitedParkings = frequentlyVisitedParkings.value,
             onMapClick = {
                 navigator.navigate(NavTarget.ParkingSearchActivity.label)
             }
@@ -271,7 +261,7 @@ fun FeaturedCard(
 }
 
 @Composable
-fun SmallReservationItem(reservation: ReservationDTO) {
+fun SmallReservationItem(response: FrequentlyVisitedParkingsResponse) {
     Column(
         modifier = Modifier
             .width(100.dp)
@@ -280,8 +270,8 @@ fun SmallReservationItem(reservation: ReservationDTO) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = rememberAsyncImagePainter(model = reservation.imageUrl),
-            contentDescription = reservation.parkingName,
+            painter = rememberAsyncImagePainter(model = response.parking.imageUrl),
+            contentDescription = response.parking.name,
             modifier = Modifier
                 .size(80.dp)
                 .clip(RoundedCornerShape(12.dp)),
@@ -289,7 +279,7 @@ fun SmallReservationItem(reservation: ReservationDTO) {
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            reservation.parkingName,
+            response.parking.name,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             lineHeight = 15.sp,
@@ -337,10 +327,9 @@ fun Header() {
 fun MenuPage(
     navigator: NavHostController,
     logout: () -> Unit,
-    reservationList: List<ReservationDTO>,
-    vehiclesList: List<Car>,
     profileResult: MutableLiveData<BaseResponse<ProfileResponse>>,
     reservations: List<ReservationDTO>,
+    frequentlyVisitedParkings: List<FrequentlyVisitedParkingsResponse>,
     onMapClick: () -> Unit
 ) {
 
@@ -594,7 +583,7 @@ fun MenuPage(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    if (activeReservations.isEmpty()) {
+                    if (frequentlyVisitedParkings.isEmpty()) {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F0F0)),
                             shape = RoundedCornerShape(8.dp),
@@ -616,9 +605,9 @@ fun MenuPage(
                         }
                     } else {
                         LazyRow {
-                            Log.d("REZERVACIJEEEE", reservations.toString())
-                            items(reservations) { res ->
-                                SmallReservationItem(reservation = res)
+                            Log.d("REZERVACIJEEEE", frequentlyVisitedParkings.toString())
+                            items(frequentlyVisitedParkings) { res ->
+                                SmallReservationItem(response = res)
                             }
                         }
                     }

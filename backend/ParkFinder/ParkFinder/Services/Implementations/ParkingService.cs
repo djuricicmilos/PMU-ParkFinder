@@ -61,7 +61,7 @@ namespace ParkFinder.Services.Implementations
             }
         }
 
-        public async Task<BaseResponse<List<FrequentlyVisitedParkingsResponse>>> GetFrequentlyVisitedParkings(long userId)
+        public async Task<BaseResponse<FrequentlyVisitedParkingsResponse>> GetFrequentlyVisitedParkings(long userId)
         {
             var reservations = await parkingRepository.GetReservationsByUserId(userId);
             var parkings = new List<Parking>();
@@ -86,43 +86,35 @@ namespace ParkFinder.Services.Implementations
 
             if (parkings != null)
             {
-                var parkingCounts = parkings
-                .GroupBy(p => p.Id)
-                .Select(g => new
-                {
-                    Count = g.Count(),
-                    Parking = g.First()
-                })
-                .OrderByDescending(g => g.Count)
-                .ToList();
-
-                var response = parkingCounts
-                .Select(g => new FrequentlyVisitedParkingsResponse
-                {
-                    Count = g.Count,
-                    Parking = new ParkingResponse
+                var response = parkings
+                    .GroupBy(p => p.Id)
+                    .Select(g => new FrequentlyVisitedParkingsResponse
                     {
-                        Id = g.Parking.Id,
-                        Name = g.Parking.Name,
-                        NumberOfFloors = g.Parking.NumberOfFloors,
-                        Address = g.Parking.Address,
-                        OpeningTime = g.Parking.OpeningTime,
-                        ClosingTime = g.Parking.ClosingTime,
-                        ImageUrl = g.Parking.ImageUrl
-                    }
-                })
-                .ToList();
+                        Count = g.Count(),
+                        Parking = new ParkingResponse
+                        {
+                            Id = g.First().Id,
+                            Name = g.First().Name,
+                            NumberOfFloors = g.First().NumberOfFloors,
+                            Address = g.First().Address,
+                            OpeningTime = g.First().OpeningTime,
+                            ClosingTime = g.First().ClosingTime,
+                            ImageUrl = g.First().ImageUrl
+                        }
+                    })
+                    .OrderByDescending(g => g.Count)
+                    .ToList();
 
-                return new BaseResponse<List<FrequentlyVisitedParkingsResponse>>
+                return new BaseResponse<FrequentlyVisitedParkingsResponse>
                 {
                     IsSuccess = true,
                     Message = "Uspesno nadjen parking.",
-                    Data = [response]
+                    Data = response
                 };
             }
             else
             {
-                return new BaseResponse<List<FrequentlyVisitedParkingsResponse>>
+                return new BaseResponse<FrequentlyVisitedParkingsResponse>
                 {
                     IsSuccess = false,
                     Message = "Parkinzi nisu pronadjeni. ParkingService->GetDataAboutPlacesOnParking",

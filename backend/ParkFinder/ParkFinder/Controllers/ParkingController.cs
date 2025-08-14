@@ -31,7 +31,7 @@ namespace ParkFinder.Controllers
         }
 
         [HttpGet("getFrequentlyVisitedParkings")]
-        public async Task<BaseResponse<List<FrequentlyVisitedParkingsResponse>>> GetFrequentlyVisitedParkingsResponse([FromQuery] long userId)
+        public async Task<BaseResponse<FrequentlyVisitedParkingsResponse>> GetFrequentlyVisitedParkingsResponse([FromQuery] long userId)
         {
             return await parkingService.GetFrequentlyVisitedParkings(userId);
         }
