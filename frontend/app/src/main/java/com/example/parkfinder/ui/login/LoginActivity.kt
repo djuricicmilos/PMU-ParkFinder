@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
@@ -34,9 +36,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -89,7 +96,7 @@ fun LoginActivity(
 
     ParkFinderTheme {
         Header(navigator = navigator)
-        LoginForm(doLogin = { email, password -> doLogin(email, password) })
+        LoginForm(doLogin = { email, password -> doLogin(email.trim(), password.trim()) })
     }
 }
 
@@ -165,8 +172,8 @@ private fun Header(navigator: NavHostController) {
         Text(
             "Prijavite se na svoj nalog",
             color = Accent100,
+            fontSize = 15.sp,
             style = TextStyle(
-                fontSize = 15.sp,
                 fontWeight = FontWeight.Medium
         )
         )
@@ -176,6 +183,9 @@ private fun Header(navigator: NavHostController) {
 @Composable
 private fun LoginForm(doLogin: (String, String) -> Unit) {
     var credentials by remember { mutableStateOf(Credentials()) }
+
+    val passwordFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Column(
         verticalArrangement = Arrangement.Center,
@@ -190,7 +200,11 @@ private fun LoginForm(doLogin: (String, String) -> Unit) {
             onChange = { data -> credentials = credentials.copy(email = data) },
             placeholder = "pera.peric@gmail.com",
             label = "Unesite e-mail",
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(FocusRequester()) // nije neophodno, ali ostavljeno za konzistentnost
+                .onKeyEvent { false },
+            onNext = { passwordFocusRequester.requestFocus() } // NOVO
         )
 
         Spacer(
@@ -202,7 +216,15 @@ private fun LoginForm(doLogin: (String, String) -> Unit) {
             onChange = { data -> credentials = credentials.copy(password = data) },
             placeholder = "********",
             label = "Unesite šifru",
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(passwordFocusRequester),
+            onDone = {
+                if (credentials.isNotEmpty()) {
+                    keyboardController?.hide()
+                    doLogin(credentials.email, credentials.password)
+                }
+            }
         )
 
         Spacer(
@@ -239,7 +261,8 @@ private fun EmailInput(
     placeholder: String,
     label: String,
     onChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNext: () -> Unit
 ) {
 
     val leadingIcon = @Composable {
@@ -255,7 +278,14 @@ private fun EmailInput(
         leadingIcon = leadingIcon,
         placeholder = { Text(placeholder) },
         label = { Text(label) },
-        modifier = modifier
+        modifier = modifier,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions.Default.copy(
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = { onNext() }
+        )
     )
 }
 
@@ -265,7 +295,8 @@ private fun PasswordInput(
     placeholder: String,
     label: String,
     onChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDone: () -> Unit
 ) {
     var isPasswordVisible by rememberSaveable { mutableStateOf(false) }
 
@@ -293,7 +324,14 @@ private fun PasswordInput(
         label = { Text(label) },
         trailingIcon = trailingIcon,
         modifier = modifier,
-        visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()
+        visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions.Default.copy(
+            imeAction = ImeAction.Done
+        ),
+        keyboardActions = KeyboardActions(
+            onDone = { onDone() }
+        )
     )
 }
 
@@ -302,7 +340,7 @@ data class Credentials(
     var password: String = ""
 ) {
     fun isNotEmpty(): Boolean {
-        return email.isNotEmpty() && password.isNotEmpty()
+        return email.trim().isNotEmpty() && password.trim().isNotEmpty()
     }
 }
 

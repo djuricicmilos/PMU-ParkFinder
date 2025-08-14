@@ -73,9 +73,8 @@ fun VerificationActivity(
 
             is BaseResponse.Content -> {
                 stopLoading()
-                state.data?.let {
-                    processVerify(it[0].toString(), context, navigator)
-                }
+                val list = state.data
+                processVerify("tekst", context, navigator)
             }
 
             is BaseResponse.Error -> {
