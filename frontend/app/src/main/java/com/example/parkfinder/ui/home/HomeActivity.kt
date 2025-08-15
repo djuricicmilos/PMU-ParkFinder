@@ -222,7 +222,7 @@ fun FeaturedCard(
             .height(230.dp)
             .padding(end = 16.dp)
             .clip(RoundedCornerShape(20.dp))
-            .clickable { navigator.navigate(NavTarget.ConfirmArrivalActivity.label + "/" + reservation.parkingId + "/" + reservation.parkingPlaceId + "/" + reservation.reservationId) }
+            .clickable { navigator.navigate(NavTarget.ConfirmArrivalActivity.label + "/" + reservation.parkingPlaceId + "/" + reservation.parkingId + "/" + reservation.reservationId) }
     ) {
         Image(
             painter = rememberAsyncImagePainter(model = reservation.imageUrl),
