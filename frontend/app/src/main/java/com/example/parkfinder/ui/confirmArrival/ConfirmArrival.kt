@@ -56,6 +56,7 @@ import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.parkfinder.NavTarget
 import com.example.parkfinder.R
+import com.example.parkfinder.data.DTO.requests.parkingPlace.UpdateRateParkingPlace
 import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
@@ -75,23 +76,46 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import java.util.concurrent.atomic.LongAdder
 
 @Composable
 fun ConfirmArrivalActivity(
     navigator: NavHostController,
     getParkingResult: MutableLiveData<BaseResponse<ParkingResponse>>,
     getParkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>,
-    getReservationResult: MutableLiveData<BaseResponse<ReservationDTO>>
+    getReservationResult: MutableLiveData<BaseResponse<ReservationDTO>>,
+    updateParkingPlaceRateResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>>,
+    onUpdateRate: (Long, Float) -> Unit
 ){
     val getParkingState by getParkingResult.observeAsState(initial = null)
     val getParkingPlaceState by getParkingPlaceResult.observeAsState(initial = null)
     val getReservationState by getReservationResult.observeAsState(initial = null)
+    val updateParkingPlaceRateState by updateParkingPlaceRateResult.observeAsState(initial = null)
 
     var parkingDetails by remember { mutableStateOf<ParkingResponse?>(null) }
     var parkingPlace by remember { mutableStateOf<ParkingPlaceResponse?>(null) }
     var reservation by remember { mutableStateOf<ReservationDTO?>(null) }
 
     val context = LocalContext.current
+
+    LaunchedEffect(updateParkingPlaceRateState) {
+        when (val state = updateParkingPlaceRateState) {
+            is BaseResponse.Loading -> {
+                showLoading()
+            }
+
+            is BaseResponse.Content -> {
+                navigator.navigate(NavTarget.HomeActivity.label)
+            }
+
+            is BaseResponse.Error -> {
+                processError(state.message, context)
+            }
+            else -> {
+                stopLoading()
+            }
+        }
+    }
 
     LaunchedEffect(getReservationState) {
         when (val state = getReservationState) {
@@ -161,7 +185,8 @@ fun ConfirmArrivalActivity(
                         parkingDetails = it,
                         parkingPlace = it1,
                         reservation = it2,
-                        navigator = navigator
+                        navigator = navigator,
+                        onUpdateRate = onUpdateRate
                     )
                 }
             }
@@ -188,8 +213,23 @@ fun showToast(msg: String, context: Context) {
 
 fun parseDateTime(input: String): LocalDateTime {
     val possibleFormats = listOf(
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS"),
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"),
+
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS"),
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"),
+
         DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"),
-        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
+
+        DateTimeFormatter.ofPattern("yyyy-MM-dd"),
+
+        DateTimeFormatter.ISO_LOCAL_DATE_TIME,
+        DateTimeFormatter.ISO_OFFSET_DATE_TIME,
+        DateTimeFormatter.ISO_ZONED_DATE_TIME,
+
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX"),
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX"),
     )
 
     for (formatter in possibleFormats) {
@@ -205,6 +245,7 @@ fun ConfirmArrivalView(
     parkingDetails: ParkingResponse,
     parkingPlace: ParkingPlaceResponse,
     reservation: ReservationDTO,
+    onUpdateRate: (Long, Float) -> Unit,
     navigator: NavHostController
 ) {
     Column(
@@ -216,6 +257,7 @@ fun ConfirmArrivalView(
             parkingDetails = parkingDetails,
             parkingPlace = parkingPlace,
             reservation = reservation,
+            onUpdateRate = onUpdateRate,
             navigator = navigator
         )
     }
@@ -266,6 +308,7 @@ fun Details(
     parkingDetails: ParkingResponse,
     parkingPlace: ParkingPlaceResponse,
     reservation: ReservationDTO,
+    onUpdateRate: (Long, Float) -> Unit,
     navigator: NavHostController
 ) {
 
@@ -413,7 +456,7 @@ fun Details(
             contentAlignment = Alignment.Center
         ) {
             Button(
-                onClick = { },
+                onClick = { onUpdateRate(parkingPlace.id, rating) },
                 enabled = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -581,11 +624,6 @@ fun GreetingPreview() {
             parkingPlaceId = 1
         )
 
-        ConfirmArrivalView(
-            parkingDetails = parkingDetails,
-            parkingPlace = parkingPlace,
-            reservation = reservationDTO,
-            navigator = NavHostController(context)
-        )
+
     }
 }

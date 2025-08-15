@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -45,7 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.MutableLiveData
@@ -64,57 +62,63 @@ import com.example.parkfinder.ui.theme.Dark100
 import com.example.parkfinder.ui.theme.ParkFinderTheme
 import com.example.parkfinder.util.SessionManager
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Brush
-
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.parkfinder.data.DTO.responses.parking.FrequentlyVisitedParkingsResponse
+import com.example.parkfinder.data.DTO.responses.parking.ParkingResponse
+import com.example.parkfinder.ui.theme.Parking
+import com.example.parkfinder.ui.theme.Pin
+import com.example.parkfinder.ui.theme.Warning100
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeActivity(
     navigator: NavHostController,
     reservationResult: MutableLiveData<BaseResponse<ReservationsByUserIdResponse>> ,
     profileResult: MutableLiveData<BaseResponse<ProfileResponse>>,
-    carListResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>>
+    frequentlyVisitedParkingsResult: MutableLiveData<BaseResponse<FrequentlyVisitedParkingsResponse>>
 ) {
-    val vehiclesList = remember { mutableStateOf(mutableListOf<Car>()) }
     val reservationList = remember { mutableStateOf(mutableListOf<ReservationDTO>()) }
+    val frequentlyVisitedParkings = remember { mutableStateOf(mutableListOf<FrequentlyVisitedParkingsResponse>()) }
 
     val context = LocalContext.current
     val reservationState by reservationResult.observeAsState(initial = null)
-    val carListState by carListResult.observeAsState(initial = null)
+    val frequentlyVisitedParkingsState by frequentlyVisitedParkingsResult.observeAsState(initial = null)
 
-    LaunchedEffect(carListState) {
-        when (val state = carListState) {
+    LaunchedEffect(frequentlyVisitedParkingsState) {
+        when (val state = frequentlyVisitedParkingsState) {
             is BaseResponse.Loading -> {
                 showLoading()
             }
 
             is BaseResponse.Content -> {
                 stopLoading()
-                var counter=0
-                state.data?.let { carList ->
-                    for (car in carList) {
-                        vehiclesList.value = vehiclesList.value.toMutableList().apply {
-                            add(
-                                Car(
-                                    brand = car.brand,
-                                    plateNumber = car.plateNumber,
-                                    imageUrl = car.imageUrl,
-                                    id = car.id
-                                )
-                            )
-                            counter++
-                        }
-                        if (counter == 2) break
-                    }
+
+                state.data?.let { listFromBackend ->
+                    frequentlyVisitedParkings.value = listFromBackend
+                        .sortedByDescending { it.count }
+                        .toMutableList()
                 }
             }
 
@@ -137,10 +141,10 @@ fun HomeActivity(
 
             is BaseResponse.Content -> {
                 stopLoading()
-//                    .filter { it.isActive }
+
                 Log.d("TAGDA",state.data.toString())
                 state.data?.let { resList ->
-                    val activeReservations = resList.map { reservation ->
+                    val activeReservations = resList.filter { it.isActive }.map { reservation ->
                         ReservationDTO(
                             reservationId = reservation.reservationId,
                             parkingAdress = reservation.parkingAdress,
@@ -172,20 +176,15 @@ fun HomeActivity(
     }
 
     ParkFinderTheme {
-//        MenuPage(
-//            profileResult = profileResult,
-//            reservationList = reservationList.value,
-//            vehiclesList = vehiclesList.value,
-//            navigator = navigator,
-//            logout = { logout(context, navigator) }
-//        )
-
-        DiscoverScreen(
+        MenuPage(
+            profileResult = profileResult,
+            navigator = navigator,
+            logout = { logout(context, navigator) },
             reservations = reservationList.value,
+            frequentlyVisitedParkings = frequentlyVisitedParkings.value,
             onMapClick = {
                 navigator.navigate(NavTarget.ParkingSearchActivity.label)
-            },
-            navigator = navigator
+            }
         )
     }
 }
@@ -213,176 +212,14 @@ private fun showToast(msg: String, context: Context) {
 }
 
 @Composable
-fun DiscoverScreen(
-    reservations: List<ReservationDTO>,
-    onMapClick: () -> Unit,
-    navigator: NavHostController
-) {
-    val categories = listOf("Aktivne", "Zavrsene", "Sve")
-    var selectedCategory by remember { mutableStateOf(categories.first()) }
-
-    Scaffold(
-        bottomBar = { BottomNavBar(navigator = navigator) }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(4.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                Row() {
-                    Text(
-                        "Park.",
-                        color = Dark100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp
-                        )
-                    )
-                    Text(
-                        "finder",
-                        color = Accent100,
-                        style = TextStyle(
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp
-                        )
-                    )
-                }
-            }
-
-            // Top Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 13.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Rezervacije", fontWeight = FontWeight.Bold, fontSize = 26.sp)
-            }
-
-            // Category Tabs
-            LazyRow {
-                items(categories) { category ->
-                    Text(
-                        text = category,
-                        modifier = Modifier
-                            .padding(end = 16.dp)
-                            .clickable { selectedCategory = category },
-                        fontWeight = if (selectedCategory == category) FontWeight.Bold else FontWeight.Normal,
-                        color = if (selectedCategory == category) Color.Black else Color.Gray
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Featured Destinations
-            LazyRow {
-                items(reservations) { res ->
-                    FeaturedCard(
-                        reservation = res,
-                        navigator = navigator
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Top Destinations
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Top Destination", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            LazyRow {
-                Log.d("REZERVACIJEEEE", reservations.toString())
-                items(reservations) { res ->
-                    SmallReservationItem(reservation = res)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Istražite mapu",
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-                    .padding(bottom = 16.dp)
-                    .clickable { onMapClick() },
-                shape = RoundedCornerShape(20.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-            ) {
-                Box {
-                    Image(
-                        painter = painterResource(id = R.drawable.mapaslika),
-                        contentDescription = "Mapa",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(Color.Transparent, Color(0xAA000000)),
-                                    startY = 100f
-                                )
-                            )
-                    )
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Map,
-                            contentDescription = "Mapa ikona",
-                            tint = Color.White,
-                            modifier = Modifier.size(28.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Pogledaj mapu",
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun FeaturedCard(
     reservation: ReservationDTO,
     navigator: NavHostController
 ) {
     Box(
         modifier = Modifier
-            .width(220.dp)
-            .height(280.dp)
+            .width(170.dp)
+            .height(230.dp)
             .padding(end = 16.dp)
             .clip(RoundedCornerShape(20.dp))
             .clickable { navigator.navigate(NavTarget.ConfirmArrivalActivity.label + "/" + reservation.parkingId + "/" + reservation.parkingPlaceId + "/" + reservation.reservationId) }
@@ -400,488 +237,468 @@ fun FeaturedCard(
                     color = Color.White.copy(alpha = 0.95f),
                     shape = RoundedCornerShape(topEnd = 12.dp)
                 )
-                .padding(8.dp)
+                .padding(5.dp)
         ) {
             Column {
-                Text(reservation.parkingName, fontWeight = FontWeight.Bold)
-                Text(reservation.parkingAdress, fontSize = 12.sp, color = Color.Gray)
-            }
-        }
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .background(
-                    color = Color.White,
-                    shape = RoundedCornerShape( 12.dp)
+                Text(
+                    reservation.parkingName,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 20.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Default.Circle,
-                contentDescription = null,
-                tint = if (reservation.isActive) Color(0xFF157C19) else Color(0xFF8F1209),
-                modifier = Modifier.size(14.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    reservation.parkingAdress,
+                    fontSize = 12.sp,
+                    color = Color.Gray,
+                    lineHeight = 15.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
 
 @Composable
-fun SmallReservationItem(reservation: ReservationDTO) {
+fun SmallReservationItem(
+    response: FrequentlyVisitedParkingsResponse,
+    navigator: NavHostController
+) {
     Column(
         modifier = Modifier
             .width(100.dp)
             .padding(end = 12.dp)
-            .clickable { /* Navigate */ },
+            .clickable { navigator.navigate(NavTarget.ParkingDetailsActivity.label + "/" + response.parking.id) },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = rememberAsyncImagePainter(model = reservation.imageUrl),
-            contentDescription = reservation.parkingName,
+            painter = rememberAsyncImagePainter(model = response.parking.imageUrl),
+            contentDescription = response.parking.name,
             modifier = Modifier
                 .size(80.dp)
                 .clip(RoundedCornerShape(12.dp)),
             contentScale = ContentScale.Crop
         )
         Spacer(modifier = Modifier.height(6.dp))
-        Text(reservation.parkingName, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-fun BottomNavBar(navigator: NavHostController) {
-    NavigationBar {
-        NavigationBarItem(
-            selected = false,
-            onClick = { navigator.navigate(NavTarget.LoginActivity.label) },
-            icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null) }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { navigator.navigate(NavTarget.CarListActivity.label) },
-            icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) }
-        )
-        NavigationBarItem(
-            selected = true,
-            onClick = { navigator.navigate(NavTarget.HomeActivity.label) },
-            icon = { Icon(Icons.Default.Home, contentDescription = null) }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { navigator.navigate(NavTarget.ParkingSearchActivity.label) },
-            icon = { Icon(Icons.Default.LocationOn, contentDescription = null) }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { navigator.navigate(NavTarget.ProfileActivity.label) },
-            icon = { Icon(Icons.Default.Person, contentDescription = null) }
+        Text(
+            response.parking.name,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            lineHeight = 15.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
-//@Composable
-//fun MenuPage(
-//    navigator: NavHostController,
-//    logout: () -> Unit,
-//    reservationList: List<ReservationDTO>,
-//    vehiclesList: List<Car>,
-//    profileResult: MutableLiveData<BaseResponse<ProfileResponse>>
-//) {
-//
-//    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-//    val scope = rememberCoroutineScope()
-//    val profileData by profileResult.observeAsState()
-//
-//    ModalNavigationDrawer(
-//        drawerState = drawerState,
-//        drawerContent = {
-//            ModalDrawerSheet(
-//                modifier = Modifier.width(250.dp)
-//            ) {
-//                Row(modifier = Modifier.padding(16.dp)) {
-//                    Text(
-//                        "Park.",
-//                        color = Dark100,
-//                        style = TextStyle(
-//                            fontWeight = FontWeight.ExtraBold,
-//                            fontSize = 20.sp
-//                        )
-//                    )
-//                    Text(
-//                        "finder",
-//                        color = Accent100,
-//                        style = TextStyle(
-//                            fontWeight = FontWeight.ExtraBold,
-//                            fontSize = 20.sp
-//                        )
-//                    )
-//                }
-//                HorizontalDivider()
-//                // Drawer Items
-//                NavigationDrawerItem(
-//                    label = { Text("Mapa") },
-//                    selected = false,
-//                    onClick = { navigator.navigate(NavTarget.ParkingSearchActivity.label) }
-//                )
-//                NavigationDrawerItem(
-//                    label = { Text("Vozila") },
-//                    selected = false,
-//                    onClick = { navigator.navigate(NavTarget.CarListActivity.label) }
-//                )
-//                NavigationDrawerItem(
-//                    label = { Text("Profil") },
-//                    selected = false,
-//                    onClick = { navigator.navigate(NavTarget.ProfileActivity.label) }
-//                )
-//                NavigationDrawerItem(
-//                    label = { Text("Rezervacije") },
-//                    selected = false,
-//                    onClick = { navigator.navigate(NavTarget.ReservationListActivity.label) }
-//                )
-//                NavigationDrawerItem(
-//                    label = { Text("Odjavi se") },
-//                    selected = false,
-//                    onClick = { logout() }
-//                )
-//            }
-//        }
-//    ) {
-//        Column(
-//            modifier = Modifier
-//                .fillMaxSize()
-//                .padding(
-//                    horizontal = 16.dp
-//                )
-//                .verticalScroll(rememberScrollState()) // Add vertical scrolling
-//
-//        ) {
-//            // Menu Button
-//            Row(
-//                modifier = Modifier.fillMaxWidth(),
-//                horizontalArrangement = Arrangement.SpaceBetween,
-//                verticalAlignment = Alignment.CenterVertically
-//            ) {
-//                Button(onClick = {
-//                    scope.launch {
-//                        if (drawerState.isClosed) drawerState.open() else drawerState.close()
-//                    }
-//                }) {
-//                    Icon(Icons.Default.Menu, contentDescription = "Open Drawer")
-//                }
-//                Column(
-//                    horizontalAlignment = Alignment.End, // Center content horizontally
-//                    //modifier = Modifier.padding(8.dp) // Optional padding
-//                ) {
-//                    Row(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(16.dp), // Optional padding
-//                        verticalAlignment = Alignment.CenterVertically, // Align content vertically in the center
-//                        horizontalArrangement = Arrangement.End // Align content to the left (optional)
-//                    ) {
-//                        profileData?.let { response ->
-//                            when (response) {
-//                                is BaseResponse.Content -> {
-//                                    val profile = response.data?.firstOrNull()
-//                                    profile?.let {
-//
-//                                        Text(
-//                                            text = it.name+" "+it.lastName,
-//                                            fontSize = 11.sp, // Adjust font size
-//                                            fontWeight = FontWeight.Normal // Optional: Font weight
-//                                        )
-//                                        Spacer(modifier = Modifier.width(8.dp)) // Adds space between profile picture and text
-//                                        if (!it.imageUrl.isNullOrEmpty()) {
-//                                            // If imageUrl is not empty, load the image
-//                                            Image(
-//                                                painter = rememberImagePainter(it.imageUrl), // Load the image from the URL
-//                                                contentDescription = "Profile Picture",
-//                                                modifier = Modifier
-//                                                    .size(35.dp)
-//                                                    .clip(CircleShape)
-//                                                    .border(2.dp, Color.Gray, CircleShape)
-//                                                    .clickable {navigator.navigate(NavTarget.ProfileActivity.label)},
-//                                                contentScale = ContentScale.Crop
-//                                            )}
-//                                        else {
-//                                            Box(
-//                                                contentAlignment = Alignment.Center, // Centers the icon inside the circle
-//                                                modifier = Modifier
-//                                                    .size(35.dp) // Size of the circle
-//                                                    .background(Color.Gray, shape = CircleShape) // Full circle background with gray color
-//                                            ) {
-//                                                Icon(
-//                                                    Icons.Filled.Person,
-//                                                    contentDescription = "Profile Picture",
-//                                                    modifier = Modifier
-//                                                        .size(35.dp)
-//                                                        .clickable {
-//                                                            navigator.navigate(NavTarget.ProfileActivity.label)
-//                                                        },
-//                                                    tint = Color.White // Optional: Icon color
-//                                                )
-//                                            }
-//
-//                                        }
-//                                    }
-//                                }
-//                                is BaseResponse.Error -> {
-//                                    Text("Error: ${response.message}", color = Color.Red)
-//                                }
-//                                is BaseResponse.Loading -> {
-//                                    CircularProgressIndicator()
-//                                }
-//                        }
-//
-//
-//                        }
-//
-//                    }
-//
-//                }
-//            }
-//
-//            Spacer(modifier = Modifier.height(16.dp))
-//
-//            // Map Section
-//            Text("Mapa",
-//                fontWeight = FontWeight.Bold,
-//                fontSize = 20.sp,
-//               // modifier = Modifier.padding(16.dp)
-//            )
-//            Spacer(modifier = Modifier.height(22.dp))
-//
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .height(300.dp) // Increased height
-//                    .background(Color.LightGray)
-//                    .clickable {
-//                        navigator.navigate(NavTarget.ParkingSearchActivity.label)
-//                    },
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Image(
-//                    painter = painterResource(id = R.drawable.mapaslika), // Load image from drawable
-//                    contentDescription = "Map Preview",
-//                    modifier = Modifier.fillMaxSize(), // Ensures the image fills the entire Box
-//                    contentScale = ContentScale.FillBounds // Stretches the image to fit the Box completely
-//                )
-//            }
-//            Spacer(modifier = Modifier.height(26.dp))
-//            HorizontalDivider(color = Color(0xFFA5D6A7), thickness = 1.dp) // Light green hex code
-//            Spacer(modifier = Modifier.height(26.dp))
-//
-//
-//            // Saved Reservations Section
-//            SectionWithItemsReservations(
-//                title = "Sačuvane rezervacije",
-//                items = reservationList,
-//                buttonText = "Vidi još",
-//                onButtonClick = { navigator.navigate(NavTarget.ReservationListActivity.label) }
-//            )
-//
-//            Spacer(modifier = Modifier.height(26.dp))
-//            HorizontalDivider(color = Color(0xFFA5D6A7), thickness = 1.dp) // Light green hex code
-//            Spacer(modifier = Modifier.height(26.dp))
-//
-//            // Vehicles Section
-//            SectionWithItemsVehicle(
-//                title = "Vozila",
-//                items = vehiclesList,
-//                buttonText = "Vidi još",
-//                onButtonClick = { navigator.navigate(NavTarget.CarListActivity.label) }
-//            )
-//            Spacer(modifier = Modifier.height(42.dp))
-//
-//            Button(onClick = { navigator.navigate(NavTarget.AddNewCarActivity.label) }) {
-//                Text("+ Dodaj novo vozilo")
-//            }
-//        }
-//    }
-//}
-//
-//@Composable
-//fun SectionWithItemsVehicle(
-//    title: String,
-//    items: List<Car>,
-//    buttonText: String,
-//    onButtonClick: () -> Unit
-//) {
-//    Column {
-//        Row(
-//            modifier = Modifier.fillMaxWidth(),
-//            horizontalArrangement = Arrangement.SpaceBetween,
-//            verticalAlignment = Alignment.CenterVertically
-//        ) {
-//            Text(title,
-//                fontWeight = FontWeight.Bold,
-//                fontSize = 23.sp,
-//               // modifier = Modifier.padding(16.dp)
-//            )
-//            Button(onClick = onButtonClick) {
-//                Text(buttonText)
-//            }
-//        }
-//        items.forEach { vehicle ->
-//            VehicleItem(vehicle)
-//            Spacer(modifier = Modifier.height(12.dp))
-//        }
-//    }
-//}
-//
-//@Composable
-//fun SectionWithItemsReservations(
-//    title: String,
-//    items:  List<ReservationDTO>,
-//    buttonText: String,
-//    onButtonClick: () -> Unit
-//) {
-//    Column {
-//        Row(
-//            modifier = Modifier.fillMaxWidth(),
-//            horizontalArrangement = Arrangement.SpaceBetween,
-//            verticalAlignment = Alignment.CenterVertically
-//        ) {
-//            Text(title,
-//                fontWeight = FontWeight.Bold,
-//                fontSize = 23.sp,
-//                // modifier = Modifier.padding(16.dp)
-//            )
-//            Button(onClick = onButtonClick) {
-//                Text(buttonText)
-//            }
-//        }
-//        items.forEach { reservation ->
-//            ReservationItem(reservation)
-//            Spacer(modifier = Modifier.height(12.dp))
-//        }
-//    }
-//}
-//
-//@Composable
-//fun VehicleItem(vehicle: Car) {
-//    Card(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .padding(vertical = 4.dp),
-//        shape = MaterialTheme.shapes.medium,
-//        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-//    ) {
-//        Row(
-//            verticalAlignment = Alignment.CenterVertically,
-//            modifier = Modifier.padding(8.dp)
-//        ) {
-//            Image(
-//                painter = rememberAsyncImagePainter(vehicle.imageUrl),
-//                contentDescription = "Profile Image",
-//                contentScale = ContentScale.Crop,
-//                modifier = Modifier
-//                    .size(48.dp)
-//                    .padding(4.dp)
-//                    .background(
-//                        Color.Gray.copy(alpha = 0.1f),
-//                        shape = RoundedCornerShape(24.dp)
-//                    )
-//            )
-//            Spacer(modifier = Modifier.width(8.dp))
-//            Column(modifier = Modifier.weight(1f)) {
-//                Text(text = vehicle.brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-//                Text(text = vehicle.plateNumber, color = Color.Gray)
-//            }
-//
-//        }
-//    }
-//}
-//
-//@Composable fun ReservationItem(reservation: ReservationDTO) {
-//    Card(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .padding(vertical = 4.dp),
-//        shape = MaterialTheme.shapes.medium,
-//        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-//    ) {
-//        Row(
-//            verticalAlignment = Alignment.CenterVertically,
-//            modifier = Modifier.padding(8.dp)
-//        ) {
-//            Image(
-//                painter = rememberAsyncImagePainter(reservation.imageUrl),
-//                contentDescription = "Profile Image",
-//                contentScale = ContentScale.Crop,
-//                modifier = Modifier
-//                    .size(48.dp)
-//                    .padding(4.dp)
-//                    .background(
-//                        Color.Gray.copy(alpha = 0.1f),
-//                        shape = RoundedCornerShape(24.dp)
-//                    )
-//            )
-//            Spacer(modifier = Modifier.width(8.dp))
-//            Column(modifier = Modifier.weight(1f)) {
-//                Text(
-//                    text = reservation.parkingName,
-//                    fontSize = 16.sp,
-//                    fontWeight = FontWeight.Bold
-//                )
-//                Text(text = reservation.parkingAdress, color = Color.Gray)
-//                if (reservation.numOfFreePlaces.toInt() == 0) {
-//                    Row(
-//                        verticalAlignment = Alignment.CenterVertically,
-//                        modifier = Modifier.padding(top = 3.dp)
-//                    ) {
-//                        Icon(
-//                            imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
-//                            contentDescription = "Reservation icon",
-//                            tint = Color.Red, // Red color when no free places
-//                            modifier = Modifier.size(24.dp).padding(end = 8.dp)
-//                        )
-//                        Text(
-//                            text = "Nema slobodnih mesta",
-//                            color = Color.Red
-//                        )
-//                    }
-//                } else {
-//                    Row(
-//                        verticalAlignment = Alignment.CenterVertically,
-//                        modifier = Modifier.padding(top = 3.dp)
-//                    ) {
-//                        Icon(
-//                            imageVector = Icons.Filled.DoorFront, // Predefined Material Icon
-//                            contentDescription = "Reservation icon",
-//                            tint = Color(0xFF006400), // Dark green color when there are free places
-//                            modifier = Modifier.size(24.dp).padding(end = 8.dp)
-//                        )
-//                        Text(
-//                            text = "${reservation.numOfFreePlaces} slobodnih mesta",
-//                            color = Color(0xFF006400)
-//                        )
-//                    }
-//                }
-//
-//
-//            }
-//        }
-//
-//    }
-//}
-
-@Preview(showBackground = true)
 @Composable
-fun MenuPagePreview() {
-    ParkFinderTheme {
-        /*MenuPage(
-            navigateToMap = { navigateToMap() },
-            navigateToReservations = { navigateToReservations()},
-            navigateToVehicle = {navigateToVehicle()},
-            navigateToProfile = {navigateToProfile()},
-            addNewVehicle = {navigateToAddVehicle()},
-            logout = {logout()}
-        )*/
-
+fun Header() {
+    Row(modifier = Modifier
+        .padding(
+            top = 20.dp,
+            bottom = 10.dp)
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Row() {
+                Text(
+                    "Park.",
+                    color = Dark100,
+                    style = TextStyle(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp
+                    )
+                )
+                Text(
+                    "finder",
+                    color = Accent100,
+                    style = TextStyle(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp
+                    )
+                )
+            }
+        }
     }
+}
 
+@Composable
+fun MenuPage(
+    navigator: NavHostController,
+    logout: () -> Unit,
+    profileResult: MutableLiveData<BaseResponse<ProfileResponse>>,
+    reservations: List<ReservationDTO>,
+    frequentlyVisitedParkings: List<FrequentlyVisitedParkingsResponse>,
+    onMapClick: () -> Unit
+) {
+
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    val profile by profileResult.observeAsState()
+    val profileData = (profile as? BaseResponse.Content)?.data
+
+    val activeReservations = reservations.filter { it.isActive }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                modifier = Modifier.width(250.dp)
+            ) {
+                Row(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        "Park.",
+                        color = Dark100,
+                        style = TextStyle(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp
+                        )
+                    )
+                    Text(
+                        "finder",
+                        color = Accent100,
+                        style = TextStyle(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp
+                        )
+                    )
+                }
+
+
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally // centrira sliku/ikonicu
+                ) {
+                    if (profileData != null && profileData[0].imageUrl.isNotEmpty()) {
+                        Image(
+                            painter = rememberAsyncImagePainter(profileData[0].imageUrl),
+                            contentDescription = "Profilna slika",
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = Accent100,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .background(Accent100.copy(alpha = 0.1f), CircleShape)
+                                .padding(12.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Drugi red: ime/prezime desno
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        if (profileData != null && profileData[0].name.isNotEmpty()) {
+                            Text(
+                                text = profileData[0].name + " " + profileData[0].lastName,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        } else {
+                            Text("Korisnik", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        }
+                    }
+                }
+
+                HorizontalDivider()
+
+                // Drawer Items sa ikonicama
+                NavigationDrawerItem(
+                    label = { Text("Mapa") },
+                    selected = false,
+                    onClick = { navigator.navigate(NavTarget.ParkingSearchActivity.label) },
+                    icon = { Icon(Icons.Default.LocationOn, contentDescription = null) }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Rezervacije") },
+                    selected = false,
+                    onClick = { navigator.navigate(NavTarget.ReservationListActivity.label) },
+                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Vozila") },
+                    selected = false,
+                    onClick = { navigator.navigate(NavTarget.CarListActivity.label) },
+                    icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Profil") },
+                    selected = false,
+                    onClick = { navigator.navigate(NavTarget.ProfileActivity.label) },
+                    icon = { Icon(Icons.Default.Person, contentDescription = null) }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Odjavi se") },
+                    selected = false,
+                    onClick = { logout() },
+                    icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null) }
+                )
+            }
+
+        }
+    ) {
+        Column() {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center // centriraj sadržaj po defaultu
+            ) {
+                // SREDINA - naslov
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Park.",
+                        color = Dark100,
+                        style = TextStyle(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp
+                        )
+                    )
+                    Text(
+                        "finder",
+                        color = Accent100,
+                        style = TextStyle(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp
+                        )
+                    )
+                }
+
+                // LEVO - dugme
+                IconButton(
+                    onClick = {
+                        scope.launch {
+                            if (drawerState.isClosed) drawerState.open() else drawerState.close()
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.CenterStart) // skroz levo
+                ) {
+                    Icon(
+                        Icons.Rounded.Menu,
+                        contentDescription = "Open Drawer",
+                        tint = Dark100
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    // Top Bar
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = Warning100,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Aktivne rezervacije", fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    }
+
+                    // Featured Destinations
+                    if (activeReservations.isEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F0F0)),
+                            shape = RoundedCornerShape(8.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier
+                                .height(80.dp)
+                                .fillMaxWidth()
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Nema aktivnih rezervacija!",
+                                    fontSize = 14.sp,
+                                    color = Color.Gray
+                                )
+                            }
+                        }
+                    } else {
+                        LazyRow {
+                            items(activeReservations) { res ->
+                                FeaturedCard(
+                                    reservation = res,
+                                    navigator = navigator
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        thickness = 1.dp,
+                        color = Color.LightGray.copy(alpha = 0.4f)
+                    )
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    // Top Destinations
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DirectionsCar,
+                            contentDescription = null,
+                            tint = Parking,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Često posećeni parkinzi", fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    if (frequentlyVisitedParkings.isEmpty()) {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F0F0)),
+                            shape = RoundedCornerShape(8.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(80.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Nema posećenih parkinga!",
+                                    fontSize = 14.sp,
+                                    color = Color.Gray
+                                )
+                            }
+                        }
+                    } else {
+                        LazyRow {
+                            Log.d("REZERVACIJEEEE", frequentlyVisitedParkings.toString())
+                            items(frequentlyVisitedParkings) { res ->
+                                SmallReservationItem(
+                                    response = res,
+                                    navigator = navigator
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        thickness = 1.dp,
+                        color = Color.LightGray.copy(alpha = 0.4f)
+                    )
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.LocationOn,
+                            contentDescription = null,
+                            tint = Pin,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Istraži mapu",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp
+                        )
+                    }
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .padding(bottom = 16.dp)
+                            .clickable { onMapClick() },
+                        shape = RoundedCornerShape(20.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    ) {
+                        Box {
+                            Image(
+                                painter = painterResource(id = R.drawable.mapaslika),
+                                contentDescription = "Mapa",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(Color.Transparent, Color(0xAA000000)),
+                                            startY = 100f
+                                        )
+                                    )
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Map,
+                                    contentDescription = "Mapa ikona",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Pogledaj mapu",
+                                    color = Color.White,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

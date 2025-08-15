@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -59,9 +61,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
@@ -180,6 +184,8 @@ private fun UpdateUserInfo(
     var password2 by rememberSaveable { mutableStateOf("") } // Define as state
     var kliknuto by rememberSaveable { mutableStateOf(0) }
 
+    val focusManager = LocalFocusManager.current
+
     passwordData?.let { response ->
         when (response) {
             is BaseResponse.Content -> {
@@ -248,9 +254,14 @@ private fun UpdateUserInfo(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(60.dp), // Make input field bigger
-            textStyle = TextStyle(fontSize = 18.sp),
-            maxLines = 1
-
+            textStyle = TextStyle(fontSize = 18.sp), // Adjust font size for text inside the field
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = { focusManager.clearFocus() }
+            ),
+            singleLine = true
         )
 
         Spacer(modifier = Modifier.height(74.dp))

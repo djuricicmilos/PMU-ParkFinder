@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.parkfinder.data.DTO.requests.parking.ParkingRequest
+import com.example.parkfinder.data.DTO.requests.parkingPlace.UpdateRateParkingPlace
 import com.example.parkfinder.data.DTO.requests.reservation.ReservationByIdRequest
 import com.example.parkfinder.data.DTO.requests.reservation.ReservationsByUserIdRequest
 import com.example.parkfinder.data.DTO.responses.BaseResponse
@@ -26,6 +27,36 @@ class ConfirmArrivalViewModel(application: Application) : AndroidViewModel(appli
     val getParkingResult: MutableLiveData<BaseResponse<ParkingResponse>> = MutableLiveData()
     val getParkingPlaceResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>> = MutableLiveData()
     val reservationResult: MutableLiveData<BaseResponse<ReservationDTO>> = MutableLiveData()
+    val updateParkingPlaceRateResult: MutableLiveData<BaseResponse<ParkingPlaceResponse>> = MutableLiveData()
+
+    fun updateParkingPlaceRate(parkingPlaceId: Long, rate: Float)
+    {
+        updateParkingPlaceRateResult.value = BaseResponse.Loading()
+
+        viewModelScope.launch {
+            try {
+                val updateParkingPlaceRequest = UpdateRateParkingPlace(
+                    parkingPlaceId = parkingPlaceId,
+                    rate = rate
+                )
+
+                val response = parkingPlaceRepository.updateRateParkingPlace(updateParkingPlaceRequest)
+                Log.d("BODY", parkingPlaceId.toString())
+                if (response?.body()?.isSuccess == true) {
+                    updateParkingPlaceRateResult.value = BaseResponse.Content(
+                        isSuccess = response.body()!!.isSuccess,
+                        message = response.body()!!.message,
+                        data = response.body()?.data ?: emptyList()
+                    )
+
+                } else {
+                    updateParkingPlaceRateResult.value = BaseResponse.Error("poruka greske")
+                }
+            } catch (ex: Exception) {
+                updateParkingPlaceRateResult.value = BaseResponse.Error(ex.message)
+            }
+        }
+    }
 
     fun getReservationById(reservationId: Long)
     {

@@ -21,6 +21,8 @@ val Error100 = Color(0xfff06262)
 val Warning100 = Color(0xfff8aa2d)
 val Success100 = Color(0xff57b04f)
 val Gray100 = Color(0xffe4e4e4)
+val Pin = Color(0xFFC20F0F)
+val Parking = Color(0xFF1444AB)
 
 val Free100 = Color(0xff57b04f)
 val Free50 = Color(0x8057B04F)

@@ -29,5 +29,11 @@ namespace ParkFinder.Controllers
         {
             return await parkingService.GetNearestParkings(lat, lng);
         }
+
+        [HttpGet("getFrequentlyVisitedParkings")]
+        public async Task<BaseResponse<FrequentlyVisitedParkingsResponse>> GetFrequentlyVisitedParkingsResponse([FromQuery] long userId)
+        {
+            return await parkingService.GetFrequentlyVisitedParkings(userId);
+        }
     }
 }

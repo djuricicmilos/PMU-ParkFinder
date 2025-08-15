@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -53,13 +55,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
@@ -169,6 +174,7 @@ private fun UpdateUserInfo(
     updateProfile: (Long, String, String, String, String) -> Unit
 ) {
     val profileData by profileResult.observeAsState()
+    val focusManager = LocalFocusManager.current
 
     profileData?.let { response ->
         when (response) {
@@ -279,8 +285,14 @@ private fun UpdateUserInfo(
                             onValueChange = {
                                 name = it
                             },
-                            maxLines = 1,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Next
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                            ),
+                            singleLine = true
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -300,10 +312,14 @@ private fun UpdateUserInfo(
                             onValueChange = {
                                 lastName = it
                             },
-                            maxLines = 1,
-
-                            modifier = Modifier.fillMaxWidth()
-
+                            modifier = Modifier.fillMaxWidth(),
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Next
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                            ),
+                            singleLine = true
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -325,7 +341,13 @@ private fun UpdateUserInfo(
                                     phone = it
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            maxLines = 1,
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = { focusManager.clearFocus() }
+                            ),
+                            singleLine = true
                         )
 
 
@@ -354,10 +376,10 @@ private fun UpdateUserInfo(
                             onClick = {
                                 val regex = "^[+0-9]*$"
                                 //!phone.matches(regex.toRegex())
-                                if(name.isNullOrEmpty() || phone.isNullOrEmpty() || lastName.isNullOrEmpty() )
+                                if(name.trim().isNullOrEmpty() || phone.trim().isNullOrEmpty() || lastName.trim().isNullOrEmpty() )
                                     Toast.makeText(context, "Polja nisu popunjena.", Toast.LENGTH_SHORT).show()
                                 else{
-                                    updateProfile(Id, name, lastName, "password", phone)
+                                    updateProfile(Id, name.trim(), lastName.trim(), "password", phone.trim())
                                     Toast.makeText(context, "Profil je promenjen.", Toast.LENGTH_SHORT).show()
                                     selectedImageUri?.let { uri ->
                                         updateImage(Id, uri, context)

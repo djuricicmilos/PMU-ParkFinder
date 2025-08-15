@@ -15,22 +15,24 @@ import com.example.parkfinder.data.DTO.responses.BaseResponse
 import com.example.parkfinder.data.DTO.responses.car.GetCarByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.googleMaps.DistanceMatrix
 import com.example.parkfinder.data.DTO.responses.googleMaps.GeocodingReverseResult
+import com.example.parkfinder.data.DTO.responses.parking.FrequentlyVisitedParkingsResponse
 import com.example.parkfinder.data.DTO.responses.parkingPlace.ParkingPlaceResponse
 import com.example.parkfinder.data.DTO.responses.reservation.ReservationsByUserIdResponse
 import com.example.parkfinder.data.DTO.responses.user.ProfileResponse
 import com.example.parkfinder.data.repository.CarRepository
+import com.example.parkfinder.data.repository.ParkingRepository
 import com.example.parkfinder.data.repository.ReservationRepository
 import com.example.parkfinder.data.repository.UserRepository
 import kotlinx.coroutines.launch
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val reservationRepository = ReservationRepository()
-    val carRepository = CarRepository()
     val userRepository = UserRepository()
+    val parkingRepository = ParkingRepository()
 
     val reservationResult: MutableLiveData<BaseResponse<ReservationsByUserIdResponse>> = MutableLiveData()
     val profileResult: MutableLiveData<BaseResponse<ProfileResponse>> = MutableLiveData()
-    val carResult: MutableLiveData<BaseResponse<GetCarByUserIdResponse>> = MutableLiveData()
+    val frequentlyVisitedParkingsResult: MutableLiveData<BaseResponse<FrequentlyVisitedParkingsResponse>> = MutableLiveData()
 
     fun getReservationList(userId: Long)
     {
@@ -58,27 +60,27 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun getCarList(userId: Long)
+    fun getFrequentlyVisitedParkings(userId: Long)
     {
-        carResult.value = BaseResponse.Loading()
+        frequentlyVisitedParkingsResult.value = BaseResponse.Loading()
 
         viewModelScope.launch {
             try {
-                val carRequest = GetCarByUserIdRequest(id = userId)
+                val profileRequest = ProfileRequest(id = userId)
 
-                val response = carRepository.GetCarByUser(request = carRequest)
+                val response = parkingRepository.getFrequentlyVisitedParkings(profileRequest = profileRequest)
 
                 if (response?.body()?.isSuccess == true) {
-                    carResult.value = BaseResponse.Content(
+                    frequentlyVisitedParkingsResult.value = BaseResponse.Content(
                         isSuccess = response.body()!!.isSuccess,
                         message = response.body()!!.message,
                         data = response.body()?.data ?: emptyList()
                     )
                 } else {
-                    carResult.value = BaseResponse.Error("poruka greske")
+                    frequentlyVisitedParkingsResult.value = BaseResponse.Error("poruka greske")
                 }
             } catch (ex: Exception) {
-                carResult.value = BaseResponse.Error(ex.message)
+                frequentlyVisitedParkingsResult.value = BaseResponse.Error(ex.message)
             }
         }
     }
