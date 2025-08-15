@@ -173,7 +173,7 @@ namespace ParkFinder.Services.Implementations
             }
 
             reservation.IsActive = false;
-            reservationRepository.UpdateReservation(reservation);
+            await reservationRepository.UpdateReservation(reservation);
             
 
             return new BaseResponse<ParkingPlaceResponse>
