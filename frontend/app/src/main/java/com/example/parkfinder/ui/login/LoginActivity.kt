@@ -274,7 +274,7 @@ private fun EmailInput(
 
     OutlinedTextField(
         value = value,
-        onValueChange = onChange,
+        onValueChange =  { if (!it.contains("\n")) onChange(it) },
         leadingIcon = leadingIcon,
         placeholder = { Text(placeholder) },
         label = { Text(label) },
@@ -318,7 +318,7 @@ private fun PasswordInput(
 
     OutlinedTextField(
         value = value,
-        onValueChange = onChange,
+        onValueChange = { if (!it.contains("\n")) onChange(it) },
         leadingIcon = leadingIcon,
         placeholder = { Text(placeholder) },
         label = { Text(label) },

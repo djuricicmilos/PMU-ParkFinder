@@ -241,6 +241,7 @@ private fun UpdateUserInfo(
                     password2=it
                 }
                             },
+                            
             trailingIcon = {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
