@@ -23,6 +23,7 @@ val Success100 = Color(0xff57b04f)
 val Gray100 = Color(0xffe4e4e4)
 val Pin = Color(0xFFC20F0F)
 val Parking = Color(0xFF1444AB)
+val BackgroundImage = Color(0xFF0c4ca3)
 
 val Free100 = Color(0xff57b04f)
 val Free50 = Color(0x8057B04F)

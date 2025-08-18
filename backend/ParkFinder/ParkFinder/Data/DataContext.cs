@@ -67,10 +67,10 @@ namespace ParkFinder.Data
             );
 
             modelBuilder.Entity<Reservation>().HasData(
-                new Reservation { Id = 1, ParkingPlaceId = 2, UserId = 1, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(5), IsActive = true },
-                new Reservation { Id = 2, ParkingPlaceId = 3, UserId = 2, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(3), IsActive = true },
-                new Reservation { Id = 3, ParkingPlaceId = 8, UserId = 1, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(8), IsActive = true },
-                new Reservation { Id = 4, ParkingPlaceId = 6, UserId = 3, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(12), IsActive = true }
+                new Reservation { Id = 1, ParkingPlaceId = 2, UserId = 1, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(5), IsActive = false },
+                new Reservation { Id = 2, ParkingPlaceId = 3, UserId = 2, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(3), IsActive = false },
+                new Reservation { Id = 3, ParkingPlaceId = 8, UserId = 1, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(8), IsActive = false },
+                new Reservation { Id = 4, ParkingPlaceId = 6, UserId = 3, StartTime = DateTime.UtcNow, EndTime = DateTime.UtcNow.AddMinutes(12), IsActive = false }
             );
 
             //Parking data
@@ -107,6 +107,7 @@ namespace ParkFinder.Data
                 var parkingType = properties.GetProperty("parking").GetString();*/
                 var name = properties.GetProperty("name").GetString();
                 var address = properties.GetProperty("address").GetString();
+                var image = properties.GetProperty("image").GetString();
 
 
                 // Create a new ParkingFeature object
@@ -116,7 +117,7 @@ namespace ParkFinder.Data
                     Name = string.IsNullOrWhiteSpace(name) ? "Parking " + index : name,
                     Address = string.IsNullOrWhiteSpace(address) ? "Adresa trenutno nije dostupna" : address,
                     NumberOfFloors = 0,
-                    ImageUrl = "https://i.ibb.co/m8WjwQn/parking.png",
+                    ImageUrl = string.IsNullOrWhiteSpace(image) ? "https://i.ibb.co/wZNL6dpw/parking-Placeholder.png" : image,                  
                     ParkingGeometry = geometry
                 };
 
@@ -130,7 +131,7 @@ namespace ParkFinder.Data
             var parkingPlaces = new List<ParkingPlace>();
             int parkingPlaceId = 1;
 
-            for(int j = 1; j <= 3; j++)
+            for(int j = 1; j < index; j++)
             {
                 for (int i = 1; i <= 10; i++) 
                 {

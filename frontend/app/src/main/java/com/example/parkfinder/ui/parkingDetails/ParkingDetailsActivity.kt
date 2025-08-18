@@ -351,13 +351,13 @@ fun Details(
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data("https://i.ibb.co/m8WjwQn/parking.png")
+                    .data(parkingDetails.imageUrl)
                     .crossfade(true) // fade-in efekat
                     .build(),
                 placeholder = painterResource(R.drawable.parking),
                 error = painterResource(R.drawable.parking),
                 contentDescription = "Parking image",
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.FillHeight,
                 modifier = Modifier.fillMaxWidth()
             )
         }
