@@ -119,6 +119,8 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.example.parkfinder.ui.theme.BackgroundImage
+
 @Composable
 fun ParkingSearchActivity(
     navigator: NavHostController,
@@ -669,16 +671,17 @@ fun CustomMapMarker(
     val newPosition = LatLng(location.first, location.second)
     val markerState = remember { MarkerState(position = newPosition) }
     val shape = RoundedCornerShape(16.dp)
-    val painter = rememberAsyncImagePainter(
-        ImageRequest.Builder(LocalContext.current)
-            .data(parking.imageUrl)
-            .allowHardware(false)
-            .build()
-    )
+    val painter = painterResource(R.drawable.parking)
     val zIndex = if (isExpanded) 1f else 0f
 
+    val parkingColor = when {
+        parking.numOfFreeParkingPlaces!! > 5 -> Success100   // puno slobodnih mesta
+        parking.numOfFreeParkingPlaces!! > 0 -> Warning100   // nekoliko mesta
+        else -> Error100                                       // nema mesta
+    }
+
     MarkerComposable(
-        keys = arrayOf(parking.id, painter.state, isExpanded),
+        keys = arrayOf(parking.id, painter, isExpanded),
         state = markerState,
         title = parking.address,
         anchor = Offset(0.5f, 1f),
@@ -708,7 +711,7 @@ fun CustomMapMarker(
                     contentDescription = "Parking Image",
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(shape),
+                        .clip(RoundedCornerShape(10.dp)),
                     contentScale = ContentScale.Crop
                 )
             }
@@ -777,15 +780,15 @@ fun CustomMapMarker(
                         Icon(
                             imageVector = Icons.Default.DirectionsCar,
                             contentDescription = "Car Icon",
-                            tint = if (parking.numOfFreeParkingPlaces == 0) Color.Red else Color.Green,
+                            tint = parkingColor,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Broj slobodnih mesta: ${parking.numOfFreeParkingPlaces ?: "N/A"}",
+                            text = "Slobodno: ${parking.numOfFreeParkingPlaces ?: "N/A"}",
                             style = TextStyle(
                                 fontSize = 14.sp,
-                                color = if (parking.numOfFreeParkingPlaces == 0) Color.Red else Color.Green
+                                color = parkingColor
                             )
                         )
                     }
@@ -1083,10 +1086,11 @@ fun ParkingCard(
                     .clip(RoundedCornerShape(8.dp))
             ) {
                 Image(
-                    painter = painterResource(R.drawable.parking),
+                    painter = rememberAsyncImagePainter(model = parkingData.imageUrl),
                     contentDescription = "Parking image",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.matchParentSize()
+                    contentScale = ContentScale.FillHeight,
+                    modifier = Modifier
+                        .fillMaxWidth()
                 )
             }
 

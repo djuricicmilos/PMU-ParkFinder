@@ -219,8 +219,8 @@ fun FeaturedCard(
     Box(
         modifier = Modifier
             .width(170.dp)
-            .height(230.dp)
-            .padding(end = 16.dp)
+            .height(200.dp)
+            .padding(end = 16.dp, start = 16.dp)
             .clip(RoundedCornerShape(20.dp))
             .clickable { navigator.navigate(NavTarget.ConfirmArrivalActivity.label + "/" + reservation.parkingPlaceId + "/" + reservation.parkingId + "/" + reservation.reservationId) }
     ) {
@@ -273,7 +273,7 @@ fun SmallReservationItem(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = rememberAsyncImagePainter(model = response.parking.imageUrl),
+            painter = painterResource(R.drawable.parking),
             contentDescription = response.parking.name,
             modifier = Modifier
                 .size(80.dp)
