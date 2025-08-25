@@ -1,0 +1,878 @@
+{"type": "FeatureCollection","features": [
+    {
+        "type": "Feature", 
+        "geometry": {
+            "type":"Polygon",
+            "coordinates":[[[20.918921,44.016829],[20.9191365,44.0166601],[20.9193265,44.0167855],[20.919111,44.0169543],[20.9190554,44.0169177],[20.918921,44.016829]]]
+        }, 
+        "properties": {
+            "osm_id": 758594022, 
+            "osm_type": "ways_poly", 
+            "surface": "asphalt", 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": "surface", 
+            "name": "Parking Mala Pijaca",
+            "address": "Zmaj Jovina, Kragujevac",
+            "image": "https://i.ibb.co/LSD9GJ7/parking1.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9201483,44.0191301],[20.9203266,44.0191215],[20.9203655,44.0194956],[20.9201952,44.0195072],[20.9201483,44.0191301]]]}, 
+        "properties": {
+            "osm_id": 307631974, 
+            "osm_type": "ways_poly", 
+            "surface": null, 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": "surface", 
+            "name": "Parking Index Pizza",
+            "address": "Svetozara Markovića, Kragujevac",
+            "image": "https://i.ibb.co/XWCbDzQ/parking2.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9237231,44.010686],[20.9238623,44.0105984],[20.925128,44.0115338],[20.9249758,44.0116276],[20.9237231,44.010686]]]}, 
+        "properties": {
+            "osm_id": 94701883, 
+            "osm_type": "ways_poly", 
+            "surface": null, 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": "surface", 
+            "name": "Parking Lepa Brena",
+            "address": "Dragoslava Srejovića, Kragujevac",
+            "image": "https://i.ibb.co/1nDm6KT/parking3.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9233612,44.0137354],[20.9234539,44.0136493],[20.9235565,44.0137064],[20.9235833,44.0136814],[20.9244552,44.014167],[20.9243356,44.0142781],[20.9233612,44.0137354]]]}, 
+        "properties": {
+            "osm_id": 621313936, 
+            "osm_type": "ways_poly", 
+            "surface": null, 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": null, 
+            "name": "Parking Hala Jezero",
+            "address": "Grada Sirena, Kragujevac",
+            "image": "https://i.ibb.co/Mgh3QZJ/parking4.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9229953,44.0151659],[20.9239528,44.0148892],[20.9241417,44.0152273],[20.9232412,44.0154874],[20.9231841,44.0155039],[20.9229953,44.0151659]]]}, 
+        "properties": {
+            "osm_id": 656992837, 
+            "osm_type": "ways_poly", 
+            "surface": null, 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": null, 
+            "name": "Lidl Parking",
+            "address": "Save Kovačevića 48a, Kragujevac",
+            "image": "https://i.ibb.co/tYgc9nC/parking5.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9225397,44.013801],[20.923024,44.0133774],[20.9230986,44.0134192],[20.9234874,44.0130458],[20.9235223,44.0130759],[20.922698,44.0138781],[20.9225933,44.0138396],[20.9225397,44.013801]]]}, 
+        "properties": {
+            "osm_id": 1097404463, 
+            "osm_type": "ways_poly", 
+            "surface": "asphalt", 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": "surface", 
+            "name": "Parking stambene zajednice",
+            "address": "Grada Sirena, Kragujevac",
+            "image": "https://i.ibb.co/0KN8pS7/parking6.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9201713,44.0130263],[20.9201954,44.0130089],[20.9205823,44.0127289],[20.920648,44.0127758],[20.9209805,44.0130135],[20.9205694,44.0133109],[20.9205472,44.0132951],[20.9201713,44.0130263]]]}, 
+        "properties": {
+            "osm_id": 92514950, 
+            "osm_type": "ways_poly", 
+            "surface": null, 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": "surface",
+            "name": "Parking Opština Kragujevac",
+            "address": "Save Kovačevića 7, Kragujevac",
+            "image": "https://i.ibb.co/ChKx1P6/parking7.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9196122,44.0141584],[20.9197727,44.0140373],[20.920121,44.0142762],[20.9199605,44.0143972],[20.9196122,44.0141584]]]}, 
+        "properties": {
+            "osm_id": 821865332, 
+            "osm_type": "ways_poly", 
+            "surface": null, 
+            "capacity": null, 
+            "amenity": "parking", 
+            "parking": null, 
+            "name": "Parking stambene zajednice",
+            "address": "Vladike Nikolaja Velimirovića, Kragujevac",
+            "image": "https://i.ibb.co/K7JZNks/parking8.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9139048,44.0159201],[20.9140666,44.0158029],[20.9144178,44.0160537],[20.914256,44.0161709],[20.9139048,44.0159201]]]}, 
+        "properties": {
+            "osm_id": 1023921395, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking stambene zajednice",
+            "address": "Mihaila Ivese, Kragujevac",
+            "image": ""
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9205613,44.0198515],[20.920902,44.0195699],[20.9208993,44.0195333],[20.9212506,44.0192652],[20.9213043,44.0193018],[20.9209207,44.0196027],[20.9209073,44.0196866],[20.9206445,44.0199016],[20.9205613,44.0198515]]]}, 
+        "properties": {
+            "osm_id": 307631971, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking stambene zajednice",
+            "address": "Svetozara Markovića, Kragujevac",
+            "image": "https://i.ibb.co/kmZc8CF/parking10.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9202059,44.0197203],[20.9209784,44.0191118],[20.9210253,44.0191436],[20.9202596,44.0197551],[20.9202059,44.0197203]]]}, 
+        "properties": {
+            "osm_id": 307631973, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking Index Pizza",
+            "address": "Svetozara Markovića, Kragujevac",
+            "image": "https://i.ibb.co/kmZc8CF/parking10.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9155934,44.0193526],[20.9157947,44.0192862],[20.9158802,44.0194202],[20.9157942,44.0194486],[20.9157409,44.0193649],[20.9156255,44.0194029],[20.9155934,44.0193526]]]}, 
+        "properties": {
+            "osm_id": 1326478255, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Klinički Centar",
+            "address": "Zmaj Jovina 30, Kragujevac",
+            "image": "https://i.ibb.co/Sr5mkgL/parking12.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9275082,44.0191839],[20.9289589,44.0187046],[20.9294057,44.0192563],[20.9281134,44.0198176],[20.9277942,44.0194538],[20.9275082,44.0191839]]]}, 
+        "properties": {
+            "osm_id": 1035465370, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "JKP Šumadija - depo za uklonjena vozila",
+            "address": "Lepenički bulevar, Kragujevac",
+            "image": "https://i.ibb.co/VCQgz2k/parking13.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9030718,44.0297475],[20.9037403,44.0296421],[20.9038258,44.0299222],[20.9031572,44.0300275],[20.9030718,44.0297475]]]}, 
+        "properties": {
+            "osm_id": 656756488, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking stambene zajednice",
+            "address": "Ljube Vučkovića 17, Kragujevac",
+            "image": ""
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.910691,44.0299713],[20.9110903,44.0299143],[20.911151,44.0304464],[20.9110459,44.0304565],[20.9111159,44.0307201],[20.9109175,44.0307537],[20.9107789,44.0302749],[20.910691,44.0299713]]]}, 
+        "properties": {
+            "osm_id": 1195228240, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking stambene zajednice",
+            "address": "Svetogorska 9, Kragujevac",
+            "image": "https://i.ibb.co/gzykTC9/parking15.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9031326,44.0196806],[20.9033196,44.0195973],[20.9037834,44.0201351],[20.9041733,44.0205873],[20.9039863,44.0206707],[20.9031326,44.0196806]]]}, 
+        "properties": {
+            "osm_id": 538390363, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null,
+            "name": "Parking Zatvoreni bazeni",
+            "address": "Kralja Milana IV, Kragujevac 34000",
+            "image": "https://i.ibb.co/3fj7s1L/parking16.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8960055,44.0362084],[20.8961478,44.0360806],[20.8962916,44.0361633],[20.8961493,44.0362911],[20.8960055,44.0362084]]]}, 
+        "properties": {
+            "osm_id": 532530953, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Vrtić Cvetić",
+            "address": "Cvetna, Kragujevac",
+            "image": "https://i.ibb.co/T4SbHHt/parking17.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9286082,43.9970556],[20.9286178,43.9965037],[20.9286545,43.996504],[20.9286448,43.9970559],[20.9286082,43.9970556]]]}, 
+        "properties": {
+            "osm_id": 1295397058, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Apoteka Bresnica",
+            "address": "Čegarska 37, Kragujevac",
+            "image": "https://i.ibb.co/pvJjftX/parking18.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9283294,43.9963611],[20.9286254,43.9963605],[20.9286255,43.9963907],[20.9283295,43.9963914],[20.9283294,43.9963611]]]}, 
+        "properties": {
+            "osm_id": 1295397056, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Morava Market 1",
+            "address": "Čegarska 37, Kragujevac",
+            "image": "https://i.ibb.co/861K1Pc/parking19.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9283258,43.9964561],[20.9286218,43.9964555],[20.9286219,43.9964858],[20.9283259,43.9964865],[20.9283258,43.9964561]]]}, 
+        "properties": {
+            "osm_id": 1295397057, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Morava Market 2",
+            "address": "Čegarska 37, Kragujevac",
+            "image": "https://i.ibb.co/861K1Pc/parking19.png" 
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9103364,44.0102184],[20.910442,44.0101954],[20.9104193,44.0101415],[20.9103823,44.0101495],[20.9103672,44.0101136],[20.9104824,44.0100885],[20.9106802,44.0105588],[20.9106075,44.0106214],[20.9105146,44.0106417],[20.9103364,44.0102184]]]}, 
+        "properties": {
+            "osm_id": 750574429, "osm_type": "ways_poly", "surface": "compacted", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking Prva kragujevačka gimnazija",
+            "address": "Daničićeva 1, Kragujevac",
+            "image": "https://i.ibb.co/3Nd2Cyx/parking21.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.923088,44.0229727],[20.9231863,44.0229703],[20.9232564,44.0229686],[20.9232922,44.0237272],[20.9232431,44.0237284],[20.9231238,44.0237313],[20.9230932,44.0230834],[20.923088,44.0229727]]]}, 
+        "properties": {
+            "osm_id": 654331300, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Pravni fakultet 1",
+            "address": "Jovana Cvijića, Kragujevac 34000",
+            "image": "https://i.ibb.co/NNmrCGX/parking22.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9247181,44.0195555],[20.9248493,44.0195136],[20.9248599,44.0195308],[20.9249941,44.0194879],[20.9251621,44.019759],[20.9252045,44.0198283],[20.924995,44.0199029],[20.9249117,44.0199353],[20.9247181,44.0195555]]]}, 
+        "properties": {
+            "osm_id": 944604524, "osm_type": "ways_poly", "surface": "dirt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking FK Šumadija 1903",
+            "address": "Save Kovačevića 31, Kragujevac",
+            "image": "https://i.ibb.co/tCY0TsF/parking23.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9207746,44.0260554],[20.9211133,44.0259117],[20.9212165,44.0260375],[20.9211633,44.02606],[20.9208778,44.0261812],[20.9207746,44.0260554]]]}, 
+        "properties": {
+            "osm_id": 1018606423, "osm_type": "ways_poly", "surface": "asphalt", "capacity": "17", "amenity": "parking", "parking": "surface", 
+            "name": "Parking Palata Pravde 1",
+            "address": "Slobode 4, Kragujevac",
+            "image": "https://i.ibb.co/kKfb8CZ/parking24.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9206282,44.0230098],[20.920811,44.0230028],[20.9208299,44.0231991],[20.9209146,44.0240804],[20.9214034,44.0240642],[20.921409,44.0241697],[20.9209017,44.0241891],[20.9208494,44.0241698],[20.9208119,44.0241376],[20.9207931,44.0240454],[20.9207314,44.0240483],[20.9206282,44.0230098]]]}, 
+        "properties": {
+            "osm_id": 90792730, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Filološko-umetnički fakultet",
+            "address": "Jovana Cvijića 1, Kragujevac",
+            "image": "https://i.ibb.co/X7FRfVy/parking25.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9195393,44.0255604],[20.9204016,44.025519],[20.9204159,44.0256683],[20.920359,44.0256703],[20.9203666,44.025733],[20.9203779,44.025827],[20.920432,44.0258258],[20.9204687,44.0263415],[20.9204257,44.0263945],[20.9202495,44.0264819],[20.9201227,44.0265392],[20.919951,44.0262856],[20.9203265,44.0261477],[20.9202983,44.0258613],[20.9202554,44.0258352],[20.9200158,44.0258457],[20.9199669,44.0258807],[20.9195594,44.025897],[20.9195393,44.0255604]]]}, 
+        "properties": {
+            "osm_id": 533274702, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking Hotel Ženeva Lux",
+            "address": "Ulica Slobode, Kragujevac",
+            "image": "https://i.ibb.co/0q6w00q/parking26.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8772349,43.9922154],[20.877288,43.9919332],[20.8773883,43.991861],[20.8776331,43.9917401],[20.8779871,43.991704],[20.8782053,43.9916934],[20.8783292,43.9917422],[20.8789486,43.993113],[20.8772349,43.9922154]]]}, 
+        "properties": {
+            "osm_id": 1164702187, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking Adient Seating DOO",
+            "address": "Oktobarskih žrtava, Kragujevac",
+            "image": ""
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9161931,44.0218564],[20.9164962,44.0217812],[20.9165695,44.0219231],[20.916886,44.0218363],[20.9171006,44.0222336],[20.9164649,44.0224361],[20.9162865,44.0221329],[20.9161931,44.0218564]]]}, 
+        "properties": {
+            "osm_id": 649462177, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking stambene zajednice",
+            "address": "Zmaj Jovina 30, Kragujevac",
+            "image": ""
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8855564,43.9987043],[20.8856078,43.9985271],[20.8858845,43.9985565],[20.8858284,43.9987665],[20.8855564,43.9987043]]]}, 
+        "properties": {
+            "osm_id": 787661665, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking Swisslion TAKOVO",
+            "address": "Dušana Šubakića, Kragujevac",
+            "image": "https://i.ibb.co/yqYfkWg/parking29.png"
+        }
+    },
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8952491,44.0146085],[20.895421,44.0145556],[20.8955595,44.0147886],[20.8955037,44.0148058],[20.8953876,44.0148415],[20.8952491,44.0146085]]]}, 
+        "properties": {
+            "osm_id": 1268413501, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking stambene zajednice",
+            "address": "Kopaonička, Kragujevac",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8945668,44.0143961],[20.8949547,44.0142684],[20.8950372,44.014398],[20.8946493,44.0145257],[20.8945668,44.0143961]]]}, 
+        "properties": {
+            "osm_id": 1268413503, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking stambene zajednice",
+            "address": "Suvoborska 3, Kragujevac",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8914007,44.0312745],[20.8915073,44.0310542],[20.8917889,44.0311176],[20.8917687,44.0312126],[20.8916877,44.0311909],[20.8916281,44.0313056],[20.8917091,44.0313273],[20.8916934,44.0313656],[20.8914007,44.0312745]]]}, 
+        "properties": {
+            "osm_id": 1267914655, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking RAST SPED 2002 DOO",
+            "address": "7 sekretara SKOJ-a, Kragujevac",
+            "image": "https://i.ibb.co/sbHfJrF/parking32.png"
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8935981,44.0205226],[20.893909,44.0204201],[20.8939738,44.0204182],[20.8943443,44.0203027],[20.8945956,44.0206045],[20.894194,44.0208058],[20.8941008,44.0207145],[20.8938313,44.0208225],[20.8937069,44.0207201],[20.8935981,44.0205226]]]}, 
+        "properties": {
+            "osm_id": 167527847, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking posetilaca Spomen Parka",
+            "address": "Desankin venac, Kragujevac",
+            "image": "https://i.ibb.co/x1NVg6j/parking33.png"
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9117876,44.0127102],[20.9118379,44.0126744],[20.9125694,44.0131948],[20.9130345,44.0135391],[20.9131544,44.0136252],[20.9131114,44.013676],[20.912486,44.0132051],[20.9117876,44.0127102]]]}, 
+        "properties": {
+            "osm_id": 755328572, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking kod Saborne crkve",
+            "address": "Kneza Miloša, Kragujevac",
+            "image": "https://i.ibb.co/DMw8XJN/parking34.png"
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8943274,44.0095591],[20.8954081,44.0092171],[20.8956455,44.0096053],[20.8949389,44.0098288],[20.8948638,44.0097054],[20.8944898,44.0098257],[20.8943274,44.0095591]]]}, 
+        "properties": {
+            "osm_id": 1217778638, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking BIG Kragujevac",
+            "address": "Dimitrija Tucovića 23, Kragujevac",
+            "image": "https://i.ibb.co/dp4bZDs/parking35.png"
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9288637,44.0195316],[20.9296704,44.0191813],[20.9299626,44.0193609],[20.93027,44.0191973],[20.9306341,44.0196783],[20.9305699,44.0197002],[20.9308713,44.0200785],[20.931028,44.0205526],[20.9309287,44.0205944],[20.9303928,44.020822],[20.9303612,44.0208731],[20.9304651,44.0210002],[20.9303951,44.0211289],[20.9297729,44.021401],[20.9294467,44.0210018],[20.930284,44.0206385],[20.9302173,44.0205541],[20.9300551,44.0205266],[20.9296714,44.0200532],[20.9292902,44.0195893],[20.9290176,44.0197042],[20.9288637,44.0195316]]]}, 
+        "properties": {
+            "osm_id": 167517415, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Parking METRO",
+            "address": "Lepenički bulevar 1a, Kragujevac",
+            "image": "https://i.ibb.co/dkwXLxR/parking36.png"
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9233742,44.0149158],[20.9237502,44.0145632],[20.923811,44.0145965],[20.9241121,44.0143466],[20.9243643,44.0144776],[20.9239416,44.0148705],[20.9236778,44.014941],[20.9233742,44.0149158]]]}, 
+        "properties": {
+            "osm_id": 1326478285, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "Parking Roda Centar",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9404958,44.0181966],[20.9405693,44.018134],[20.9409577,44.0183698],[20.9408843,44.0184323],[20.9404958,44.0181966]]]}, 
+        "properties": {
+            "osm_id": 1326478259, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9129038,44.0127514],[20.9131715,44.0125286],[20.9134413,44.0126896],[20.9132263,44.0129607],[20.9130946,44.0128772],[20.9129799,44.0128045],[20.9129038,44.0127514]]]}, 
+        "properties": {
+            "osm_id": 87249058, "osm_type": "ways_poly", "surface": "asphalt", "capacity": "197", "amenity": "parking", "parking": "multi-storey", 
+            "name": "Јавна гаража",
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9113033,44.0290366],[20.9114848,44.0290323],[20.9114996,44.0293512],[20.9115001,44.0293635],[20.9113187,44.0293678],[20.9113033,44.0290366]]]}, 
+        "properties": {
+            "osm_id": 539522911, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9035801,44.0211041],[20.9041838,44.0209652],[20.9042323,44.0210742],[20.9036286,44.0212131],[20.9035801,44.0211041]]]}, 
+        "properties": {
+            "osm_id": 538390362, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.902927,44.0211773],[20.9034791,44.0209281],[20.9035208,44.0209758],[20.9035702,44.0209535],[20.9036173,44.0209322],[20.9035732,44.0208817],[20.9040017,44.0206882],[20.9040283,44.0207188],[20.903966,44.0207469],[20.9040094,44.0207966],[20.9040464,44.0208391],[20.9030317,44.0212972],[20.9029872,44.0212462],[20.902927,44.0211773]]]}, 
+        "properties": {
+            "osm_id": 538390361, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8881216,44.0065349],[20.8882298,44.0064193],[20.8885655,44.0065818],[20.8885082,44.006643],[20.8884959,44.0066562],[20.8885276,44.0066715],[20.8887176,44.0067634],[20.8887654,44.0067123],[20.8886814,44.0066717],[20.888743,44.0066059],[20.8887703,44.0065767],[20.8891256,44.0067488],[20.8889504,44.0069361],[20.8889232,44.0069229],[20.8881216,44.0065349]]]}, 
+        "properties": {
+            "osm_id": 1022418058, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8749163,44.0221254],[20.8749873,44.0220762],[20.8750061,44.0222329],[20.8750517,44.0223848],[20.8749619,44.0223559],[20.874931,44.0222382],[20.8749163,44.0221254]]]}, 
+        "properties": {
+            "osm_id": 700745471, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8935089,44.007844],[20.8937373,44.0077706],[20.8938168,44.0078986],[20.893618,44.0079625],[20.8935884,44.007972],[20.8935089,44.007844]]]}, 
+        "properties": {
+            "osm_id": 713129663, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9042179,44.0067806],[20.9042595,44.0067625],[20.9044223,44.0070272],[20.9050443,44.0072602],[20.9051408,44.0074261],[20.9047322,44.0075613],[20.9043877,44.0070467],[20.9042179,44.0067806]]]}, 
+        "properties": {
+            "osm_id": 1154918086, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8981446,44.0065795],[20.8981987,44.0065614],[20.8982531,44.0065432],[20.8984777,44.0068899],[20.8984217,44.0069087],[20.8983691,44.0069263],[20.8981446,44.0065795]]]}, 
+        "properties": {
+            "osm_id": 829016110, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8943715,44.0070225],[20.8945387,44.00697],[20.8946193,44.0071029],[20.8944521,44.0071553],[20.8943715,44.0070225]]]}, 
+        "properties": {
+            "osm_id": 689027447, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8940852,44.0059439],[20.8941769,44.0058467],[20.8942516,44.0058832],[20.8942273,44.005909],[20.8942816,44.0059355],[20.8943064,44.0059093],[20.8946352,44.0060698],[20.8945445,44.0061659],[20.8942133,44.0060043],[20.8942424,44.0059735],[20.894189,44.0059474],[20.8941585,44.0059797],[20.8940852,44.0059439]]]}, 
+        "properties": {
+            "osm_id": 638230340, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8966695,44.035036],[20.8970913,44.034793],[20.8972613,44.0349455],[20.8968395,44.0351885],[20.8966695,44.035036]]]}, 
+        "properties": {
+            "osm_id": 620985322, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8775937,44.0306692],[20.8780748,44.030453],[20.8783287,44.0308005],[20.8778855,44.0309926],[20.8775937,44.0306692]]]}, 
+        "properties": {
+            "osm_id": 94398252, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8904201,44.0060102],[20.8908002,44.0057264],[20.8909149,44.0057266],[20.8912548,44.0053915],[20.8915978,44.0055543],[20.8915641,44.0055898],[20.8912398,44.0059313],[20.8917901,44.006191],[20.8917419,44.006244],[20.8916282,44.0063693],[20.8912786,44.0062091],[20.8911351,44.006357],[20.8904201,44.0060102]]]}, 
+        "properties": {
+            "osm_id": 369631272, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Дисов паркинг",
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8858451,43.9993381],[20.8865246,43.9992155],[20.8865947,43.9992087],[20.8866437,43.9992054],[20.8867068,43.9992104],[20.8867862,43.9992272],[20.8868866,43.9992524],[20.8872368,43.9993818],[20.8872298,43.9994792],[20.8873092,43.9995111],[20.88744,43.9998621],[20.8872835,43.9998873],[20.8871294,43.999506],[20.8867465,43.9993314],[20.8866554,43.9993398],[20.8860179,43.9994422],[20.8858451,43.9993381]]]}, 
+        "properties": {
+            "osm_id": 756774340, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8804472,43.9980105],[20.8809183,43.9974792],[20.880557,43.9973133],[20.8805981,43.9972633],[20.8807121,43.9971383],[20.8812423,43.9973815],[20.8808147,43.9978698],[20.880616,43.9980879],[20.8804472,43.9980105]]]}, 
+        "properties": {
+            "osm_id": 753365284, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8933792,43.9953998],[20.8936828,43.9947391],[20.896671,43.9954498],[20.8963674,43.9961105],[20.8933792,43.9953998]]]}, 
+        "properties": {
+            "osm_id": 1317126087, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8968581,44.013376],[20.8970312,44.0133223],[20.8971719,44.013562],[20.8970118,44.013614],[20.8968581,44.013376]]]}, 
+        "properties": {
+            "osm_id": 466209705, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8917373,44.013711],[20.8919081,44.0136586],[20.8922108,44.0141688],[20.8920398,44.0142213],[20.8918791,44.0139502],[20.8917373,44.013711]]]}, 
+        "properties": {
+            "osm_id": 1021644068, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9112229,44.0279206],[20.911436,44.0279175],[20.9114701,44.0288947],[20.9112562,44.0288726],[20.9112405,44.028299],[20.9112977,44.0282981],[20.9112966,44.0282595],[20.9112323,44.0282604],[20.9112229,44.0279206]]]}, 
+        "properties": {
+            "osm_id": 539522912, "osm_type": "ways_poly", "surface": "asphalt", "capacity": "64", "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8976799,44.0060133],[20.8980574,44.0058911],[20.8984717,44.0057524],[20.8984881,44.005785],[20.8984946,44.0057981],[20.8985195,44.0058529],[20.8981178,44.0059853],[20.8980971,44.0059871],[20.8980638,44.005934],[20.8977442,44.0060356],[20.897702,44.006049],[20.897691,44.0060313],[20.8976799,44.0060133]]]}, 
+        "properties": {
+            "osm_id": 829016094, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8967655,44.0063474],[20.8967973,44.0062994],[20.897262,44.006136],[20.8974892,44.0060673],[20.8975037,44.0060933],[20.8975125,44.0061091],[20.8975216,44.006126],[20.8975386,44.0061579],[20.8975359,44.0062168],[20.8975164,44.0062581],[20.8974649,44.0063055],[20.8974233,44.0063441],[20.8973405,44.0063716],[20.8968695,44.0065289],[20.8968339,44.0064674],[20.8967655,44.0063474]]]}, 
+        "properties": {
+            "osm_id": 829016095, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8943709,44.0053172],[20.8944759,44.0052073],[20.8945594,44.0052483],[20.8949333,44.0054317],[20.8950351,44.0054947],[20.8951005,44.0055608],[20.8951159,44.0055763],[20.8951332,44.0056371],[20.8950154,44.005809],[20.8949738,44.0057912],[20.8949818,44.0057287],[20.8949415,44.0056398],[20.8948882,44.0055799],[20.8948196,44.005538],[20.8944968,44.005379],[20.8945282,44.0053468],[20.8944747,44.0053207],[20.8944442,44.005353],[20.8943709,44.0053172]]]}, 
+        "properties": {
+            "osm_id": 638230343, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.897706,44.0128756],[20.8979282,44.0128065],[20.897955,44.012851],[20.8982106,44.0127715],[20.8982593,44.0128524],[20.8984809,44.0127834],[20.8985401,44.0128818],[20.8978871,44.0130851],[20.8978156,44.0129662],[20.8977692,44.0129807],[20.897706,44.0128756]]]}, 
+        "properties": {
+            "osm_id": 761088236, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8949337,44.008157],[20.895142,44.0080911],[20.8958394,44.0092314],[20.8957214,44.0092682],[20.8957001,44.0092357],[20.8956421,44.0092124],[20.8956011,44.0092251],[20.8955964,44.0092266],[20.8951692,44.0085385],[20.8952263,44.0085202],[20.8952037,44.0084835],[20.8951465,44.0085019],[20.8950214,44.0082995],[20.8950766,44.0082818],[20.8950477,44.0082335],[20.8950242,44.0081966],[20.8949687,44.0082142],[20.8949337,44.008157]]]}, 
+        "properties": {
+            "osm_id": 529814261, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8937042,44.0063622],[20.8937959,44.006265],[20.8938707,44.0063015],[20.8938464,44.0063273],[20.8939007,44.0063538],[20.8939254,44.0063276],[20.8942542,44.0064881],[20.8941635,44.0065842],[20.8938324,44.0064226],[20.8938615,44.0063917],[20.893808,44.0063656],[20.8937775,44.006398],[20.8937042,44.0063622]]]}, 
+        "properties": {
+            "osm_id": 638230341, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8945873,44.0057963],[20.8946973,44.0056798],[20.894892,44.0057749],[20.8947819,44.0058914],[20.8945873,44.0057963]]]},
+        "properties": {
+            "osm_id": 638230342, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8935466,44.0061257],[20.8935978,44.0060719],[20.8936385,44.0060273],[20.8943468,44.0063694],[20.8942565,44.0064661],[20.8936764,44.0061858],[20.8937052,44.006155],[20.8936508,44.0061288],[20.8936204,44.0061614],[20.8935466,44.0061257]]]}, 
+        "properties": {
+            "osm_id": 638230344, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.893925,44.0057044],[20.894017,44.0056059],[20.8947252,44.0059481],[20.894635,44.0060448],[20.8940549,44.0057645],[20.8940836,44.0057337],[20.8940293,44.0057075],[20.8939989,44.00574],[20.893925,44.0057044]]]}, 
+        "properties": {
+            "osm_id": 638230345, "osm_type": "ways_poly", "surface": "paved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8956859,43.999602],[20.8959529,43.9990262],[20.8965573,43.9991712],[20.8962903,43.999747],[20.8956859,43.999602]]]}, 
+        "properties": {
+            "osm_id": 529814266, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8923483,43.9982482],[20.892359,43.9981748],[20.894545,43.9986746],[20.8942607,43.9993537],[20.8936572,43.9992129],[20.8933783,43.9991145],[20.8930027,43.9987672],[20.8927748,43.9985241],[20.8925816,43.9983832],[20.8923483,43.9982482]]]}, 
+        "properties": {
+            "osm_id": 1317126077, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8933338,43.9938483],[20.8936646,43.9931224],[20.8981219,43.9941734],[20.8977912,43.9948994],[20.8933338,43.9938483]]]}, 
+        "properties": {
+            "osm_id": 1317126086, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9078501,44.0209411],[20.9078772,44.0209371],[20.907993,44.0209208],[20.9080415,44.0210968],[20.9078988,44.0211172],[20.9078809,44.0210525],[20.9078501,44.0209411]]]}, 
+        "properties": {
+            "osm_id": 1002101160, "osm_type": "ways_poly", "surface": "paving_stones", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9020646,44.0193727],[20.9022472,44.0193037],[20.9023047,44.0193823],[20.9026236,44.0192618],[20.9026538,44.0193032],[20.9021523,44.0194927],[20.9020646,44.0193727]]]}, 
+        "properties": {
+            "osm_id": 538390364, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9131153,44.0186797],[20.913122,44.0186624],[20.913519,44.0183779],[20.9137215,44.0185515],[20.9131502,44.0186942],[20.9131247,44.0186913],[20.9131153,44.0186797]]]}, 
+        "properties": {
+            "osm_id": 1209861269, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9206093,44.0203399],[20.9207137,44.0202305],[20.9211561,44.0202305],[20.9213048,44.0200676],[20.9212818,44.0203284],[20.9206093,44.0203399]]]}, 
+        "properties": {
+            "osm_id": 293331015, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "Паркинг за станаре",
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8943704,44.0111431],[20.8944686,44.0111111],[20.8951252,44.0121543],[20.8950273,44.0121861],[20.8943704,44.0111431]]]}, 
+        "properties": {
+            "osm_id": 1326478291, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9144131,44.009312],[20.9144573,44.0092158],[20.9145487,44.0091171],[20.9147047,44.009081],[20.9148664,44.0091178],[20.9147866,44.0093388],[20.915022,44.0093849],[20.9150118,44.0093932],[20.9146858,44.0096678],[20.914595,44.0096581],[20.9145378,44.0095973],[20.9144697,44.0094893],[20.914414,44.0094072],[20.9144131,44.009312]]]}, 
+        "properties": {
+            "osm_id": 87516538, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9171632,44.0111436],[20.9172171,44.0110929],[20.9173934,44.0109431],[20.9175104,44.0108984],[20.9175874,44.010875],[20.9178901,44.0113579],[20.9174138,44.0115224],[20.9171632,44.0111436]]]}, 
+        "properties": {
+            "osm_id": 693606541, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9207143,44.0249843],[20.9209469,44.0249755],[20.9209808,44.0249721],[20.9210147,44.0249666],[20.9210517,44.0249533],[20.9211626,44.0249112],[20.9211934,44.0249478],[20.9212689,44.0249168],[20.9212365,44.024878],[20.9217572,44.0246664],[20.9217896,44.0247085],[20.9218826,44.0246692],[20.9219544,44.0246398],[20.9219205,44.0245977],[20.922053,44.0245435],[20.9220838,44.0245856],[20.9221485,44.0245612],[20.9223056,44.0247672],[20.9222502,44.0247849],[20.9222852,44.0248331],[20.9223185,44.0248791],[20.9223755,44.0248565],[20.9227883,44.0253608],[20.9227293,44.0253859],[20.9227669,44.0254283],[20.9225362,44.025518],[20.922504,44.0254746],[20.9224732,44.0254862],[20.9223035,44.0252589],[20.9222439,44.0252818],[20.9220025,44.024979],[20.9220628,44.0249539],[20.9220038,44.0248758],[20.9219783,44.0248642],[20.9219515,44.0248623],[20.9219099,44.02487],[20.9219569,44.0249182],[20.921462,44.0251236],[20.9214311,44.0250831],[20.9213601,44.025114],[20.9213923,44.0251496],[20.9211656,44.0252355],[20.921114,44.0252483],[20.9210682,44.0252593],[20.9209981,44.0252673],[20.9207282,44.0252734],[20.9207143,44.0249843]]]}, 
+        "properties": {
+            "osm_id": 1018606418, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9206552,44.028049],[20.9207893,44.0280403],[20.9208295,44.0280381],[20.9209727,44.0293648],[20.9208943,44.0293691],[20.9208066,44.029374],[20.9207538,44.0288837],[20.9208379,44.0288791],[20.9208332,44.0288355],[20.9207495,44.0288398],[20.9206552,44.028049]]]}, 
+        "properties": {
+            "osm_id": 837458793, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9412546,44.0245885],[20.9414338,44.0244668],[20.9415607,44.0245634],[20.9417657,44.0247196],[20.9418124,44.0247551],[20.9416331,44.0248769],[20.9415861,44.024841],[20.9412546,44.0245885]]]}, 
+        "properties": {
+            "osm_id": 793275279, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9217123,44.022383],[20.9223843,44.0223486],[20.922389,44.0223967],[20.9221867,44.022407],[20.9221881,44.0224215],[20.9221949,44.0224901],[20.9217253,44.0225141],[20.9217123,44.022383]]]}, 
+        "properties": {
+            "osm_id": 654330716, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9264375,44.0251102],[20.9265133,44.0250792],[20.926483,44.0250408],[20.9275072,44.0246234],[20.9273374,44.024408],[20.9272969,44.0244244],[20.9265236,44.023438],[20.9265762,44.0234166],[20.926448,44.0232528],[20.9268135,44.0231049],[20.9270849,44.0229964],[20.9274332,44.023447],[20.9272616,44.0235156],[20.9276889,44.0240683],[20.9276397,44.024088],[20.9276634,44.0241187],[20.9276986,44.0241631],[20.9279115,44.0240758],[20.9281431,44.0243677],[20.9279116,44.0244626],[20.9280018,44.0245764],[20.9265017,44.0251914],[20.9264375,44.0251102]]]}, 
+        "properties": {
+            "osm_id": 463947741, "osm_type": "ways_poly", "surface": "asphalt", "capacity": "750", "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.928743,44.0248578],[20.9289265,44.0248194],[20.9291935,44.0254789],[20.9290199,44.0255153],[20.9288986,44.0252156],[20.9289473,44.0252054],[20.9289333,44.025171],[20.9289177,44.0251324],[20.9288591,44.0251447],[20.928743,44.0248578]]]}, 
+        "properties": {
+            "osm_id": 529815086, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.941985,44.0187816],[20.9421452,44.0187093],[20.9426007,44.0192315],[20.9424404,44.0193038],[20.941985,44.0187816]]]}, 
+        "properties": {
+            "osm_id": 499155640, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9270793,44.0102677],[20.9274512,44.0099409],[20.9279528,44.0102362],[20.9275809,44.010563],[20.9270793,44.0102677]]]}, 
+        "properties": {
+            "osm_id": 93524510, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9456516,44.0219578],[20.9458818,44.0219103],[20.9460468,44.0220984],[20.9461541,44.0221552],[20.9460726,44.022235],[20.9456516,44.0219578]]]}, 
+        "properties": {
+            "osm_id": 1326478257, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9115261,44.0294923],[20.9119663,44.0294786],[20.9119844,44.0297807],[20.9115442,44.0297944],[20.9115261,44.0294923]]]}, 
+        "properties": {
+            "osm_id": 90233706, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9119979,44.0081205],[20.9120064,44.0079836],[20.9124202,44.0079969],[20.9124466,44.0079978],[20.9124381,44.0081347],[20.9119979,44.0081205]]]}, 
+        "properties": {
+            "osm_id": 107738890, "osm_type": "ways_poly", "surface": "asphalt", "capacity": "26", "amenity": "parking", "parking": "surface",
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9171499,44.0271958],[20.9171901,44.0271737],[20.9172427,44.0271448],[20.9173807,44.0271346],[20.9173738,44.0270864],[20.9176697,44.0270645],[20.9176796,44.0271398],[20.9176917,44.0272178],[20.9171587,44.0272573],[20.9171499,44.0271958]]]}, 
+        "properties": {
+            "osm_id": 837458789, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9165924,44.0274526],[20.9166768,44.0274326],[20.9167803,44.0274116],[20.9168542,44.0280751],[20.916752,44.0281027],[20.9166771,44.0281238],[20.9165924,44.0274526]]]}, 
+        "properties": {
+            "osm_id": 837458790, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9167283,44.0282422],[20.9167604,44.0281776],[20.9169147,44.0281275],[20.9177017,44.0279999],[20.9177051,44.0280119],[20.9177249,44.028023],[20.9177457,44.0280399],[20.9177806,44.0281685],[20.9175409,44.0282043],[20.9167511,44.028329],[20.9167283,44.0282422]]]}, 
+        "properties": {
+            "osm_id": 837458791, "osm_type": "ways_poly", "surface": "asphalt", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9203798,44.0284975],[20.9205617,44.028463],[20.9205918,44.0287893],[20.9205353,44.0287922],[20.9205466,44.0289059],[20.9206057,44.0289029],[20.9206539,44.0293905],[20.9205531,44.0293956],[20.9205098,44.0293979],[20.9204812,44.0288148],[20.9204142,44.028819],[20.9203798,44.0284975]]]}, 
+        "properties": {
+            "osm_id": 837458794, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9115357,44.0131163],[20.9115622,44.0130349],[20.9116219,44.0130552],[20.9116631,44.0130692],[20.911718,44.0131405],[20.9117427,44.0131634],[20.9117834,44.0131341],[20.9121374,44.0134154],[20.9121636,44.0134349],[20.9123993,44.0136101],[20.9123674,44.0136368],[20.9124012,44.0136614],[20.9124543,44.0136239],[20.9128975,44.0139186],[20.9128755,44.01395],[20.912481,44.0136742],[20.9123993,44.0137348],[20.9120807,44.0135452],[20.9117888,44.0133416],[20.9115357,44.0131163]]]}, 
+        "properties": {
+            "osm_id": 755328573, "osm_type": "ways_poly", "surface": "unpaved", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9188245,44.0087347],[20.9190014,44.0087267],[20.9191507,44.0087119],[20.9193592,44.0087163],[20.9197145,44.0087918],[20.9198023,44.0088048],[20.9198861,44.0088029],[20.9198938,44.0088261],[20.9197881,44.0089591],[20.9195939,44.0088838],[20.9194801,44.0088575],[20.919347,44.0088312],[20.9192687,44.0088232],[20.9191833,44.008821],[20.9188296,44.0087837],[20.9188245,44.0087347]]]}, 
+        "properties": {
+            "osm_id": 749871931, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9114409,44.0088424],[20.9114927,44.008808],[20.9116004,44.008892],[20.9115485,44.0089264],[20.9114409,44.0088424]]]}, 
+        "properties": {
+            "osm_id": 711030982, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9116703,44.0293679],[20.9122127,44.0293552],[20.9122152,44.0294097],[20.9116728,44.0294224],[20.9116703,44.0293679]]]}, 
+        "properties": {
+            "osm_id": 539522910, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8980958,44.0001545],[20.8981371,44.0000723],[20.8984084,43.9995325],[20.900997,44.0002057],[20.9009276,44.0003436],[20.9014008,44.0004667],[20.9010182,44.0012279],[20.8996571,44.0008739],[20.8992066,44.0007568],[20.8992755,44.0006197],[20.8988918,44.00052],[20.8989622,44.0003799],[20.8984553,44.000248],[20.8980958,44.0001545]]]}, 
+        "properties": {
+            "osm_id": 1317126088, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.8910393,44.0281478],[20.8910774,44.0280146],[20.8914493,44.0280863],[20.8913835,44.0282188],[20.8910393,44.0281478]]]}, 
+        "properties": {
+            "osm_id": 1322717557, "osm_type": "ways_poly", "surface": "gravel", "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9003329,43.9955602],[20.9006978,43.994796],[20.902395,43.9952154],[20.9020301,43.9959796],[20.9003329,43.9955602]]]}, 
+        "properties": {
+            "osm_id": 1317126085, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": "surface", 
+            "name": "",
+            "address": "",
+            "image": ""
+            }},
+    {
+        "type": "Feature", "geometry": {"type":"Polygon","coordinates":[[[20.9286257,43.9990741],[20.9288018,43.9988724],[20.9288693,43.9989029],[20.9286932,43.9991046],[20.9286257,43.9990741]]]}, 
+        "properties": {
+            "osm_id": 1326478267, "osm_type": "ways_poly", "surface": null, "capacity": null, "amenity": "parking", "parking": null, 
+            "name": "",
+            "address": "",
+            "image": ""
+            }}
+]}
